@@ -215,6 +215,64 @@ def test_deepseek_format_text_tool_call(wiki, fake_model):
     assert final(evs)["text"] == "Answer [[Ada Lovelace]]."
 
 
+# The reply deepseek-r1:14b gave on a stock Ollama template: a plan with each call in a ```json block, then a
+# summary of articles it had not read. The app must run the calls and not show or send back the invented part.
+PLAN_REPLY = """I'll help you find articles about Ada Lovelace. Let me search for relevant articles first.
+
+**Step 1: Search for articles about Ada Lovelace**
+```json
+{
+  "name": "search_wikipedia",
+  "arguments": {
+    "query": "Ada Lovelace"
+  }
+}
+```
+
+**Step 2: Read the top articles**
+1. Read the article on **Ada Lovelace** to get an overview.
+```json
+{ "name": "read_article", "arguments": { "title": "Ada Lovelace" } }
+```
+2. Read the article on **Charles Babbage**.
+```json
+{ "name": "read_article", "arguments": { "title": "Charles Babbage" } }
+```
+
+**Step 3: Compile the information**
+Based on the articles, Ada Lovelace invented the telephone [[Ada Lovelace]]."""
+
+
+def test_plan_with_calls_in_json_blocks_is_run_not_shown(wiki, fake_model):
+    fm = fake_model(
+        stream(thinking="From the articles, I gather...", content=PLAN_REPLY),
+        stream(thinking="Now read it.", content='```json\n{"name": "read_article", "arguments": {"title": "Ada Lovelace"}}\n```'),
+        stream(thinking="Real results now.", content="She wrote Note G [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "Search and recommend me some articles about Ada Lovelace", model="deepseek-r1:14b"))
+    assert [(c["name"], c["args"]) for c in of(evs, "tool_call")] == [
+        ("search_wikipedia", {"query": "Ada Lovelace"}), ("read_article", {"title": "Ada Lovelace"})]
+    f = final(evs)
+    assert f["text"] == "She wrote Note G [[Ada Lovelace]]."
+    assert [s["query"] for s in f["searches"]] == ["Ada Lovelace"]
+    assert f["read"] == [{"title": "Ada Lovelace", "path": "Ada_Lovelace"}] and f["tool_calls"] == 2
+    for d in of(evs, "draft"):
+        assert '"name"' not in d["text"] and "telephone" not in d["text"]
+    sent_back = fm.requests[1]["messages"][-2]
+    assert sent_back["role"] == "assistant" and "telephone" not in sent_back["content"]
+    assert sent_back["content"].startswith("I'll help you find articles") and "```" not in sent_back["content"]
+    assert "Step 3" not in sent_back["content"]
+
+
+def test_last_reply_with_a_call_written_in_is_cleaned_up(wiki, fake_model):
+    fake_model(
+        stream(calls=[("search_wikipedia", {"query": "Ada"})]),
+        stream("Here you go [[Ada Lovelace]].\n```json\n" '{"name": "read_article", "arguments": {"title": "Ada"}}' "\n```"),
+    )
+    evs = events(session(wiki, "Who was Ada?", max_steps=1))
+    assert final(evs)["text"] == "Here you go [[Ada Lovelace]]."
+
+
 def test_tools_unsupported_falls_back_to_prompted_without_repeating_lookups(wiki, fake_model):
     fm = fake_model(
         ollama.ToolsUnsupported('registry.ollama.ai/library/deepseek-r1:8b does not support tools'),
@@ -400,10 +458,12 @@ def test_parse_text_tool_calls(text, expected):
     assert [(c["name"], c["arguments"]) for c in agent.parse_text_tool_calls(text)] == expected
 
 
-def test_long_answer_with_a_json_example_is_not_a_tool_call():
-    answer = ("Here is how the app's search tool is called, as an example for you:\n"
-              '{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}\n' + "More explanation. " * 40)
-    assert agent.parse_text_tool_calls(answer) == []
+def test_calls_in_a_plan_with_an_invented_summary_are_still_found():
+    reply = ("I'll search first.\n```json\n" + '{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}'
+             + "\n```\nBased on the articles, Ada Lovelace wrote programs. " + "More detail. " * 40)
+    assert [c["name"] for c in agent.parse_text_tool_calls(reply)] == ["search_wikipedia"]
+    assert agent.text_before_calls(reply) == "I'll search first."
+    assert agent.strip_tool_text(reply).startswith("I'll search first.\n\nBased on the articles")
 
 
 @pytest.mark.parametrize("text,expected", [

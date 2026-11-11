@@ -35,6 +35,7 @@ HOW TO READ (read_article)
 
 HOW TO ANSWER
 - Use only facts from what your tools returned. If Wikipedia does not cover something, or the snapshot may be out of date, say so plainly instead of guessing.
+- Never say you searched or read something unless its results are in this conversation. If you answer without looking anything up, say that you're answering from memory.
 - Cite each article you used inline as [[Exact Article Title]], with the title exactly as the tools gave it. The app turns these into links that open the article on the left.
 - Do not add a separate sources or references list; the app already shows one.
 - Give the direct answer first, then supporting detail. Use short lists or tables only when they help.
@@ -99,4 +100,6 @@ You are provided with function signatures within <tools></tools> XML tags:
 For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
 <tool_call>
 {{"name": <function-name>, "arguments": <args-json-object>}}
-</tool_call>"""
+</tool_call>
+
+After your tool calls, stop writing: the app runs them and sends you the results in the next message. Never write an answer, or describe what an article says, in the same reply as a tool call."""

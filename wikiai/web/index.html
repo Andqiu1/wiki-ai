@@ -87,6 +87,9 @@
   .answer table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
   .answer td, .answer th { border: 1px solid var(--line); padding: 3px 7px; }
   .answer code { background: var(--bg); padding: 0 4px; border-radius: 4px; }
+  .answer pre.code { background: var(--bg); padding: 8px 10px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
+  .answer pre.code code { padding: 0; background: none; }
+  .sources .memory-note { color: var(--warn); margin: 6px 0; }
   .sources { font-size: 13px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
   .sources h4 { margin: 6px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .sources .row { margin: 2px 0 4px; }
@@ -597,17 +600,31 @@ function renderMd(src) {
     });
     out.push('</table>'); table = [];
   };
+  let code = null;  // lines of a ``` code block being collected
   for (const line of src.replace(/\r/g, '').split('\n')) {
     let m;
+    if (code) {
+      if (/^\s*```\s*$/.test(line)) { out.push('<pre class="code"><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+      else code.push(line);
+      continue;
+    }
+    if ((m = line.match(/^(.*?)```[\w+-]*\s*$/)) && !/```/.test(m[1])) {  // a block opens (maybe after text on the line)
+      if (m[1].trim()) { closeList(); para.push(m[1].trim()); }
+      flushTable(); flushPara(); closeList(); code = []; continue;
+    }
     if (line.trim().startsWith('|')) { flushPara(); closeList(); table.push(line); continue; }
     flushTable();
     if (!line.trim()) { flushPara(); closeList(); continue; }
     if ((m = line.match(/^\s*(#{1,6})\s+(.*)$/))) { flushPara(); closeList(); const lv = Math.min(6, m[1].length + 2); out.push(`<h${lv}>${inline(m[2])}</h${lv}>`); continue; }
     if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { flushPara(); if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); continue; }
-    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { flushPara(); if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inline(m[1]) + '</li>'); continue; }
+    if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) {  // keeps its number when something interrupts the list
+      flushPara(); if (list !== 'ol') { closeList(); out.push(m[1] === '1' ? '<ol>' : `<ol start="${+m[1]}">`); list = 'ol'; }
+      out.push('<li>' + inline(m[2]) + '</li>'); continue;
+    }
     if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { flushPara(); closeList(); out.push('<hr>'); continue; }
     closeList(); para.push(line.trim());
   }
+  if (code) out.push('<pre class="code"><code>' + esc(code.join('\n')) + '</code></pre>');  // still streaming
   flushTable(); flushPara(); closeList();
   return out.join('');
 }
@@ -657,6 +674,11 @@ function renderSources(turn, ev) {
   if (!ev.read.length) row.innerHTML = '<span class="none">None.</span>';
   for (const it of ev.read) row.appendChild(articleLink(it, cited.has(it.path) ? 'cited' : ''));
   box.appendChild(row);
+  if (!ev.searches.length && !ev.read.length) {
+    const warn = document.createElement('div'); warn.className = 'row memory-note';
+    warn.textContent = "Nothing was looked up for this answer: DeepSeek answered from its own memory, so check facts before relying on them. Tick \"Search for me first\" to have the app look things up.";
+    box.appendChild(warn);
+  }
   const foot = document.createElement('div'); foot.className = 'note';
   foot.textContent = `${ev.tool_calls} tool call${ev.tool_calls === 1 ? '' : 's'} by ${ev.model}` +
     (turn.calls.querySelectorAll('.call.auto').length ? `, ${turn.calls.querySelectorAll('.call.auto').length} by the app` : '') +

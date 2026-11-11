@@ -44,7 +44,6 @@ DS_CALL_RE = re.compile(
 NAMED_BLOCK_RE = re.compile(r"(search_wikipedia|read_article)\W{0,20}?```(?:json)?\s*(\{.*?\})\s*```", re.S)
 STRIP_RE = re.compile(r"<tool_call>.*?(</tool_call>|$)|<｜tool▁calls?▁begin｜>.*?(<｜tool▁calls▁end｜>|$)|"
                       r"</?tool_response>", re.S)
-LOOSE_CALL_MAX_PROSE = 300  # a JSON "call" inside a longer answer is part of the answer, not a call
 
 
 def keywords(text, limit=6):
@@ -108,26 +107,50 @@ def _as_call(obj):
     return {"name": obj["name"], "arguments": _args(obj.get("arguments", obj.get("parameters")))}
 
 
-def _loose_calls(content):
-    """Tool calls written without the <tool_call> tags: a JSON object, or a tool name and a ```json block."""
-    found, spans = [], []
-    for m in NAMED_BLOCK_RE.finditer(content):
-        found.append({"name": m.group(1), "arguments": _args(m.group(2))})
-        spans.append(m.span())
+def _is_loose_call(obj):
+    return (_as_call(obj) is not None and normalize_call(obj["name"], {})[0] in TOOL_NAMES
+            and isinstance(obj.get("arguments", obj.get("parameters")), (dict, str)))
+
+
+def _loose_spans(content):
+    """
+    Tool calls written without the <tool_call> tags, as (call, start, end): JSON objects naming a tool (often
+    in ```json blocks, sometimes in the middle of a plan the model wrote), or a tool name followed by a
+    ```json block of arguments (DeepSeek's own format with its special markers lost). An answer about
+    Wikipedia never contains {"name": "search_wikipedia", "arguments": ...} for any other reason.
+    """
+    found = [({"name": m.group(1), "arguments": _args(m.group(2))}, m.start(), m.end())
+             for m in NAMED_BLOCK_RE.finditer(content)]
     if not found:
         for obj, a, b in _json_objects(content):
-            call = _as_call(obj)
-            if call and normalize_call(call["name"], {})[0] in TOOL_NAMES and \
-                    isinstance(obj.get("arguments", obj.get("parameters")), (dict, str)):
-                found.append(call)
-                spans.append((a, b))
-    if not found:
-        return []
-    rest = content
-    for a, b in reversed(spans):
-        rest = rest[:a] + rest[b:]
-    rest = re.sub(r"```(?:json)?|\bfunction\b", "", rest)
-    return found if len(rest.strip()) <= LOOSE_CALL_MAX_PROSE else []
+            if _is_loose_call(obj):
+                fence = re.search(r"```(?:json)?[ \t]*\n?[ \t]*$", content[:a])  # include a surrounding ``` block
+                if fence:
+                    a = fence.start()
+                    after = re.match(r"\s*```", content[b:])
+                    if after:
+                        b += after.end()
+                found.append((_as_call(obj), a, b))
+    return found
+
+
+def _loose_calls(content):
+    return [c for c, _, _ in _loose_spans(content)]
+
+
+def text_before_calls(content):
+    """The model's words before its first tool call. Anything after it was written without the results."""
+    starts = [i for i in (content.find("<tool_call>"), content.find("<｜tool▁calls▁begin｜>"),
+                          content.find("<｜tool▁call▁begin｜>")) if i >= 0]
+    starts += [a for _, a, _ in _loose_spans(content)[:1]]
+    return (content[:min(starts)] if starts else content).strip()
+
+
+def strip_tool_text(content):
+    """An answer with any tool calls written into it taken out."""
+    for _, a, b in reversed(_loose_spans(content)):
+        content = content[:a] + content[b:]
+    return STRIP_RE.sub("", content).strip()
 
 
 def parse_text_tool_calls(content):
@@ -168,9 +191,13 @@ def split_think(raw, assume_open=False):
     return "", THINK_TAG_RE.sub("", raw), False
 
 
+LOOSE_HINT_RE = re.compile(r'"name"\s*:\s*"(?:functions?\.)?(?:search_wikipedia|read_article)"|'
+                           r'(?:search_wikipedia|read_article)\W{0,20}```')
+
+
 def might_be_tool_text(content):
     s = content.lstrip()
-    if "<tool_call" in content or "<｜tool" in content:
+    if "<tool_call" in content or "<｜tool" in content or LOOSE_HINT_RE.search(content):
         return True
     return bool(s) and any(t.startswith(s) for t in ("<tool_call>", "<｜tool▁calls▁begin｜>"))
 
@@ -437,8 +464,9 @@ class Session:
                         else:
                             yield ev(t="think_reset", d=think_all)
                         sent_think = think_all
-                    if not final_only and (TOOLCALL_RE.search(content) or "<｜tool▁calls▁end｜>" in content):
-                        break  # a complete text tool call; stop generating
+                    if not final_only and (TOOLCALL_RE.search(content) or "<｜tool▁calls▁end｜>" in content or
+                                           (LOOSE_HINT_RE.search(content) and _loose_spans(content))):
+                        break  # a complete tool call written as text: stop, and run it before the model goes on
                     if not calls and content.strip() and not might_be_tool_text(content) and content != last_draft:
                         now = time.time()
                         if now - last_sent > 0.08:
@@ -467,11 +495,13 @@ class Session:
                     yield ev(t="think_reset", d="")
             if not calls and not final_only:
                 calls = parse_text_tool_calls(content)
-            answer = STRIP_RE.sub("", content).strip()
+            answer = strip_tool_text(content)
 
             if calls and not final_only:
                 calls = calls[: max(1, self.max_steps - self.tool_calls)][:3]
-                rnd = {"content": answer, "calls": []}
+                # Keep only what it wrote before its first call: text after a call (like a summary of articles
+                # it hasn't read yet) was written without the results, so it isn't shown or sent back.
+                rnd = {"content": strip_tool_text(text_before_calls(content))[:800], "calls": []}
                 for c in calls:
                     name, args = normalize_call(c["name"], c["arguments"])
                     call_id += 1
