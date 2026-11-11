@@ -1,0 +1,98 @@
+"""What the model gets back from the Wikipedia tools."""
+
+
+import pytest
+
+from wikiai.zimwiki import find_newest_zim
+
+
+def test_search_puts_title_matches_first(wiki):
+    hits = wiki.lookup_for_model("Charles Babbage")
+    assert hits[0]["title"] == "Charles Babbage"
+    assert "polymath" in hits[0]["snippet"]
+    assert all(h["snippet"] for h in hits)
+    assert len({h["path"] for h in hits}) == len(hits)
+
+
+def test_snippets_have_no_footnote_markers(wiki):
+    hits = wiki.lookup_for_model("Ada Lovelace")
+    assert hits[0]["title"] == "Ada Lovelace" and "mathematician and writer" in hits[0]["snippet"]
+    assert not any("[1]" in h["snippet"] for h in hits)
+
+
+def test_search_is_full_text(wiki):
+    titles = [h["title"] for h in wiki.lookup_for_model("Bernoulli")]
+    assert "Ada Lovelace" in titles
+
+
+def test_read_full_article(wiki):
+    text, entry = wiki.read_for_model("Ada Lovelace")
+    assert entry.title == "Ada Lovelace"
+    assert text.startswith("Article: Ada Lovelace")
+    assert "Infobox:" in text and "Born: Augusta Ada Byron" in text
+    assert "== Work ==" in text and "Note G" in text
+    assert "References" not in text and "See also" not in text and "Navbox" not in text
+    assert "[1]" not in text  # footnote markers removed
+
+
+def test_read_follows_redirects(wiki):
+    text, entry = wiki.read_for_model("Lovelace")
+    assert entry.title == "Ada Lovelace"
+
+
+def test_long_article_lists_other_sections_with_tool_instructions(wiki):
+    text, entry = wiki.read_for_model("Long Article")
+    assert len(text) < 7000
+    tail = text.rsplit("\n\n", 1)[-1]
+    assert "read_article" in tail and "Topic 12" in tail
+    assert "<read>" not in text and "<search>" not in text  # the old text-tag syntax must not leak back in
+
+
+def test_missing_article_points_to_search(wiki):
+    text, entry = wiki.read_for_model("Qwertyuiop Zxcvbnm")
+    assert entry is None
+    assert "search_wikipedia" in text and "<search>" not in text
+
+
+def test_read_one_section(wiki):
+    text, _ = wiki.read_for_model("Ada Lovelace", "Biography")
+    assert "== Biography ==" in text and "=== Childhood ===" in text and "=== Adult years ===" in text
+    assert "Note G" not in text
+
+
+def test_read_section_by_partial_name(wiki):
+    text, _ = wiki.read_for_model("Ada Lovelace", "adult")
+    assert "In 1835 she married" in text
+
+
+@pytest.mark.parametrize("name", ["Introduction", "introduction (rest)"])
+def test_read_introduction_section_only(wiki, name):
+    text, _ = wiki.read_for_model("Long Article", name)
+    assert "Lead paragraph" in text
+    assert "Topic 1" not in text
+
+
+def test_unknown_section_lists_the_sections(wiki):
+    text, _ = wiki.read_for_model("Ada Lovelace", "Legacy")
+    assert 'No section named "Legacy"' in text and "Biography" in text and "Work" in text
+
+
+def test_closest_title_is_marked(wiki):
+    text, entry = wiki.read_for_model("Ada Lovelac")
+    assert entry is not None and entry.title == "Ada Lovelace"
+    assert 'closest match for "Ada Lovelac"' in text
+
+
+def test_find_is_case_and_underscore_tolerant(wiki):
+    for t in ("ada lovelace", "Ada_Lovelace", "[[Ada Lovelace]]", "  Ada   Lovelace "):
+        e, exact = wiki.find(t)
+        assert e is not None and e.title == "Ada Lovelace" and exact, t
+
+
+def test_newest_zim_is_preferred(tmp_path):
+    for name in ("wikipedia_en_all_maxi_2025-08.zim", "wikipedia_en_all_nopic_2026-06.zim",
+                 "wikipedia_en_all_maxi_2026-06.zim", "wikipedia_en_100_maxi_2026-09.zim"):
+        (tmp_path / name).write_bytes(b"x")
+    (tmp_path / "wikipedia_en_all_maxi_2026-10.zim").write_bytes(b"x")
+    (tmp_path / "wikipedia_en_all_maxi_2026-10.zim.aria2").write_bytes(b"x")  # still downloading
+    assert find_newest_zim(tmp_path).name == "wikipedia_en_all_maxi_2026-06.zim"

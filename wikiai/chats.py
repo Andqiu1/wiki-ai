@@ -7,6 +7,7 @@ import threading
 import time
 import uuid
 
+from wikiai import prompts
 from wikiai.paths import app_data_dir
 
 _lock = threading.Lock()
@@ -91,4 +92,10 @@ def delete(chat_id):
 
 
 def history_for_model(chat):
-    return [{"q": t["question"], "a": t["answer"]} for t in chat.get("turns", []) if t.get("answer")]
+    """Earlier questions and answers for the model; turns where it gave no real answer are left out."""
+    out = []
+    for t in chat.get("turns", []):
+        a = prompts.answer_for_history(t.get("answer") or "")
+        if a:
+            out.append({"q": t["question"], "a": a})
+    return out

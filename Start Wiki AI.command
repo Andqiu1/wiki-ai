@@ -30,14 +30,17 @@ if [ ! -x .venv/bin/python ]; then
   echo "First run: setting things up (about a minute)..."
   "$PY" -m venv .venv || exit 1
 fi
+# Packages are installed once; after that Wiki AI starts and runs without internet.
 STAMP=.venv/requirements-installed.txt
 if [ ! -f "$STAMP" ] || ! cmp -s requirements.txt "$STAMP"; then
   echo "Installing Python packages..."
-  if .venv/bin/python -m pip install --quiet --upgrade pip &&
-     .venv/bin/python -m pip install --quiet -r requirements.txt; then
+  .venv/bin/python -m pip install --quiet --upgrade pip >/dev/null 2>&1
+  if .venv/bin/python -m pip install --quiet -r requirements.txt; then
     cp requirements.txt "$STAMP"
+  elif .venv/bin/python -c "import flask, libzim, requests, bs4, lxml, webview" 2>/dev/null; then
+    echo "Couldn't update the Python packages (no internet?), so Wiki AI starts with the ones already installed."
   else
-    echo "Installing packages failed. Check your internet connection and try again."
+    echo "Installing packages failed. The first start needs an internet connection: connect and try again."
     read -n 1 -s -r -p "Press any key to close."
     exit 1
   fi

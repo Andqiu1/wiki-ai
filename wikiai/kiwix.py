@@ -39,8 +39,25 @@ FALLBACK_MIRRORS = [
 _latest_cache = {}
 
 
+OFFLINE_MESSAGE = ("No internet connection, so Wiki AI can't reach Kiwix right now. Everything else in the app "
+                   "works offline; try this again when you're connected.")
+
+
+DOWNLOAD_OFFLINE_MESSAGE = ("The download stopped because there's no internet connection. Click Resume when "
+                            "you're connected again; it continues where it stopped.")
+
+
 class Unavailable(Exception):
     """No server would give us the file (every mirror answered with an error)."""
+
+
+class Offline(Exception):
+    """No server could be reached at all."""
+
+
+def is_connection_error(e):
+    """True when a request failed because nothing could be reached (no internet), not because a server said no."""
+    return isinstance(e, (requests.ConnectionError, requests.Timeout)) and getattr(e, "response", None) is None
 
 
 def _http():
@@ -134,9 +151,10 @@ def _bdecode(data, i=0):
 def mirrors(url, http=None):
     """Every mirror URL Kiwix lists for this file, plus size and SHA-256 when given."""
     http = http or _http()
-    urls, size, sha = [], 0, None
+    urls, size, sha, reached = [], 0, None, False
     try:
         r = http.get(url + ".meta4", timeout=20)
+        reached = True
         if r.ok and "<metalink" in r.text:
             found = re.findall(r"<url\b([^>]*)>\s*([^<\s]+)\s*</url>", r.text)
 
@@ -153,6 +171,7 @@ def mirrors(url, http=None):
     if not urls:
         try:
             r = http.get(url + ".torrent", timeout=20)
+            reached = True
             if r.ok and r.content[:1] == b"d":
                 meta, _ = _bdecode(r.content)
                 seeds = meta.get(b"url-list") or []
@@ -167,7 +186,8 @@ def mirrors(url, http=None):
     if not os.environ.get("WIKIAI_KIWIX_URL"):  # (tests point the app at a fake Kiwix instead)
         name = url.rsplit("/", 1)[1]
         urls += [m + name for m in FALLBACK_MIRRORS]
-    return {"urls": [u for u in dict.fromkeys(urls) if u.startswith("http")], "size": size, "sha256": sha}
+    return {"urls": [u for u in dict.fromkeys(urls) if u.startswith("http")], "size": size, "sha256": sha,
+            "reached": reached}
 
 
 def local_files(folder):
@@ -193,7 +213,8 @@ class Download:
     @staticmethod
     def _blank():
         return {"status": "idle", "name": None, "dest": None, "done": 0, "total": 0, "speed": 0.0,
-                "eta": None, "error": None, "verify_done": 0, "source": None, "unavailable": False}
+                "eta": None, "error": None, "verify_done": 0, "source": None, "unavailable": False,
+                "offline": False}
 
     def snapshot(self):
         with self.lock:
@@ -241,6 +262,7 @@ class Download:
         candidates = [info["url"]]       # the redirector first: it picks a nearby mirror
         mirror_info = None
         failures = {}                    # url -> last error text
+        answered = False                 # did any server answer at all (even with an error)?
         idx = 0
         attempts = 0
         try:
@@ -256,12 +278,17 @@ class Download:
                     if mirror_info is None:  # ask Kiwix for every mirror, once
                         self._set(status="retrying", error="Looking for another download mirror...")
                         mirror_info = mirrors(info["url"], http)
+                        answered = answered or mirror_info["reached"]
+                        if not answered:  # nothing at all can be reached: offline, so don't wait on every mirror
+                            raise Offline(DOWNLOAD_OFFLINE_MESSAGE)
                         new = [u for u in mirror_info["urls"] if u not in candidates]
                         candidates += new
                         if mirror_info["size"] and not total:
                             self._set(total=mirror_info["size"])
                         if new:
                             continue
+                    if not answered:
+                        raise Offline(DOWNLOAD_OFFLINE_MESSAGE)
                     detail = "; ".join(list(dict.fromkeys(failures.values()))[:4])
                     raise Unavailable(f"No Kiwix server would send {info['name']} ({detail}). The file may "
                                       f"not have reached the download mirrors yet, or it was withdrawn.")
@@ -270,6 +297,7 @@ class Download:
                 headers = {"Range": f"bytes={have}-"} if have else {}
                 try:
                     with http.get(url, headers=headers, stream=True, timeout=(20, 60)) as r:
+                        answered = True
                         if r.status_code == 416:  # already complete
                             break
                         if r.status_code in (401, 403, 404, 410, 451):
@@ -333,6 +361,9 @@ class Download:
             self._set(status="done", speed=0.0, eta=None, error=None)
             if on_complete:
                 on_complete(dest)
+        except Offline as e:
+            log.warning("%s", e)
+            self._set(status="error", error=str(e), offline=True, speed=0.0, eta=None)
         except Unavailable as e:
             log.error("%s", e)
             if part.exists() and part.stat().st_size == 0:

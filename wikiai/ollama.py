@@ -24,7 +24,7 @@ HOST = HOST.rstrip("/")
 
 MIN_VERSION = (0, 9, 0)  # thinking + streamed tool calls + create-from-model API
 DOWNLOAD_URL = "https://ollama.com/download"
-TOOL_TEMPLATE = (PACKAGE_DIR / "deepseek_tools.gotmpl").read_text("utf-8")
+TOOL_TEMPLATE = (PACKAGE_DIR / "deepseek_tools.gotmpl").read_text("utf-8").strip()  # no stray newline after <think>
 
 
 class OllamaError(Exception):
@@ -32,6 +32,10 @@ class OllamaError(Exception):
 
 
 class ToolsUnsupported(OllamaError):
+    pass
+
+
+class ModelMissing(OllamaError):
     pass
 
 
@@ -178,6 +182,11 @@ def tool_variant_name(base):
     return f"{repo.split('/')[-1]}-wiki:{tag}"
 
 
+def is_tool_variant(name):
+    """True for the app's own tool-enabled copy of a model (its template describes the tools)."""
+    return "-wiki:" in _norm(name or "")
+
+
 class Pull:
     """Downloads a model through Ollama in a background thread, with progress."""
 
@@ -256,7 +265,7 @@ _no_think = set()
 
 
 def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
-    """Yield dicts with keys thinking, content, tool_calls (list), done."""
+    """Yield dicts with keys thinking, content, tool_calls (list), done, done_reason ("stop", "length"...)."""
     think = model not in _no_think
     payload = {"model": model, "messages": messages, "stream": True, "keep_alive": "30m",
                "options": {"num_ctx": num_ctx, "temperature": temperature}}
@@ -272,7 +281,8 @@ def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
         if r.status_code != 200:
             text = r.text
             low = text.lower()
-            if think and "think" in low:
+            if think and re.search(r"(does not|doesn't) support think|think(ing)? (is )?not supported|"
+                                   r"invalid think|unknown field \W*think", low):
                 _no_think.add(model)
                 r.close()
                 yield from chat_stream(model, messages, tools, num_ctx, temperature)
@@ -280,7 +290,7 @@ def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
             if "does not support tools" in low:
                 raise ToolsUnsupported(text[:300])
             if r.status_code == 404:
-                raise OllamaError(f"Model {model} isn't installed. Download it on the Setup screen.")
+                raise ModelMissing(f"Model {model} isn't installed. Download it on the Setup screen.")
             raise OllamaError(f"Ollama error {r.status_code}: {text[:300]}")
         for line in r.iter_lines():
             if not line:
@@ -290,7 +300,8 @@ def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
                 raise OllamaError(obj["error"])
             msg = obj.get("message") or {}
             yield {"thinking": msg.get("thinking") or "", "content": msg.get("content") or "",
-                   "tool_calls": msg.get("tool_calls") or [], "done": bool(obj.get("done"))}
+                   "tool_calls": msg.get("tool_calls") or [], "done": bool(obj.get("done")),
+                   "done_reason": obj.get("done_reason") or ""}
             if obj.get("done"):
                 break
     finally:

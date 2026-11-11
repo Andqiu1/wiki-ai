@@ -30,6 +30,12 @@ def strip_tags(s):
     return norm_ws(html.unescape(re.sub(r"<[^>]+>", " ", s or "")))
 
 
+def clean_snippet(s):
+    """Plain text for the model: no tags, no footnote markers like [1] or [citation needed]."""
+    s = re.sub(r"(?is)<sup[^>]*>.*?</sup>", "", s or "")
+    return norm_ws(re.sub(r"\[(?:\d+|[a-z]|citation needed|note \d+)\]", "", strip_tags(s)))
+
+
 def safe_snippet(s):
     """Keep <b> highlighting from libzim snippets, escape everything else."""
     s = re.sub(r"<(?!/?b>)[^>]*>", "", s or "")
@@ -135,7 +141,7 @@ class Wiki:
     def lead(self, entry, limit=300):
         h = re.sub(r"(?is)<(style|script)[^>]*>.*?</\1>", " ", self.html_of(entry))
         for m in re.finditer(r"(?is)<p[^>]*>(.*?)</p>", h):
-            text = strip_tags(m.group(1))
+            text = clean_snippet(m.group(1))
             if len(text) > 40:
                 return text[:limit] + ("..." if len(text) > limit else "")
         return ""
@@ -229,14 +235,14 @@ class Wiki:
             hits = self.suggest(title, 5)
             alt = ", ".join(h["title"] for h in hits) or "none"
             return (f'No article titled "{title}". Closest titles: {alt}. '
-                    f"Use <search> if none of these fit."), None
+                    f"Use search_wikipedia if none of these fit."), None
         secs, infobox = self.sections(entry.path)
         budget = read_chars
         head = f"Article: {entry.title}"
         if not exact:
             head += f'  (closest match for "{title}")'
         if section:
-            want = section.strip().lower()
+            want = re.sub(r"\s*\(rest\)$", "", section.strip().lower())
             idx = next((i for i, s in enumerate(secs) if s[1].lower() == want), None)
             if idx is None:
                 idx = next((i for i, s in enumerate(secs) if want in s[1].lower()), None)
@@ -245,7 +251,7 @@ class Wiki:
                 return f'{head}\nNo section named "{section}". Sections: {names}', entry
             lvl = secs[idx][0]
             chunk = [secs[idx]]
-            for s in secs[idx + 1:]:
+            for s in secs[idx + 1:] if idx > 0 else []:  # the introduction has no subsections
                 if s[0] <= lvl:
                     break
                 chunk.append(s)
@@ -272,11 +278,12 @@ class Wiki:
             else:
                 rest.append(name)
         if rest:
-            parts.append("Sections not shown (read with <read>Title#Section</read>): " + ", ".join(rest))
+            parts.append(f'Other sections (to read one, call read_article with title "{entry.title}" and the '
+                         f"section name): " + ", ".join(rest))
         return "\n\n".join(parts), entry
 
     def lookup_for_model(self, q, n=8):
-        """What the model gets back from <search>: title matches first, then full-text hits."""
+        """What the model gets back from search_wikipedia: title matches first, then full-text hits."""
         out, seen = [], set()
         for hit in self.suggest(q, 3):
             if hit["path"] in seen:
@@ -295,7 +302,7 @@ class Wiki:
             if e.path in seen:
                 continue
             seen.add(e.path)
-            out.append({"title": e.title, "path": e.path, "snippet": strip_tags(r["snippet"])[:250]})
+            out.append({"title": e.title, "path": e.path, "snippet": clean_snippet(r["snippet"])[:250]})
         return out
 
 

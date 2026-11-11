@@ -66,7 +66,25 @@ READ_SECTION_DESCRIPTION = "Optional section name, e.g. 'Early life'"
 FINAL_ONLY = ("You have used all your tool calls. Write the final answer now using what you found, "
               "without calling tools.")
 
-# Used only when Ollama can't take native tool calls: the tools are described in the system message.
+# Shown in place of an answer, or after a cut-off one.
+CUT_OFF_NOTE = ("(The model ran out of space before it finished, so this answer may be cut off. "
+                "Starting a new chat gives it more room.)")
+NO_ANSWER_CUT_OFF = ("The model ran out of space while it was still thinking, so it never wrote an answer. "
+                     "Start a new chat or ask a narrower question.")
+NO_ANSWER_OUT_OF_LOOKUPS = ("The model used up its {n} lookup{s} without writing an answer. The articles it found "
+                            "are listed below; try asking again or rephrasing.")
+NO_ANSWER = "The model finished without writing an answer. Try asking again or rephrasing."
+
+
+def answer_for_history(text):
+    """A saved answer as the model should see it in later questions: the app's own notices left out."""
+    if any(text.startswith(m.split("{")[0]) for m in (NO_ANSWER_CUT_OFF, NO_ANSWER_OUT_OF_LOOKUPS, NO_ANSWER)):
+        return ""
+    return text.replace("\n\n" + CUT_OFF_NOTE, "").strip()
+
+
+# Added to the system message when the model's own chat template doesn't describe the tools (Ollama's stock
+# DeepSeek-R1 templates don't), and when Ollama can't take native tool calls at all.
 PROMPTED_TOOLS = """
 
 # Tools

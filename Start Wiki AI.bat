@@ -32,12 +32,19 @@ if not exist ".venv\Scripts\python.exe" (
   echo First run: setting things up, this takes a minute...
   %PY% -m venv .venv || goto :fail
 )
+rem Packages are installed once; after that Wiki AI starts and runs without internet.
 fc /b requirements.txt .venv\requirements-installed.txt >nul 2>&1
 if errorlevel 1 (
   echo Installing Python packages...
-  ".venv\Scripts\python.exe" -m pip install --quiet --upgrade pip || goto :fail
-  ".venv\Scripts\python.exe" -m pip install --quiet -r requirements.txt || goto :fail
-  copy /y requirements.txt .venv\requirements-installed.txt >nul
+  ".venv\Scripts\python.exe" -m pip install --quiet --upgrade pip >nul 2>&1
+  ".venv\Scripts\python.exe" -m pip install --quiet -r requirements.txt
+  if errorlevel 1 (
+    rem No internet? Start anyway if the packages from an earlier install are all there.
+    ".venv\Scripts\python.exe" -c "import flask, libzim, requests, bs4, lxml, webview" >nul 2>&1 || goto :fail
+    echo Could not update the Python packages, so Wiki AI starts with the ones already installed.
+  ) else (
+    copy /y requirements.txt .venv\requirements-installed.txt >nul
+  )
 )
 
 start "" ".venv\Scripts\pythonw.exe" -m wikiai %*
@@ -45,6 +52,6 @@ exit /b 0
 
 :fail
 echo.
-echo Setup failed. Check your internet connection, then run this file again.
+echo Setup failed. The first start needs an internet connection: connect, then run this file again.
 pause
 exit /b 1

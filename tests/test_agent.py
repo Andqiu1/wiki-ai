@@ -1,0 +1,449 @@
+"""The question-answering loop, with a scripted model standing in for DeepSeek."""
+
+import json
+
+import pytest
+
+from conftest import SETTINGS, events, stream
+from wikiai import agent, ollama, prompts
+from wikiai.agent import Session
+
+R1 = "deepseek-r1:8b"            # a reasoning model (its thinking may arrive in the content)
+R1_TOOLS = "deepseek-r1-wiki:8b"  # the app's tool-enabled copy
+
+
+def of(evs, t):
+    return [e for e in evs if e["t"] == t]
+
+
+def final(evs):
+    f = of(evs, "final")
+    assert len(f) == 1, evs
+    return f[0]
+
+
+def thinking_text(evs):
+    """What the Thinking box would show, following think / think_reset / step like the UI does."""
+    text, step_start = "", 0
+    for e in evs:
+        if e["t"] == "step":
+            if e["n"] > 0 and text:
+                text += "\n\n. . .\n\n"
+            step_start = len(text)
+        elif e["t"] == "think":
+            text += e["d"]
+        elif e["t"] == "think_reset":
+            text = text[:step_start] + e["d"]
+    return text
+
+
+def session(wiki, question, model=R1_TOOLS, mode="native", history=None, page=None, auto=False, **settings):
+    return Session(wiki, dict(SETTINGS, **settings), model, mode, question, history or [], page, auto)
+
+
+# ----------------------------------------------------------------------------------------------
+# The tool loop
+# ----------------------------------------------------------------------------------------------
+def test_native_tool_call_then_answer(wiki, fake_model):
+    fm = fake_model(
+        stream(thinking="I should look up Babbage.", calls=[("search_wikipedia", {"query": "Charles Babbage"})]),
+        stream(thinking="Found him.", content="Charles Babbage designed it [[Charles Babbage]]."),
+    )
+    evs = events(session(wiki, "Who designed the Analytical Engine?"))
+    calls = of(evs, "tool_call")
+    assert [(c["name"], c["args"]) for c in calls] == [("search_wikipedia", {"query": "Charles Babbage"})]
+    assert not calls[0].get("auto")
+    assert of(evs, "tool_result")[0]["items"][0]["title"] == "Charles Babbage"
+    f = final(evs)
+    assert f["text"] == "Charles Babbage designed it [[Charles Babbage]]."
+    assert f["cited"] == [{"title": "Charles Babbage", "path": "Charles_Babbage"}]
+    assert f["tool_calls"] == 1 and f["mode"] == "native"
+    assert [s["query"] for s in f["searches"]] == ["Charles Babbage"]
+    assert "I should look up Babbage." in thinking_text(evs) and "Found him." in thinking_text(evs)
+    assert evs[-1]["t"] == "done"
+    # the second request carries the call and its result, and still offers the tools
+    msgs = fm.requests[1]["messages"]
+    assert msgs[-2]["role"] == "assistant"
+    assert msgs[-2]["tool_calls"][0]["function"] == {"name": "search_wikipedia", "arguments": {"query": "Charles Babbage"}}
+    assert msgs[-1]["role"] == "tool" and msgs[-1]["tool_name"] == "search_wikipedia"
+    assert "Charles Babbage" in msgs[-1]["content"]
+    assert fm.requests[0]["tools"] and fm.requests[1]["tools"]
+
+
+def test_tool_call_ids_are_passed_back(wiki, fake_model):
+    fm = fake_model(
+        stream(calls=[("search_wikipedia", {"query": "Charles Babbage"}, "call_7")]),
+        stream(content="Done [[Charles Babbage]]."),
+    )
+    events(session(wiki, "Who was Babbage?"))
+    msgs = fm.requests[1]["messages"]
+    assert msgs[-2]["tool_calls"][0].get("id") == "call_7"
+    assert msgs[-1].get("tool_call_id") == "call_7"
+
+
+def test_app_lookups_get_ids_that_match_their_results(wiki, fake_model):
+    fm = fake_model(stream(content="Answer [[Ada Lovelace]]."))
+    events(session(wiki, "Who was Ada Lovelace?", auto=True))
+    msgs = fm.requests[0]["messages"]
+    pairs = [(m["tool_calls"][0].get("id"), msgs[i + 1].get("tool_call_id"))
+             for i, m in enumerate(msgs) if m.get("tool_calls")]
+    assert pairs and all(a and a == b for a, b in pairs)
+    assert len({a for a, _ in pairs}) == len(pairs)
+
+
+def test_reasoning_in_content_without_opening_tag(wiki, fake_model):
+    """llama-server style: the prompt opens <think>, so the reply starts mid-thought and only closes it."""
+    fake_model(
+        stream("The user asks about Babbage. I need to search.\n</think>\n\n<tool_call>\n"
+               '{"name": "search_wikipedia", "arguments": {"query": "Charles Babbage"}}\n</tool_call>'),
+        stream("Now I can answer.\n</think>\n\nCharles Babbage designed it [[Charles Babbage]]."),
+    )
+    evs = events(session(wiki, "Who designed the Analytical Engine?", model=R1))
+    assert [c["name"] for c in of(evs, "tool_call")] == ["search_wikipedia"]
+    for d in of(evs, "draft"):
+        assert "<tool_call" not in d["text"] and "think>" not in d["text"] and "I need to search" not in d["text"]
+    shown = thinking_text(evs)
+    assert "I need to search" in shown and "Now I can answer." in shown and "think>" not in shown
+    assert final(evs)["text"] == "Charles Babbage designed it [[Charles Babbage]]."
+
+
+def test_reply_that_never_closes_its_thinking_is_the_answer(wiki, fake_model):
+    fake_model(stream("Charles Babbage designed the Analytical Engine [[Charles Babbage]]."))
+    evs = events(session(wiki, "Who designed the Analytical Engine?", model=R1))
+    assert final(evs)["text"] == "Charles Babbage designed the Analytical Engine [[Charles Babbage]]."
+    assert of(evs, "think_reset")[-1]["d"] == ""
+    assert thinking_text(evs) == ""
+
+
+def test_explicit_think_tags(wiki, fake_model):
+    fake_model(stream("<think>Plan the answer.</think>\n\nThe answer [[Ada Lovelace]]."))
+    evs = events(session(wiki, "Who was Ada?", model="llama3.1:8b"))
+    assert final(evs)["text"] == "The answer [[Ada Lovelace]]."
+    assert "Plan the answer." in thinking_text(evs)
+
+
+def test_thinking_separated_by_ollama(wiki, fake_model):
+    fake_model(stream(thinking="Plan.", content="Answer [[Ada Lovelace]]."))
+    evs = events(session(wiki, "Who was Ada?", model=R1))
+    assert final(evs)["text"] == "Answer [[Ada Lovelace]]."
+    assert not of(evs, "think_reset")
+    assert thinking_text(evs) == "Plan."
+    assert of(evs, "draft")[-1]["text"].startswith("Answer")
+
+
+def test_thinking_cut_off_by_context_limit(wiki, fake_model):
+    fake_model(stream("Let me think about this for a very long time and", done_reason="length"))
+    evs = events(session(wiki, "Who designed the Analytical Engine?", model=R1))
+    text = final(evs)["text"]
+    assert "ran out of space" in text
+    assert "very long time" not in text
+    assert "very long time" in thinking_text(evs)
+
+
+def test_answer_cut_off_by_context_limit_is_kept_with_a_note(wiki, fake_model):
+    fake_model(stream(thinking="ok", content="Babbage designed the Analytical", done_reason="length"))
+    evs = events(session(wiki, "Who designed the Analytical Engine?", model=R1))
+    text = final(evs)["text"]
+    assert text.startswith("Babbage designed the Analytical") and "ran out of space" in text
+
+
+def test_tool_budget_then_final_answer(wiki, fake_model):
+    fm = fake_model(
+        stream(calls=[("search_wikipedia", {"query": "Ada"})]),
+        stream(calls=[("read_article", {"title": "Ada Lovelace"})]),
+        stream(content="She wrote Note G [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "What did Ada write?", max_steps=2))
+    assert final(evs)["text"] == "She wrote Note G [[Ada Lovelace]]."
+    assert final(evs)["tool_calls"] == 2
+    assert len(fm.requests) == 3
+    assert fm.requests[2]["tools"] is None
+    assert fm.requests[2]["messages"][-1] == {"role": "user", "content": prompts.FINAL_ONLY}
+
+
+def test_out_of_lookups_without_an_answer(wiki, fake_model):
+    fake_model(
+        stream(calls=[("search_wikipedia", {"query": "Ada"})]),
+        stream('<tool_call>{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}</tool_call>'),
+    )
+    evs = events(session(wiki, "What did Ada write?", max_steps=1))
+    text = final(evs)["text"]
+    assert "without writing an answer" in text and "1 lookup" in text
+    assert len(of(evs, "tool_call")) == 1
+
+
+def test_many_calls_in_one_reply_are_capped(wiki, fake_model):
+    fake_model(
+        stream(calls=[("search_wikipedia", {"query": q}) for q in ("Ada", "Babbage", "Engine", "Science", "History")]),
+        stream(content="Answer."),
+    )
+    evs = events(session(wiki, "Compare them", max_steps=6))
+    assert len(of(evs, "tool_call")) == 3
+    assert final(evs)["tool_calls"] == 3
+
+
+def test_odd_arguments_and_unknown_tools_do_not_crash(wiki, fake_model):
+    fake_model(
+        stream(calls=[("search_wikipedia", {"query": ["Ada", "Lovelace"]}), ("read_article", {"title": 42}),
+                      ("browse_web", {"url": "http://example.org"})]),
+        stream(content="Answer [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "Who was Ada?"))
+    results = of(evs, "tool_result")
+    assert results[0]["summary"].endswith("results") and results[0]["items"]
+    assert results[1]["summary"] == "not found"
+    assert results[2]["summary"] == "unknown tool"
+    assert final(evs)["text"] == "Answer [[Ada Lovelace]]."
+
+
+@pytest.mark.parametrize("name", ["functions.search_wikipedia", "search", "wikipedia_search", "Search_Wikipedia"])
+def test_tool_name_variants(wiki, fake_model, name):
+    fake_model(stream(calls=[(name, {"query": "Ada Lovelace"})]), stream(content="Answer."))
+    evs = events(session(wiki, "Who was Ada?"))
+    assert of(evs, "tool_call")[0]["name"] == "search_wikipedia"
+    assert of(evs, "tool_result")[0]["items"]
+
+
+def test_deepseek_format_text_tool_call(wiki, fake_model):
+    fake_model(
+        stream("Searching.</think>\n<｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function<｜tool▁sep｜>search_wikipedia\n"
+               '```json\n{"query": "Ada Lovelace"}\n```<｜tool▁call▁end｜><｜tool▁calls▁end｜>'),
+        stream("Done.</think>Answer [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "Who was Ada?", model=R1))
+    assert [(c["name"], c["args"]) for c in of(evs, "tool_call")] == [("search_wikipedia", {"query": "Ada Lovelace"})]
+    assert final(evs)["text"] == "Answer [[Ada Lovelace]]."
+
+
+def test_tools_unsupported_falls_back_to_prompted_without_repeating_lookups(wiki, fake_model):
+    fm = fake_model(
+        ollama.ToolsUnsupported('registry.ollama.ai/library/deepseek-r1:8b does not support tools'),
+        stream("Ok.</think>Ada Lovelace was a mathematician [[Ada Lovelace]]."),
+    )
+    s = Session(wiki, SETTINGS, R1_TOOLS, "native", "Who was Ada Lovelace?", [], None, True, fallback_model=R1)
+    evs = events(s)
+    ids = [e["id"] for e in of(evs, "tool_call")]
+    assert len(ids) == len(set(ids)) == 2  # the app's search and read, once each
+    assert final(evs)["text"] == "Ada Lovelace was a mathematician [[Ada Lovelace]]."
+    assert final(evs)["mode"] == "prompted" and s.mode == "prompted" and s.model == R1
+    retry = fm.requests[1]
+    assert retry["model"] == R1 and retry["tools"] is None
+    assert "<tool_call>" in retry["messages"][0]["content"]
+    assert not any(m["role"] == "tool" or m.get("tool_calls") for m in retry["messages"])
+    assert any("<tool_response>" in m["content"] for m in retry["messages"] if m["role"] == "user")
+
+
+def test_deleted_tool_variant_is_made_again(wiki, fake_model, monkeypatch):
+    made = []
+    monkeypatch.setattr(ollama, "ensure_tool_model", lambda base: made.append(base) or (R1_TOOLS, "native"))
+    fm = fake_model(ollama.ModelMissing("Model deepseek-r1-wiki:8b isn't installed."), stream(content="Answer."))
+    s = Session(wiki, SETTINGS, R1_TOOLS, "native", "Who was Ada?", [], None, False, fallback_model=R1)
+    assert final(events(s))["text"] == "Answer."
+    assert made == [R1] and s.recreated and len(fm.requests) == 2
+
+
+def test_missing_stock_model_is_reported(wiki, fake_model):
+    fake_model(ollama.ModelMissing("Model deepseek-r1:8b isn't installed."))
+    with pytest.raises(ollama.ModelMissing):
+        events(Session(wiki, SETTINGS, R1, "native", "Who was Ada?", [], None, False))
+
+
+# ----------------------------------------------------------------------------------------------
+# What the model is sent
+# ----------------------------------------------------------------------------------------------
+def test_system_message_and_question_note(wiki, fake_model):
+    fm = fake_model(stream(content="Answer."))
+    events(session(wiki, "Who was Ada?"))
+    msgs = fm.requests[0]["messages"]
+    system = msgs[0]["content"]
+    assert msgs[0]["role"] == "system"
+    assert "offline" in system and "2026-10-01" in system and "search_wikipedia" in system
+    assert msgs[-1]["role"] == "user" and msgs[-1]["content"].startswith("Who was Ada?")
+    assert msgs[-1]["content"].endswith(prompts.QUESTION_NOTE.format(date="2026-10-01"))
+
+
+def test_stock_model_is_told_how_to_write_tool_calls(wiki, fake_model):
+    """Ollama's stock DeepSeek templates don't describe the tools, so the system message must."""
+    fm = fake_model(stream(content="Answer."), stream(content="Answer."))
+    events(session(wiki, "Who was Ada?", model=R1))
+    assert "<tool_call>" in fm.requests[0]["messages"][0]["content"]
+    events(session(wiki, "Who was Ada?", model=R1_TOOLS))  # our own template already describes them
+    assert "<tool_call>" not in fm.requests[1]["messages"][0]["content"]
+
+
+def test_history_is_limited_to_recent_turns(wiki, fake_model):
+    fm = fake_model(stream(content="Answer."))
+    history = [{"q": f"question {i}", "a": f"answer {i}"} for i in range(6)]
+    events(session(wiki, "Next?", history=history))
+    msgs = fm.requests[0]["messages"]
+    assert [m["content"] for m in msgs[1:-1]] == [x for i in range(2, 6) for x in (f"question {i}", f"answer {i}")]
+
+
+def test_shared_page_is_read_first(wiki, fake_model):
+    fm = fake_model(stream(content="It is about Ada [[Ada Lovelace]]."))
+    evs = events(session(wiki, "Summarize this page", page="Ada_Lovelace", auto=False))
+    calls = of(evs, "tool_call")
+    assert [(c["name"], c["args"], c.get("auto")) for c in calls] == [("read_article", {"title": "Ada Lovelace"}, True)]
+    assert "page you're reading" in calls[0]["reason"]
+    q = fm.requests[0]["messages"]
+    assert "[[Ada Lovelace]]" in [m for m in q if m["role"] == "user"][-1]["content"]
+    assert "Augusta Ada King" in q[-1]["content"]
+
+
+def test_app_reads_the_article_named_in_the_question(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    evs = events(session(wiki, "Who was Ada Lovelace?", auto=True))
+    calls = [(c["name"], c["args"]) for c in of(evs, "tool_call")]
+    assert calls[0][0] == "search_wikipedia" and calls[0][1]["query"] == "ada lovelace"
+    assert calls[1] == ("read_article", {"title": "Ada Lovelace"})
+
+
+def test_app_prefers_the_most_specific_title(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    evs = events(session(wiki, "Tell me the history of the Internet", auto=True))
+    reads = [c["args"]["title"] for c in of(evs, "tool_call") if c["name"] == "read_article"]
+    assert reads == ["History of the Internet"]
+
+
+def test_follow_up_question_searches_for_the_earlier_subject(wiki, fake_model):
+    fake_model(stream(content="She was born in 1815 [[Ada Lovelace]]."))
+    history = [{"q": "What did Ada Lovelace publish about Bernoulli numbers?", "a": "Note G [[Ada Lovelace]]."}]
+    evs = events(session(wiki, "And when was she born?", history=history, auto=True))
+    query = of(evs, "tool_call")[0]["args"]["query"]
+    assert "ada" in query and "lovelace" in query and "born" in query and "she" not in query.split()
+    read = of(evs, "tool_call")[1]
+    assert read["args"] == {"title": "Ada Lovelace"} and read["reason"] == "what the conversation is about"
+
+
+def test_new_topic_in_the_same_chat_is_searched_as_asked(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    history = [{"q": "What did Ada Lovelace publish?", "a": "Note G [[Ada Lovelace]]."}]
+    evs = events(session(wiki, "What is the tallest mountain and how high is it?", history=history, auto=True))
+    assert of(evs, "tool_call")[0]["args"]["query"] == "tallest mountain high"
+    assert not [c for c in of(evs, "tool_call") if c["name"] == "read_article"]
+
+
+def test_follow_up_uses_the_last_cited_article_when_questions_name_nothing(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    history = [{"q": "who designed the analytical engine?", "a": "It was [[Charles Babbage]]."}]
+    evs = events(session(wiki, "when did he die?", history=history, auto=True))
+    query = of(evs, "tool_call")[0]["args"]["query"]
+    assert "babbage" in query and "die" in query
+
+
+def test_trimming_shortens_older_results_before_the_shared_page(wiki):
+    s = session(wiki, "Summarize this", page="Long_Article", num_ctx=6000)  # room for about 7,000 characters
+    page = {"role": "tool", "tool_name": "read_article", "content": "P" * 3000}
+    later = [{"role": "tool", "tool_name": "read_article", "content": c * 3000} for c in "ABC"]
+    msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "q"}, page] + later
+    s.page_message = page
+    s.trim(msgs)
+    assert len(page["content"]) == 3000
+    assert len(msgs[3]["content"]) < 1000 and len(msgs[4]["content"]) < 1000
+    assert sum(len(m["content"]) for m in msgs) <= 7000
+
+
+def test_trimming_shortens_the_shared_page_only_as_a_last_resort(wiki):
+    s = session(wiki, "Summarize this", page="Long_Article", num_ctx=6000)
+    page = {"role": "tool", "tool_name": "read_article", "content": "P" * 20000}
+    msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "q"}, page]
+    s.page_message = page
+    s.trim(msgs)
+    assert 2000 <= len(page["content"]) <= 7000
+
+
+# ----------------------------------------------------------------------------------------------
+# Small helpers
+# ----------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("raw,assume_open,expected", [
+    ("Hello", False, ("", "Hello", False)),
+    ("<think>abc</think>Answer", False, ("abc", "Answer", False)),
+    ("<think>still going", False, ("still going", "", True)),
+    ("<thi", False, ("", "", True)),
+    ("</thi", True, ("", "", True)),
+    ("reasoning here", True, ("reasoning here", "", True)),
+    ("reasoning</think>\n\nAnswer", True, ("reasoning", "\n\nAnswer", False)),
+    ("a</think>b</think>Answer", True, ("ab", "Answer", False)),
+    ("<think></think>Answer", False, ("", "Answer", False)),
+    ("reasoning</thi", True, ("reasoning", "", True)),       # a closing tag still arriving is held back
+    ("<think>abc</th", False, ("abc", "", True)),
+])
+def test_split_think(raw, assume_open, expected):
+    assert agent.split_think(raw, assume_open) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada"}}\n</tool_call>',
+     [("search_wikipedia", {"query": "Ada"})]),
+    ('<tool_call>{"name": "read_article", "arguments": "{\\"title\\": \\"Ada Lovelace\\"}"}</tool_call>',
+     [("read_article", {"title": "Ada Lovelace"})]),
+    ('<tool_call>{"name": "search_wikipedia", "parameters": {"query": "Ada"}}</tool_call>',
+     [("search_wikipedia", {"query": "Ada"})]),
+    ('<tool_call>{"name": "search_wikipedia", "arguments": {"query": "Ada"}}',  # never closed
+     [("search_wikipedia", {"query": "Ada"})]),
+    ('<tool_call>{"name": "search_wikipedia", "arguments": {"query": "A"}}</tool_call>\n'
+     '<tool_call>{"name": "read_article", "arguments": {"title": "B"}}</tool_call>',
+     [("search_wikipedia", {"query": "A"}), ("read_article", {"title": "B"})]),
+    ('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "A"}}\n'
+     '{"name": "read_article", "arguments": {"title": "B"}}\n</tool_call>',  # how the template shows past calls
+     [("search_wikipedia", {"query": "A"}), ("read_article", {"title": "B"})]),
+    ('```json\n{"name": "read_article", "arguments": {"title": "Ada Lovelace"}}\n```',
+     [("read_article", {"title": "Ada Lovelace"})]),
+    ('I will look that up.\n{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}',
+     [("search_wikipedia", {"query": "Ada Lovelace"})]),
+    ('functionsearch_wikipedia\n```json\n{"query": "Ada Lovelace"}\n```',  # DeepSeek markers stripped
+     [("search_wikipedia", {"query": "Ada Lovelace"})]),
+    ("Ada Lovelace was a mathematician.", []),
+    ('<tool_call>{not json}</tool_call>', []),
+])
+def test_parse_text_tool_calls(text, expected):
+    assert [(c["name"], c["arguments"]) for c in agent.parse_text_tool_calls(text)] == expected
+
+
+def test_long_answer_with_a_json_example_is_not_a_tool_call():
+    answer = ("Here is how the app's search tool is called, as an example for you:\n"
+              '{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}\n' + "More explanation. " * 40)
+    assert agent.parse_text_tool_calls(answer) == []
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("What did Ada Lovelace's notes say?", ["ada", "lovelace", "notes", "say"]),
+    ("When was she born?", ["born"]),
+    ("Search Wikipedia for the Analytical Engine please", ["analytical", "engine"]),
+    ("AC/DC 1973", ["ac", "dc", "1973"]),
+])
+def test_keywords(text, expected):
+    assert agent.keywords(text) == expected
+
+
+def test_search_loosens_a_query_with_no_matches(wiki):
+    s = session(wiki, "q")
+    text, items = s.search("Ada Lovelace zebra")
+    assert items and items[0]["title"] == "Ada Lovelace"
+    assert text.startswith('No exact matches for "Ada Lovelace zebra". Results for "ada lovelace"')
+    assert s.searches[-1]["used_query"] == "ada lovelace"
+
+
+def test_search_with_no_results_at_all(wiki):
+    s = session(wiki, "q")
+    text, items = s.search("qwertyuiop zxcvbnm")
+    assert items == [] and "No articles matched" in text
+
+
+def test_read_article_with_section_in_title(wiki):
+    s = session(wiki, "q")
+    text, items = s.read_article("Ada Lovelace#Work")
+    assert items == [{"title": "Ada Lovelace", "path": "Ada_Lovelace"}]
+    assert "== Work ==" in text and "Note G" in text and "Childhood" not in text
+
+
+def test_citations_with_sections_and_labels(wiki, fake_model):
+    fake_model(stream(content="See [[Ada Lovelace#Work]], [[Charles Babbage|Babbage]] and [[No Such Article]]."))
+    f = final(events(session(wiki, "q")))
+    assert [c["title"] for c in f["cited"]] == ["Ada Lovelace", "Charles Babbage"]
+
+
+def test_events_are_json_lines(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    lines = list(session(wiki, "q").run())
+    assert all(line.endswith("\n") and json.loads(line) for line in lines)

@@ -478,6 +478,13 @@ async function checkLatest(refresh) {
   refreshSetup();
 }
 
+let wikiActionError = '';
+async function startDownload(body) {
+  const r = await post('/api/setup/wiki/download', body);
+  wikiActionError = r.ok ? '' : ((await r.json().catch(() => ({}))).error || 'The download could not start.');
+  refreshSetup();
+}
+
 function renderWiki(s) {
   const w = s.wiki, sel = $('#flavour'), a = $('#a-wiki'), d = w.download; a.innerHTML = '';
   if (!sel.options.length) {
@@ -488,8 +495,9 @@ function renderWiki(s) {
   if (w.latest) $('#t-latest').textContent = `Newest on Kiwix: ${w.latest.name}` + (w.latest.size ? ` (${fmtGB(w.latest.size)})` : ' (size not known yet)');
   const active = ['starting', 'downloading', 'retrying', 'verifying'].includes(d.status);
   $('#p-wiki').hidden = $('#p-wiki-text').hidden = !(active || d.status === 'paused');
-  $('#e-wiki').hidden = !(d.status === 'error' || d.status === 'retrying');
-  $('#e-wiki').textContent = d.error || '';
+  const showErr = d.status === 'error' || d.status === 'retrying' ? d.error : wikiActionError;
+  $('#e-wiki').hidden = !showErr;
+  $('#e-wiki').textContent = showErr || '';
   if (active || d.status === 'paused') {
     const verifying = d.status === 'verifying';
     const done = verifying ? d.verify_done : d.done, total = d.total || 1;
@@ -517,15 +525,16 @@ function renderWiki(s) {
     if (d.status !== 'verifying') a.append(btn('Pause', () => post('/api/setup/wiki/pause').then(refreshSetup)));
   } else if (d.status === 'error' && d.name) {
     // the last download failed: offer the same file again, or the previous snapshot if this one isn't on the mirrors
-    a.append(btn('Try again', () => post('/api/setup/wiki/download', { name: d.name }).then(refreshSetup), !d.unavailable));
+    const started = w.local.some(f => f.partial && f.size > 0 && f.name === d.name + '.part');
+    a.append(btn(started ? 'Resume download' : 'Try again', () => startDownload({ name: d.name }), !d.unavailable));
     const dateOf = n => ((n || '').match(/\d{4}-\d{2}/) || ['0000-00'])[0];
     const older = ((w.latest && w.latest.older) || []).filter(n => dateOf(n) < dateOf(d.name) && n.includes('_' + w.flavour + '_'));
     if (d.unavailable && older.length && !(w.current && dateOf(w.current) >= dateOf(older[0])))
-      a.append(btn(`Download ${older[0]} instead`, () => post('/api/setup/wiki/download', { name: older[0] }).then(refreshSetup), true));
+      a.append(btn(`Download ${older[0]} instead`, () => startDownload({ name: older[0] }), true));
   } else if (w.latest && (!w.current || w.update_available)) {
     const partial = w.local.find(f => f.partial && f.size > 0 && f.name.includes('_' + w.flavour + '_'));
     a.append(btn((partial || d.status === 'paused') ? 'Resume download' : (w.current ? 'Download the update' : 'Download Wikipedia'),
-                 () => post('/api/setup/wiki/download', d.status === 'paused' && d.name ? { name: d.name } : {}).then(refreshSetup), true));
+                 () => startDownload(d.status === 'paused' && d.name ? { name: d.name } : {}), true));
   }
   a.append(btn('Check for a newer version', () => checkLatest(true)));
 }
@@ -566,7 +575,8 @@ $('#model').addEventListener('change', e => post('/api/setup/model', { base: e.t
 function esc(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function inline(s) {
   s = esc(s);
-  s = s.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (m, t, l) => `<a href="#" class="wl" data-title="${t}">${l || t}</a>`);
+  s = s.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g,
+                (m, t, l) => `<a href="#" class="wl" data-title="${t}">${l || t.replace('#', ' § ')}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
   s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -705,7 +715,8 @@ function handle(turn, ev) {
       turn.answer.innerHTML = renderMd(noThink(ev.text));
       turn.finalText = ev.text;
       { const ok = new Set((ev.cited || []).map(c => c.title));
-        turn.answer.querySelectorAll('a.wl').forEach(a => { if (!ok.has(a.dataset.title)) { a.classList.add('missing'); a.title = 'Not in this snapshot'; } }); }
+        turn.answer.querySelectorAll('a.wl').forEach(a => {  // [[Title#Section]] links count as their article
+          if (!ok.has(a.dataset.title.split('#')[0].trim())) { a.classList.add('missing'); a.title = 'Not in this snapshot'; } }); }
       renderSources(turn, ev);
       break;
     case 'error': { const d = document.createElement('div'); d.className = 'err'; d.textContent = ev.d; turn.el.appendChild(d); break; }

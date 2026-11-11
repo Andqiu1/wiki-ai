@@ -72,6 +72,18 @@ def wiki_url(path):
     return "/wiki/" + quote(path, safe="/")
 
 
+# Wikipedia pages may only use what's on this computer: anything from the internet is blocked, so a page
+# looks and works the same with or without a connection (and nothing is fetched from outside behind your back).
+OFFLINE_ONLY = ("default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; "
+                "style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; font-src 'self' data:; "
+                "media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'")
+
+
+def offline_only(resp):
+    resp.headers["Content-Security-Policy"] = OFFLINE_ONLY
+    return resp
+
+
 # ---------------------------------------------------------------------------
 # "Keep existing" edition: use the Wikipedia file and model already on this computer
 # ---------------------------------------------------------------------------
@@ -219,7 +231,11 @@ def setup_wiki_check():
     try:
         return jsonify(latest=kiwix.latest(flavour, refresh=bool(data.get("refresh"))))
     except Exception as e:
-        return jsonify(error=f"Couldn't reach Kiwix: {e}"), 502
+        return jsonify(error=_kiwix_error(e), offline=kiwix.is_connection_error(e)), 502
+
+
+def _kiwix_error(e):
+    return kiwix.OFFLINE_MESSAGE if kiwix.is_connection_error(e) else f"Couldn't reach Kiwix: {e}"
 
 
 @app.post("/api/setup/wiki/download")
@@ -238,7 +254,7 @@ def setup_wiki_download():
                      and kiwix.NAME_RE.match(f["name"][:-5]).group(1) == settings["flavour"]]
             info = kiwix.file_info(parts[-1]["name"][:-5]) if parts else kiwix.latest(settings["flavour"])
     except Exception as e:
-        return jsonify(error=f"Couldn't reach Kiwix: {e}"), 502
+        return jsonify(error=_kiwix_error(e), offline=kiwix.is_connection_error(e)), 502
     DOWNLOAD.start(info, settings["zim_dir"], verify=settings.get("verify_download", True),
                    on_complete=lambda dest: load_wiki())
     return jsonify(ok=True)
@@ -321,12 +337,13 @@ def api_random():
 @app.get("/go")
 def go():
     w = wiki()
-    title = request.args.get("title", "")
+    title, _, section = request.args.get("title", "").partition("#")  # "Title#Section" from an answer's link
     e = w.find(title)[0] if w else None
     if e is None:
         return (f"<p style='font:16px system-ui;padding:2em'>No article called <b>{html.escape(title)}</b> "
                 f"in this snapshot.</p>", 404)
-    return redirect(wiki_url(e.path))
+    anchor = "#" + quote(section.strip().replace(" ", "_"), safe="") if section.strip() else ""
+    return redirect(wiki_url(e.path) + anchor)
 
 
 @app.get("/home")
@@ -338,7 +355,7 @@ def home_page():
     if request.args.get("date"):
         day = dt.date.fromisoformat(request.args["date"])
     try:
-        return Response(build_home(w, day), mimetype="text/html")
+        return offline_only(Response(build_home(w, day), mimetype="text/html"))
     except Exception:
         log.exception("home page failed")
         me = w.main_entry()
@@ -362,8 +379,9 @@ def wiki_content(path):
         return redirect(wiki_url(w.resolve(e).path))
     item = e.get_item()
     resp = Response(bytes(item.content), mimetype=item.mimetype)
-    if not item.mimetype.startswith("text/html"):
-        resp.headers["Cache-Control"] = "public, max-age=86400"
+    if item.mimetype.startswith("text/html"):
+        return offline_only(resp)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
 
 
@@ -430,25 +448,26 @@ def api_ask():
         if tm is None:
             raise ollama.OllamaError(f"Model {base} isn't installed. Download it on the Setup screen.")
         model, mode = tm
-        try:
-            yield from Session(w, settings, model, mode, question, history, page, auto).run()
-        except ollama.ToolsUnsupported:
-            STATE["tool_model"][base] = (base, "prompted")  # fall back to tools described in the prompt
-            yield from Session(w, settings, base, "prompted", question, history, page, auto).run()
+        session = Session(w, settings, model, mode, question, history, page, auto, fallback_model=base)
+        yield from session.run()
+        if session.fell_back or session.recreated:  # remember what worked for the next question
+            STATE["tool_model"][base] = (session.model, session.mode)
 
     def gen():
         nonlocal chat
         if chat is None:
             chat = chats.create(question)
             yield json.dumps({"t": "chat", "id": chat["id"], "title": chat["title"], "new": True}) + "\n"
-        thinking, saved, answer = [], [], None
+        steps, saved, answer = [""], [], None  # thinking per model step, as the Thinking box shows it
         try:
             for line in run_session():
                 ev = json.loads(line)
-                if ev["t"] == "think":
-                    thinking.append(ev["d"])
+                if ev["t"] == "step" and ev["n"] > 0:
+                    steps.append("")
+                elif ev["t"] == "think":
+                    steps[-1] += ev["d"]
                 elif ev["t"] == "think_reset":
-                    thinking = [ev["d"]]
+                    steps[-1] = ev["d"]
                 elif ev["t"] in ("tool_call", "tool_result", "note", "final"):
                     saved.append(ev)
                     if ev["t"] == "final":
@@ -460,7 +479,8 @@ def api_ask():
             log.exception("ask failed")
             yield json.dumps({"t": "error", "d": f"{type(e).__name__}: {e}"}) + "\n"
         if answer is not None:
-            events = ([{"t": "think", "d": "".join(thinking)}] if thinking else []) + saved
+            thinking = "\n\n. . .\n\n".join(t for t in steps if t.strip())
+            events = ([{"t": "think", "d": thinking}] if thinking else []) + saved
             chats.append_turn(chat["id"], {"question": question, "answer": answer, "events": events,
                                            "time": time.time(), "model": base})
 
