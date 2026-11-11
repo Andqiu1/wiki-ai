@@ -262,12 +262,31 @@ def ensure_tool_model(base):
 # Chat
 # ---------------------------------------------------------------------------
 _no_think = set()
+# Ollama keeps a model in memory this long after the last question, so follow-ups start quickly. When Wiki AI
+# closes it asks Ollama to free the memory straight away (see release_models); this is only the fallback.
+KEEP_ALIVE = "10m"
+_used = set()  # models this run has loaded
+
+
+def release_models(timeout=5):
+    """Ask Ollama to unload the models Wiki AI used, freeing their memory (several GB). Returns their names."""
+    released = []
+    for model in sorted(_used):
+        try:
+            r = requests.post(f"{HOST}/api/generate", json={"model": model, "keep_alive": 0}, timeout=timeout)
+            if r.ok:
+                released.append(model)
+        except requests.RequestException:
+            pass  # Ollama isn't running: nothing is loaded
+    _used.clear()
+    return released
 
 
 def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
     """Yield dicts with keys thinking, content, tool_calls (list), done, done_reason ("stop", "length"...)."""
     think = model not in _no_think
-    payload = {"model": model, "messages": messages, "stream": True, "keep_alive": "30m",
+    _used.add(model)
+    payload = {"model": model, "messages": messages, "stream": True, "keep_alive": KEEP_ALIVE,
                "options": {"num_ctx": num_ctx, "temperature": temperature}}
     if tools:
         payload["tools"] = tools

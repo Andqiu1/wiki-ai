@@ -150,3 +150,18 @@ def test_version_parsing():
     assert ollama.parse_version("0.40.16") == (0, 40, 16)
     assert ollama.parse_version("0.9") == (0, 9, 0)
     assert ollama.parse_version("0.12.0-rc1") >= ollama.MIN_VERSION
+
+
+def test_models_are_unloaded_when_the_app_closes(fake_ollama):
+    fake_ollama.routes["/api/chat"] = lambda b: (200, [chunk(content="ok", done=True, done_reason="stop")])
+    fake_ollama.routes["/api/generate"] = lambda b: (200, [{"done": True, "done_reason": "unload"}])
+    list(ollama.chat_stream("deepseek-r1:14b", []))
+    assert fake_ollama.requests[0][1]["keep_alive"] == ollama.KEEP_ALIVE == "10m"
+    assert ollama.release_models() == ["deepseek-r1:14b"]
+    assert fake_ollama.requests[-1] == ("/api/generate", {"model": "deepseek-r1:14b", "keep_alive": 0})
+    assert ollama.release_models() == []  # nothing left to release
+
+
+def test_release_without_ollama_running_is_harmless():
+    ollama._used.add("deepseek-r1:8b")
+    assert ollama.release_models(timeout=1) == []

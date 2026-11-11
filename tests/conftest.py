@@ -35,6 +35,7 @@ def isolated_app_data(tmp_path, monkeypatch):
     monkeypatch.setattr(ollama, "HOST", "http://127.0.0.1:9")  # nothing listens on port 9
     ollama._caps_cache.clear()
     ollama._no_think.clear()
+    ollama._used.clear()
 
 
 def stream(content="", thinking="", calls=None, size=7, done_reason="stop"):

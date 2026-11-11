@@ -1,7 +1,10 @@
 """Start Wiki AI: run the local server and open it in a native window (or the browser as a fallback)."""
 
 import argparse
+import atexit
 import logging
+import os
+import signal
 import socket
 import sys
 import threading
@@ -51,6 +54,45 @@ class JsApi:
         return result[0] if result else None
 
 
+_released = threading.Event()
+
+
+def release_memory():
+    """On the way out: have Ollama unload DeepSeek now instead of holding its memory for minutes after."""
+    if _released.is_set():
+        return
+    _released.set()
+    from wikiai import ollama
+    names = ollama.release_models()
+    if names:
+        log.info("asked Ollama to free the memory of %s", ", ".join(names))
+
+
+def watch_quit_signals():
+    """
+    Closing the Terminal window (SIGHUP) or being stopped (SIGTERM) would otherwise end the app without freeing
+    the model's memory. The main thread may be busy running the app window, so a helper thread does the
+    clean-up: Python writes each signal's number to a pipe, and the thread reads it there.
+    """
+    if os.name != "posix":
+        return  # on Windows, closing the window is the way to quit
+    nums = {signal.SIGHUP, signal.SIGTERM}
+    r, w = os.pipe()
+    os.set_blocking(w, False)
+    signal.set_wakeup_fd(w)
+    for n in nums:
+        signal.signal(n, lambda *a: None)  # handled by the thread below
+
+    def wait():
+        while True:
+            data = os.read(r, 64)
+            if any(b in nums for b in data):
+                release_memory()
+                os._exit(0)
+
+    threading.Thread(target=wait, daemon=True, name="quit-signals").start()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Wiki AI: offline Wikipedia + local DeepSeek")
     ap.add_argument("--browser", action="store_true", help="open in your web browser instead of an app window")
@@ -62,6 +104,8 @@ def main():
     from wikiai import ollama, server  # imported after logging is configured
 
     log.info("Wiki AI %s starting", __version__)
+    atexit.register(release_memory)
+    watch_quit_signals()
     server.adopt_existing_wikipedia()
     server.load_wiki()
     threading.Thread(target=ollama.start, daemon=True).start()  # start Ollama early if it's installed
@@ -83,7 +127,9 @@ def main():
             api = JsApi()
             window = webview.create_window("Wiki AI", url, width=1440, height=920, min_size=(900, 600), js_api=api)
             api._window = window
-            webview.start()
+            window.events.closing += release_memory  # closing the window or quitting (Cmd-Q) frees DeepSeek's memory
+            webview.start()  # returns when the window is closed
+            release_memory()
             httpd.shutdown()
             return
         except Exception as e:  # no GUI toolkit available: use the browser
@@ -99,6 +145,7 @@ def _wait_forever(httpd):
         while True:
             time.sleep(3600)
     except KeyboardInterrupt:
+        release_memory()
         httpd.shutdown()
 
 
