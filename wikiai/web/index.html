@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki AI</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f7f9; --line: #dde1e6; --text: #1d2125; --muted: #66707a;
+    --accent: #2f6fdf; --accent-soft: #e7effc; --user: #eef1f5; --ok: #1f9d55; --warn: #c98a00; --bad: #d64545;
+    --tool: #f1f4f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17191c; --panel: #1f2226; --line: #31353b; --text: #e6e8eb; --muted: #9aa3ad;
+      --accent: #6c9cf0; --accent-soft: #233149; --user: #262a30; --tool: #23272d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  #app { display: flex; height: 100vh; }
+  section.pane { display: flex; flex-direction: column; min-width: 0; }
+  #left { flex: 0 0 58%; }
+  #right { flex: 1 1 auto; background: var(--panel); }
+  #divider { flex: 0 0 6px; cursor: col-resize; background: var(--line); }
+  #divider:hover, .dragging #divider { background: var(--accent); }
+  .dragging iframe { pointer-events: none; }
+  .dragging { user-select: none; }
+
+  .bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line);
+    background: var(--panel); min-height: 48px; }
+  button, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary.stop { background: var(--bad); border-color: var(--bad); }
+  .dotbadge { position: relative; }
+  .dotbadge.on::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .searchwrap { position: relative; flex: 1; }
+  #q { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 7px; padding: 6px 10px; }
+  #q:focus, textarea:focus, .setup input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15); z-index: 10;
+    max-height: 60vh; overflow: auto; }
+  .dropdown div { padding: 7px 10px; cursor: pointer; }
+  .dropdown div.sel, .dropdown div:hover { background: var(--accent-soft); }
+  .dropdown .full { color: var(--accent); border-top: 1px solid var(--line); }
+
+  #viewer { position: relative; flex: 1; }
+  #frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #results { position: absolute; inset: 0; overflow: auto; background: var(--bg); padding: 14px 18px; }
+  #results .head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); margin-bottom: 8px; }
+  #results .hit { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  #results .hit a { font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  #results .hit p { margin: 3px 0 0; color: var(--muted); }
+  #meta { padding: 4px 10px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: var(--panel); }
+
+  #status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+  #status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  #statustext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #chat { flex: 1; overflow: auto; padding: 14px; }
+  .empty { color: var(--muted); max-width: 32em; margin: 18% auto 0; text-align: center; }
+  .user { background: var(--user); border-radius: 10px; padding: 8px 12px; margin: 14px 0 8px auto; max-width: 85%;
+    width: fit-content; white-space: pre-wrap; }
+  .bot { margin-bottom: 18px; }
+  .calls { margin: 4px 0; display: flex; flex-direction: column; gap: 4px; }
+  .call { font-size: 12.5px; background: var(--tool); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  .call .fn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+  .call .res { color: var(--muted); }
+  .call .forced { color: var(--warn); }
+  .call a, .sources a { color: var(--accent); text-decoration: none; margin-right: 8px; }
+  .call a:hover, .sources a:hover, .answer a:hover { text-decoration: underline; }
+  details.think { margin: 4px 0 6px; font-size: 12.5px; color: var(--muted); }
+  details.think summary { cursor: pointer; }
+  details.think pre { white-space: pre-wrap; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    max-height: 260px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; }
+  .answer { line-height: 1.6; }
+  .answer.draft { opacity: .75; }
+  .answer a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  .answer a.missing { color: var(--bad); border-bottom-color: var(--bad); }
+  .answer h3, .answer h4, .answer h5, .answer h6 { margin: 12px 0 4px; }
+  .answer p { margin: 6px 0; }
+  .answer table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+  .answer td, .answer th { border: 1px solid var(--line); padding: 3px 7px; }
+  .answer code { background: var(--bg); padding: 0 4px; border-radius: 4px; }
+  .sources { font-size: 13px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .sources h4 { margin: 6px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .sources .row { margin: 2px 0 4px; }
+  .sources .q { color: var(--muted); margin-right: 6px; }
+  .sources .none { color: var(--muted); font-style: italic; }
+  .sources a.cited { font-weight: 600; }
+  .err { color: var(--bad); margin: 6px 0; }
+  .note { color: var(--muted); font-style: italic; margin: 4px 0; font-size: 12.5px; }
+  .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--muted); border-right-color: transparent;
+    border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #ask { border-top: 1px solid var(--line); padding: 8px 10px 10px; }
+  .chip { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
+  .chips .chip { margin-bottom: 0; }
+  .call.auto { border-style: dashed; }
+  .call.ai { border-left: 3px solid var(--accent); }
+  .call .who { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; margin-bottom: 2px; }
+  .call.ai .who { color: var(--accent); }
+  .call.auto .who { color: var(--muted); }
+  .working .wtext { font-style: normal; }
+  .chip b { color: var(--text); font-weight: 600; max-width: 22em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row2 { display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; max-height: 160px; }
+
+  /* chat history */
+  #right { position: relative; }
+  #hist { position: absolute; top: 48px; left: 0; right: 0; bottom: 0; background: var(--panel); z-index: 5;
+    display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  #hist .hhead { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+  #hist input { flex: 1; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; }
+  #hlist { flex: 1; overflow: auto; padding: 6px 8px 14px; }
+  .hgroup { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 10px 4px 4px; }
+  .hitem { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+  .hitem:hover { background: var(--accent-soft); }
+  .hitem.cur { background: var(--accent-soft); outline: 1px solid var(--accent); }
+  .hitem .ht { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hitem .hm { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .hitem .hb { visibility: hidden; padding: 1px 7px; font-size: 12px; }
+  .hitem:hover .hb, .hitem.confirm .hb { visibility: visible; }
+  .hitem.confirm { background: rgba(214,69,69,.12); }
+  .hitem input.rename { padding: 2px 6px; }
+  #chattitle { font-size: 12px; color: var(--muted); padding: 6px 14px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edition { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+
+  /* setup */
+  #setup { position: fixed; inset: 0; background: var(--panel); overflow: auto; z-index: 50; }
+  .setup { max-width: 760px; margin: 0 auto; padding: 28px 22px 60px; }
+  .setup h1 { margin: 0 0 4px; font-size: 24px; }
+  .setup .lead { color: var(--muted); margin: 0 0 18px; }
+  .sstep { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .shead { display: flex; align-items: center; gap: 10px; }
+  .shead h2 { font-size: 16px; margin: 0; }
+  .badge { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; background: var(--muted); flex: none; }
+  .badge.ok { background: var(--ok); } .badge.warn { background: var(--warn); } .badge.bad { background: var(--bad); }
+  .sbody { margin: 8px 0 0 32px; }
+  .sbody p { margin: 4px 0; }
+  .sactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .muted { color: var(--muted); }
+  .bar2 { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+  .bar2 > div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+  .setup label.f { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  .setup input[type=text] { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 7px; padding: 6px 10px; }
+  .pathrow { display: flex; gap: 8px; }
+  .pathrow button, .sactions button { white-space: nowrap; }
+  .sfooter { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .setup .err { margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="pane" id="left">
+    <div class="bar">
+      <button id="back" title="Back">&#9664;</button>
+      <button id="fwd" title="Forward">&#9654;</button>
+      <button id="home" title="Main page">Home</button>
+      <button id="random" title="Random article">Random</button>
+      <div class="searchwrap">
+        <input id="q" placeholder="Search Wikipedia (Enter = search all articles)" autocomplete="off" spellcheck="false">
+        <div id="sugg" class="dropdown" hidden></div>
+      </div>
+    </div>
+    <div id="viewer">
+      <iframe id="frame" title="Wikipedia article"></iframe>
+      <div id="results" hidden></div>
+    </div>
+    <div id="meta">Loading...</div>
+  </section>
+
+  <div id="divider" title="Drag to resize"></div>
+
+  <section class="pane" id="right">
+    <div class="bar">
+      <strong>Ask</strong>
+      <select id="model" title="Model"></select>
+      <span id="status"><span class="dot"></span><span id="statustext">Checking...</span></span>
+      <button id="histbtn" title="Saved conversations">History</button>
+      <button id="clear" title="Start a new conversation">New chat</button>
+      <button id="opensetup" class="dotbadge" title="Downloads and settings">Setup</button>
+    </div>
+    <div id="hist" hidden>
+      <div class="hhead"><input id="hsearch" placeholder="Search your chats" autocomplete="off"><button id="hclose">Close</button></div>
+      <div id="hlist"></div>
+    </div>
+    <div id="chattitle"></div>
+    <div id="chat">
+      <div class="empty" id="empty">
+        Ask anything. DeepSeek searches this Wikipedia snapshot with tool calls, reads the articles it needs,
+        and answers with links you can open on the left. Every answer lists the articles it searched and read.
+      </div>
+    </div>
+    <form id="ask" autocomplete="off">
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="usepage"> Include the page I'm reading: <b id="pagetitle">none</b></label>
+        <label class="chip" title="Before the model starts, the app searches Wikipedia for the keywords in your question and reads an article your question names."><input type="checkbox" id="autolook" checked> Search for me first</label>
+      </div>
+      <div class="row2">
+        <textarea id="input" rows="2" placeholder="Ask a question (Enter to send, Shift+Enter for a new line)"></textarea>
+        <button id="send" class="primary" type="submit">Ask</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div id="setup" hidden>
+  <div class="setup">
+    <h1>Wiki AI setup</h1>
+    <p class="lead">Three things are needed. Everything is stored on this computer, and after setup no internet is required.</p>
+    <div class="edition" id="editionnote" hidden>This version uses the Wikipedia file and DeepSeek model already on this computer.
+      Nothing is downloaded unless you click a Download button.</div>
+
+    <div class="sstep">
+      <div class="shead"><span class="badge" id="b-ollama">1</span><h2>Ollama (runs the AI model)</h2></div>
+      <div class="sbody"><p id="t-ollama" class="muted">Checking...</p><div class="sactions" id="a-ollama"></div></div>
+    </div>
+
+    <div class="sstep">
+      <div class="shead"><span class="badge" id="b-model">2</span><h2>DeepSeek model</h2></div>
+      <div class="sbody">
+        <label class="f" for="basemodel">Model</label>
+        <select id="basemodel"></select>
+        <p id="t-model" class="muted"></p>
+        <div class="bar2" id="p-model" hidden><div></div></div>
+        <p id="p-model-text" class="muted" hidden></p>
+        <div class="sactions" id="a-model"></div>
+      </div>
+    </div>
+
+    <div class="sstep">
+      <div class="shead"><span class="badge" id="b-wiki">3</span><h2>English Wikipedia</h2></div>
+      <div class="sbody">
+        <label class="f" for="flavour">Edition</label>
+        <select id="flavour"></select>
+        <label class="f" for="zimdir">Folder</label>
+        <div class="pathrow"><input type="text" id="zimdir" spellcheck="false"><button id="choosedir">Choose...</button><button id="savedir">Use folder</button></div>
+        <p id="t-latest" class="muted"></p>
+        <p id="t-wiki"></p>
+        <div class="bar2" id="p-wiki" hidden><div></div></div>
+        <p id="p-wiki-text" class="muted" hidden></p>
+        <p id="e-wiki" class="err" hidden></p>
+        <div class="sactions" id="a-wiki"></div>
+      </div>
+    </div>
+
+    <div class="sfooter">
+      <span class="muted" id="setupnote"></span>
+      <button id="opennow" class="primary" disabled>Open Wiki AI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const frame = $('#frame'), q = $('#q'), sugg = $('#sugg'), results = $('#results'), chat = $('#chat');
+let info = {}, current = { path: null, title: null }, currentChat = null, controller = null, setupState = null;
+
+const fmtGB = b => b >= 1e9 ? (b / 1e9).toFixed(b >= 10e9 ? 0 : 1) + ' GB' : Math.round(b / 1e6) + ' MB';
+const fmtTime = s => { if (!s || !isFinite(s)) return ''; s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; };
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+function openExternal(url) { post('/api/open-external', { url }); }
+function btn(label, onclick, primary) {
+  const b = document.createElement('button'); b.textContent = label; b.type = 'button';
+  if (primary) b.className = 'primary'; b.onclick = onclick; return b;
+}
+
+/* ---------------- left pane: reading and searching ---------------- */
+function openUrl(url) { results.hidden = true; sugg.hidden = true; frame.src = url; }
+function openTitle(title) { openUrl('/go?title=' + encodeURIComponent(title)); }
+
+frame.addEventListener('load', () => {
+  try {
+    const loc = frame.contentWindow.location;
+    if (loc.pathname.startsWith('/wiki/')) {
+      current.path = decodeURIComponent(loc.pathname.slice(6));
+      current.title = frame.contentDocument.title || current.path;
+    } else { current.path = null; current.title = null; }
+    $('#pagetitle').textContent = current.title || (loc.pathname === '/home' ? 'Main Page (open an article to use this)' : 'none');
+    frame.contentDocument.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (a && a.origin && a.origin !== location.origin) { e.preventDefault(); openExternal(a.href); }
+    });
+  } catch (err) { /* ignore */ }
+});
+
+$('#back').onclick = () => { try { frame.contentWindow.history.back(); } catch (e) {} };
+$('#fwd').onclick = () => { try { frame.contentWindow.history.forward(); } catch (e) {} };
+$('#home').onclick = () => openUrl('/home');
+$('#random').onclick = async () => { const r = await (await fetch('/api/random')).json(); if (r.url) openUrl(r.url); };
+
+let suggTimer = null, suggItems = [], suggIdx = -1, suggFor = '';
+q.addEventListener('input', () => { suggIdx = -1; clearTimeout(suggTimer); suggTimer = setTimeout(loadSuggestions, 120); });
+q.addEventListener('blur', () => setTimeout(() => { sugg.hidden = true; }, 150));
+q.addEventListener('focus', () => { if (suggItems.length && q.value.trim()) sugg.hidden = false; });
+async function fetchSuggestions(v) {
+  if (suggFor === v) return suggItems;
+  const items = await (await fetch('/api/suggest?q=' + encodeURIComponent(v))).json();
+  if (q.value.trim() === v) { suggItems = items; suggFor = v; }
+  return items;
+}
+async function loadSuggestions() {
+  const v = q.value.trim();
+  if (!v) { sugg.hidden = true; suggItems = []; suggFor = ''; return; }
+  await fetchSuggestions(v);
+  if (q.value.trim() !== v) return;
+  drawSuggestions(v);
+}
+function drawSuggestions(v) {
+  sugg.innerHTML = '';
+  suggItems.forEach((it, i) => {
+    const d = document.createElement('div'); d.textContent = it.title;
+    if (i === suggIdx) d.className = 'sel';
+    d.onmousedown = e => { e.preventDefault(); openUrl(it.url); q.blur(); };
+    sugg.appendChild(d);
+  });
+  const full = document.createElement('div');
+  full.className = 'full' + (suggIdx === suggItems.length ? ' sel' : '');
+  full.textContent = 'Search all articles for "' + v + '"';
+  full.onmousedown = e => { e.preventDefault(); fullSearch(v); q.blur(); };
+  sugg.appendChild(full); sugg.hidden = false;
+}
+q.addEventListener('keydown', async e => {
+  const v = q.value.trim();
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!v || suggFor !== v) return;
+    e.preventDefault();
+    const n = suggItems.length + 1;
+    suggIdx = (suggIdx + (e.key === 'ArrowDown' ? 1 : n - 1 + (suggIdx < 0 ? 1 : 0))) % n;
+    drawSuggestions(v);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!v) return;
+    clearTimeout(suggTimer);
+    const picked = suggIdx;
+    q.blur(); sugg.hidden = true;
+    const items = await fetchSuggestions(v);
+    if (picked >= 0 && picked < items.length) return openUrl(items[picked].url);
+    if (picked === items.length) return fullSearch(v);
+    const exact = items.find(it => it.title.toLowerCase() === v.toLowerCase());
+    if (exact) openUrl(exact.url); else fullSearch(v);
+  } else if (e.key === 'Escape') { sugg.hidden = true; }
+});
+async function fullSearch(v, start = 0) {
+  sugg.hidden = true;
+  if (start === 0) { results.innerHTML = '<div class="note"><span class="spinner"></span>Searching...</div>'; results.hidden = false; }
+  const r = await (await fetch(`/api/search?q=${encodeURIComponent(v)}&start=${start}`)).json();
+  if (start === 0) {
+    results.innerHTML = '';
+    const head = document.createElement('div'); head.className = 'head';
+    head.innerHTML = `<span>About ${(r.total || 0).toLocaleString()} result${r.total === 1 ? '' : 's'} for "<b></b>"</span>`;
+    head.querySelector('b').textContent = v;
+    head.appendChild(btn('Close', () => { results.hidden = true; }));
+    results.appendChild(head);
+    if (!r.results || !r.results.length) results.insertAdjacentHTML('beforeend', '<p class="note">No matches. Try fewer or different words.</p>');
+  }
+  results.querySelector('.more')?.remove();
+  for (const hit of r.results || []) {
+    const d = document.createElement('div'); d.className = 'hit';
+    const a = document.createElement('a'); a.href = hit.url; a.textContent = hit.title;
+    a.onclick = e => { e.preventDefault(); openUrl(hit.url); };
+    const p = document.createElement('p'); p.innerHTML = hit.snippet;  // server escapes everything except <b>
+    d.append(a, p); results.appendChild(d);
+  }
+  if (r.total > start + (r.results || []).length && (r.results || []).length) {
+    const more = btn('More results', () => fullSearch(v, start + r.results.length));
+    more.className = 'more'; more.style.margin = '12px 0'; results.appendChild(more);
+  }
+}
+
+let dragging = false;
+$('#divider').addEventListener('mousedown', e => { dragging = true; document.body.classList.add('dragging'); e.preventDefault(); });
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  $('#left').style.flexBasis = Math.min(80, Math.max(20, e.clientX / window.innerWidth * 100)) + '%';
+});
+window.addEventListener('mouseup', () => { dragging = false; document.body.classList.remove('dragging'); });
+
+/* ---------------- setup screen ---------------- */
+const RECOMMENDED = [
+  ['deepseek-r1:8b', 'DeepSeek-R1 8B (recommended, 5.2 GB, trained with tool calling)'],
+  ['deepseek-r1:14b', 'DeepSeek-R1 14B (9 GB, slower; needs 16 GB+ memory)'],
+];
+let setupTimer = null, latestRequested = false;
+
+function showSetup(show) {
+  $('#setup').hidden = !show;
+  clearInterval(setupTimer);
+  if (show) { refreshSetup(); setupTimer = setInterval(refreshSetup, 1000); }
+}
+$('#opensetup').onclick = () => showSetup(true);
+$('#opennow').onclick = () => { showSetup(false); startMain(); };
+
+function setBadge(id, kind, text) { const b = $(id); b.className = 'badge ' + kind; b.textContent = text; }
+
+async function refreshSetup() {
+  let s;
+  try { s = await (await fetch('/api/setup/status')).json(); } catch (e) { return; }
+  setupState = s;
+  $('#editionnote').hidden = s.edition !== 'existing';
+  renderOllama(s); renderModel(s); renderWiki(s);
+  $('#opennow').disabled = !s.ready;
+  $('#setupnote').textContent = s.ready ? 'Everything is ready.' : 'Finish the steps above to start.';
+  if (!latestRequested) { latestRequested = true; checkLatest(false); }
+}
+
+function renderOllama(s) {
+  const o = s.ollama, t = $('#t-ollama'), a = $('#a-ollama'); a.innerHTML = '';
+  if (o.running && o.version_ok) { setBadge('#b-ollama', 'ok', '✓'); t.textContent = `Ollama ${o.version} is running.`; }
+  else if (o.running) {
+    setBadge('#b-ollama', 'warn', '!'); t.textContent = `Ollama ${o.version} is too old. Version ${o.min_version} or newer is needed.` +
+      (o.homebrew ? ' It was installed with Homebrew: run "brew upgrade ollama" in Terminal, then click Check again.' : '');
+    if (!o.homebrew) a.append(btn('Download the latest Ollama', () => openExternal(o.download_url), true));
+    a.append(btn('Check again', refreshSetup));
+  } else if (o.installed) {
+    setBadge('#b-ollama', 'warn', '!'); t.textContent = 'Ollama is installed but not running.';
+    a.append(btn('Start Ollama', async e => { e.target.disabled = true; e.target.textContent = 'Starting...'; await post('/api/setup/ollama/start'); refreshSetup(); }, true));
+  } else {
+    setBadge('#b-ollama', 'bad', '1');
+    t.textContent = "Ollama isn't installed. Download it, run the installer, then come back here.";
+    a.append(btn('Download Ollama', () => openExternal(o.download_url), true), btn('Check again', refreshSetup));
+  }
+}
+
+function renderModel(s) {
+  const m = s.model, sel = $('#basemodel'), t = $('#t-model'), a = $('#a-model'); a.innerHTML = '';
+  const opts = m.installed.map(name => [name, name + ' (installed)']);
+  for (const [v, l] of RECOMMENDED) if (!m.installed.includes(v)) opts.push([v, l + ', download']);
+  if (!opts.some(o => o[0] === m.base)) opts.push([m.base, m.base]);
+  const key = opts.map(o => o[0]).join('|');
+  if (sel.dataset.key !== key) {
+    sel.innerHTML = ''; for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); }
+    sel.dataset.key = key;
+  }
+  if (document.activeElement !== sel) sel.value = m.base;
+  const pulling = m.pull.model === m.base && !['idle', 'success', 'error'].includes(m.pull.status);
+  $('#p-model').hidden = $('#p-model-text').hidden = !pulling;
+  if (!s.ollama.running) { setBadge('#b-model', '', '2'); t.textContent = 'Waiting for Ollama.'; sel.disabled = true; return; }
+  sel.disabled = pulling;
+  if (pulling) {
+    setBadge('#b-model', 'warn', '↓');
+    const pct = m.pull.total ? m.pull.completed / m.pull.total * 100 : 0;
+    $('#p-model > div').style.width = pct.toFixed(1) + '%';
+    $('#p-model-text').textContent = m.pull.total ? `${m.pull.status}: ${fmtGB(m.pull.completed)} of ${fmtGB(m.pull.total)}` : m.pull.status;
+    t.textContent = 'Downloading the model...';
+  } else if (m.present && m.using) {
+    setBadge('#b-model', 'ok', '✓');
+    t.textContent = m.tools === 'native'
+      ? `Installed. Tool calls: native Ollama tool calling (using ${m.using}).`
+      : `Installed. Tool calls: described in the prompt, because this Ollama couldn't enable native tool calls for ${m.base}.`;
+  } else if (m.present) {
+    setBadge('#b-model', 'warn', '!'); t.textContent = 'Installed. Enabling tool calls...';
+  } else {
+    setBadge('#b-model', 'bad', '2');
+    t.textContent = m.pull.status === 'error' ? 'Download failed: ' + m.pull.error : 'Not downloaded yet.';
+    a.append(btn('Download ' + m.base, () => post('/api/setup/model', { base: sel.value }).then(refreshSetup), true));
+  }
+}
+$('#basemodel').addEventListener('change', e => post('/api/setup/model', { base: e.target.value }).then(refreshSetup));
+
+async function checkLatest(refresh) {
+  $('#t-latest').textContent = 'Checking Kiwix for the newest English Wikipedia...';
+  const r = await post('/api/setup/wiki/check', { flavour: $('#flavour').value || undefined, refresh });
+  const j = await r.json();
+  if (!r.ok) $('#t-latest').textContent = j.error || 'Could not check for the newest version.';
+  refreshSetup();
+}
+
+function renderWiki(s) {
+  const w = s.wiki, sel = $('#flavour'), a = $('#a-wiki'), d = w.download; a.innerHTML = '';
+  if (!sel.options.length) {
+    for (const [k, v] of Object.entries(w.flavours)) { const o = document.createElement('option'); o.value = k; o.textContent = `${k}: ${v}`; sel.appendChild(o); }
+  }
+  if (document.activeElement !== sel) sel.value = w.flavour;
+  const dirInput = $('#zimdir'); if (document.activeElement !== dirInput && !dirInput.dataset.edited) dirInput.value = w.dir;
+  if (w.latest) $('#t-latest').textContent = `Newest on Kiwix: ${w.latest.name}` + (w.latest.size ? ` (${fmtGB(w.latest.size)})` : ' (size not known yet)');
+  const active = ['starting', 'downloading', 'retrying', 'verifying'].includes(d.status);
+  $('#p-wiki').hidden = $('#p-wiki-text').hidden = !(active || d.status === 'paused');
+  $('#e-wiki').hidden = !(d.status === 'error' || d.status === 'retrying');
+  $('#e-wiki').textContent = d.error || '';
+  if (active || d.status === 'paused') {
+    const verifying = d.status === 'verifying';
+    const done = verifying ? d.verify_done : d.done, total = d.total || 1;
+    $('#p-wiki > div').style.width = (done / total * 100).toFixed(1) + '%';
+    $('#p-wiki-text').textContent = verifying
+      ? `Checking the download: ${fmtGB(done)} of ${fmtGB(d.total)}`
+      : `${d.name}: ${fmtGB(d.done)} of ${d.total ? fmtGB(d.total) : '?'}` +
+        (d.speed ? `, ${(d.speed / 1e6).toFixed(1)} MB/s` : '') + (d.eta ? `, about ${fmtTime(d.eta)} left` : '') +
+        (d.source && d.status === 'downloading' ? ` (from ${d.source})` : '') +
+        (d.status === 'paused' ? ' (paused)' : '');
+  }
+  const t = $('#t-wiki');
+  if (w.current) {
+    setBadge('#b-wiki', w.update_available ? 'warn' : 'ok', w.update_available ? '!' : '✓');
+    const notOnMirrors = d.unavailable && w.latest && d.name === w.latest.name;
+    t.textContent = `Using ${w.current}` + (!w.update_available ? '. This is the newest snapshot.'
+      : notOnMirrors ? `. Kiwix lists a newer snapshot (${w.latest.date}), but it isn't on the download servers yet.`
+      : '. A newer snapshot is available.');
+    if (!w.latest) t.textContent = `Using ${w.current}.`;
+  } else {
+    setBadge('#b-wiki', 'bad', '3');
+    t.textContent = 'No Wikipedia file in this folder yet.';
+  }
+  if (active) {
+    if (d.status !== 'verifying') a.append(btn('Pause', () => post('/api/setup/wiki/pause').then(refreshSetup)));
+  } else if (d.status === 'error' && d.name) {
+    // the last download failed: offer the same file again, or the previous snapshot if this one isn't on the mirrors
+    a.append(btn('Try again', () => post('/api/setup/wiki/download', { name: d.name }).then(refreshSetup), !d.unavailable));
+    const dateOf = n => ((n || '').match(/\d{4}-\d{2}/) || ['0000-00'])[0];
+    const older = ((w.latest && w.latest.older) || []).filter(n => dateOf(n) < dateOf(d.name) && n.includes('_' + w.flavour + '_'));
+    if (d.unavailable && older.length && !(w.current && dateOf(w.current) >= dateOf(older[0])))
+      a.append(btn(`Download ${older[0]} instead`, () => post('/api/setup/wiki/download', { name: older[0] }).then(refreshSetup), true));
+  } else if (w.latest && (!w.current || w.update_available)) {
+    const partial = w.local.find(f => f.partial && f.size > 0 && f.name.includes('_' + w.flavour + '_'));
+    a.append(btn((partial || d.status === 'paused') ? 'Resume download' : (w.current ? 'Download the update' : 'Download Wikipedia'),
+                 () => post('/api/setup/wiki/download', d.status === 'paused' && d.name ? { name: d.name } : {}).then(refreshSetup), true));
+  }
+  a.append(btn('Check for a newer version', () => checkLatest(true)));
+}
+$('#flavour').addEventListener('change', () => checkLatest(false));
+$('#zimdir').addEventListener('input', e => { e.target.dataset.edited = '1'; });
+$('#savedir').onclick = async () => {
+  const dir = $('#zimdir').value.trim(); if (!dir) return;
+  const r = await post('/api/setup/folder', { zim_dir: dir });
+  delete $('#zimdir').dataset.edited;
+  if (!r.ok) { const e = $('#e-wiki'); e.hidden = false; e.textContent = (await r.json()).error; } refreshSetup();
+};
+$('#choosedir').onclick = async () => {
+  if (window.pywebview && window.pywebview.api) {
+    const dir = await window.pywebview.api.choose_folder();
+    if (dir) { $('#zimdir').value = dir; $('#savedir').click(); }
+  } else { $('#zimdir').focus(); $('#zimdir').select(); }
+};
+
+/* ---------------- right pane: asking the model ---------------- */
+async function refreshStatus() {
+  let s;
+  try { s = await (await fetch('/api/setup/status')).json(); } catch (e) { return; }
+  setupState = s;
+  const dot = $('#status .dot'), txt = $('#statustext'), sel = $('#model');
+  const list = [...new Set([s.model.base, ...s.model.installed])];
+  if (sel.dataset.key !== list.join('|')) {
+    const keep = sel.value || s.model.base; sel.innerHTML = '';
+    for (const m of list) { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); }
+    sel.value = list.includes(keep) ? keep : s.model.base; sel.dataset.key = list.join('|');
+  }
+  $('#opensetup').classList.toggle('on', !!s.wiki.update_available || !s.ready);
+  if (!s.ollama.running) { dot.style.background = 'var(--bad)'; txt.textContent = 'Ollama is not running (open Setup)'; }
+  else if (!s.model.present) { dot.style.background = 'var(--warn)'; txt.textContent = 'Model not downloaded (open Setup)'; }
+  else { dot.style.background = 'var(--ok)'; txt.textContent = s.model.tools === 'native' ? 'Ready, native tool calls' : 'Ready'; }
+}
+$('#model').addEventListener('change', e => post('/api/setup/model', { base: e.target.value }).then(refreshStatus));
+
+function esc(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (m, t, l) => `<a href="#" class="wl" data-title="${t}">${l || t}</a>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return s;
+}
+function renderMd(src) {
+  const out = []; let list = null, para = [], table = [];
+  const flushPara = () => { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
+  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    out.push('<table>');
+    table.forEach((row, i) => {
+      if (/^\|?\s*:?-{2,}/.test(row)) return;
+      const cells = row.trim().replace(/^\||\|$/g, '').split('|');
+      const tag = i === 0 ? 'th' : 'td';
+      out.push('<tr>' + cells.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>');
+    });
+    out.push('</table>'); table = [];
+  };
+  for (const line of src.replace(/\r/g, '').split('\n')) {
+    let m;
+    if (line.trim().startsWith('|')) { flushPara(); closeList(); table.push(line); continue; }
+    flushTable();
+    if (!line.trim()) { flushPara(); closeList(); continue; }
+    if ((m = line.match(/^\s*(#{1,6})\s+(.*)$/))) { flushPara(); closeList(); const lv = Math.min(6, m[1].length + 2); out.push(`<h${lv}>${inline(m[2])}</h${lv}>`); continue; }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { flushPara(); if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { flushPara(); if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inline(m[1]) + '</li>'); continue; }
+    if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { flushPara(); closeList(); out.push('<hr>'); continue; }
+    closeList(); para.push(line.trim());
+  }
+  flushTable(); flushPara(); closeList();
+  return out.join('');
+}
+
+function nearBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80; }
+function scrollDown(force) { if (force || nearBottom()) chat.scrollTop = chat.scrollHeight; }
+const pathUrl = p => '/wiki/' + p.split('/').map(encodeURIComponent).join('/');
+function articleLink(it, cls) {
+  const a = document.createElement('a'); a.href = '#'; a.textContent = it.title; a.dataset.url = pathUrl(it.path);
+  if (cls) a.className = cls; return a;
+}
+
+function addTurn(question) {
+  $('#empty')?.remove();
+  const u = document.createElement('div'); u.className = 'user'; u.textContent = question;
+  const b = document.createElement('div'); b.className = 'bot';
+  b.innerHTML = `<div class="calls"></div>
+    <details class="think" hidden><summary>Thinking</summary><pre></pre></details>
+    <div class="note working"><span class="spinner"></span><span class="wtext">Starting...</span></div>
+    <div class="answer"></div><div class="sources" hidden></div>`;
+  chat.append(u, b); scrollDown(true);
+  return { el: b, calls: b.querySelector('.calls'), think: b.querySelector('.think'), pre: b.querySelector('pre'),
+           working: b.querySelector('.working'), answer: b.querySelector('.answer'), sources: b.querySelector('.sources'),
+           callEls: {}, words: 0, finalText: null };
+}
+function setWorking(turn, text) { const w = turn.working.querySelector('.wtext'); if (w) w.textContent = text; }
+const noThink = t => (t || '').replace(/<\/?think>/g, '');
+function argText(args) {
+  return Object.entries(args || {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', ');
+}
+function renderSources(turn, ev) {
+  const box = turn.sources; box.innerHTML = ''; box.hidden = false;
+  const cited = new Set((ev.cited || []).map(c => c.path));
+  const h1 = document.createElement('h4'); h1.textContent = 'Articles searched'; box.appendChild(h1);
+  if (!ev.searches.length) box.insertAdjacentHTML('beforeend', '<div class="row none">No searches.</div>');
+  for (const srch of ev.searches) {
+    const row = document.createElement('div'); row.className = 'row';
+    const qspan = document.createElement('span'); qspan.className = 'q';
+    qspan.textContent = `"${srch.query}"` + (srch.used_query !== srch.query ? ` (searched as "${srch.used_query}")` : '') + ':';
+    row.appendChild(qspan);
+    if (!srch.results.length) row.insertAdjacentHTML('beforeend', '<span class="none">no results</span>');
+    for (const it of srch.results) row.appendChild(articleLink(it, cited.has(it.path) ? 'cited' : ''));
+    box.appendChild(row);
+  }
+  const h2 = document.createElement('h4'); h2.textContent = 'Articles read'; box.appendChild(h2);
+  const row = document.createElement('div'); row.className = 'row';
+  if (!ev.read.length) row.innerHTML = '<span class="none">None.</span>';
+  for (const it of ev.read) row.appendChild(articleLink(it, cited.has(it.path) ? 'cited' : ''));
+  box.appendChild(row);
+  const foot = document.createElement('div'); foot.className = 'note';
+  foot.textContent = `${ev.tool_calls} tool call${ev.tool_calls === 1 ? '' : 's'} by ${ev.model}` +
+    (turn.calls.querySelectorAll('.call.auto').length ? `, ${turn.calls.querySelectorAll('.call.auto').length} by the app` : '') +
+    (ev.mode === 'native' ? ' (native Ollama tool calling)' : ' (tools described in the prompt)') + '. Bold = cited in the answer.';
+  box.appendChild(foot);
+}
+function handle(turn, ev) {
+  switch (ev.t) {
+    case 'step':
+      if (ev.n > 0 && turn.pre.textContent) turn.pre.textContent += '\n\n. . .\n\n';
+      turn.answer.innerHTML = ''; turn.stepStart = turn.pre.textContent.length;
+      if (!turn.lastAction) setWorking(turn, 'Thinking...'); break;
+    case 'think_reset': {
+      turn.pre.textContent = turn.pre.textContent.slice(0, turn.stepStart || 0) + ev.d;
+      turn.words = (turn.pre.textContent.match(/\S+/g) || []).length;
+      turn.think.querySelector('summary').textContent = `Thinking (${turn.words} words)`;
+      turn.think.hidden = !turn.pre.textContent.trim();
+      break;
+    }
+    case 'think': {
+      turn.think.hidden = false;
+      const stick = turn.pre.scrollHeight - turn.pre.scrollTop - turn.pre.clientHeight < 30;
+      turn.pre.textContent += ev.d;
+      turn.words += (ev.d.match(/\S+/g) || []).length;
+      turn.think.querySelector('summary').textContent = `Thinking (${turn.words} words)`;
+      if (stick) turn.pre.scrollTop = turn.pre.scrollHeight;
+      break;
+    }
+    case 'draft': turn.answer.innerHTML = renderMd(noThink(ev.text)); turn.answer.classList.add('draft'); setWorking(turn, 'Writing the answer...'); break;
+    case 'note': { const d = document.createElement('div'); d.className = 'note'; d.textContent = ev.d; turn.calls.appendChild(d); break; }
+    case 'tool_call': {
+      turn.answer.innerHTML = '';
+      const c = document.createElement('div');
+      const byApp = !!(ev.auto || ev.forced), isSearch = ev.name === 'search_wikipedia';
+      c.className = 'call ' + (byApp ? 'auto' : 'ai');
+      c.innerHTML = '<div class="who"></div><span class="fn"></span> <span class="res"><span class="spinner"></span></span>';
+      c.querySelector('.who').textContent = byApp
+        ? (isSearch ? 'The app searched Wikipedia' : 'The app opened an article') + (ev.reason ? ` (${ev.reason})` : '')
+        : (isSearch ? 'The AI searched Wikipedia' : 'The AI opened an article');
+      c.querySelector('.fn').textContent = `${ev.name}(${argText(ev.args)})`;
+      const what = isSearch ? `Wikipedia for "${(ev.args || {}).query || ''}"` : `"${(ev.args || {}).title || ''}"`;
+      setWorking(turn, `${byApp ? 'The app is' : 'The AI is'} ${isSearch ? 'searching' : 'reading'} ${what}...`);
+      turn.lastAction = { who: byApp ? 'The app' : 'The AI', verb: isSearch ? 'searched' : 'read',
+                          what: isSearch ? `for "${(ev.args || {}).query || ''}"` : `"${(ev.args || {}).title || ''}"` };
+      turn.calls.appendChild(c); turn.callEls[ev.id] = c; break;
+    }
+    case 'tool_result': {
+      const c = turn.callEls[ev.id]; if (!c) break;
+      if (turn.lastAction) { const a = turn.lastAction; setWorking(turn, `${a.who} ${a.verb} ${a.what} (${ev.summary}). Thinking...`); }
+      const res = c.querySelector('.res'); res.textContent = '→ ' + ev.summary + (ev.items.length ? ': ' : '');
+      for (const it of ev.items.slice(0, 8)) res.appendChild(articleLink(it));
+      break;
+    }
+    case 'final':
+      turn.answer.classList.remove('draft');
+      turn.answer.innerHTML = renderMd(noThink(ev.text));
+      turn.finalText = ev.text;
+      { const ok = new Set((ev.cited || []).map(c => c.title));
+        turn.answer.querySelectorAll('a.wl').forEach(a => { if (!ok.has(a.dataset.title)) { a.classList.add('missing'); a.title = 'Not in this snapshot'; } }); }
+      renderSources(turn, ev);
+      break;
+    case 'error': { const d = document.createElement('div'); d.className = 'err'; d.textContent = ev.d; turn.el.appendChild(d); break; }
+    case 'chat': currentChat = ev.id; $('#chattitle').textContent = ev.title; break;
+  }
+  scrollDown();
+}
+chat.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  if (a.dataset.url) openUrl(a.dataset.url);
+  else if (a.dataset.title) openTitle(a.dataset.title);
+});
+
+function setBusy(busy) { const b = $('#send'); b.textContent = busy ? 'Stop' : 'Ask'; b.classList.toggle('stop', busy); }
+async function send() {
+  const input = $('#input'), question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+  const turn = addTurn(question);
+  controller = new AbortController(); setBusy(true);
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+      body: JSON.stringify({ question, model: $('#model').value || null, chat_id: currentChat,
+                             page: $('#usepage').checked ? current.path : null, auto: $('#autolook').checked }),
+    });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error || res.statusText); }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (line.trim()) handle(turn, JSON.parse(line));
+      }
+    }
+  } catch (err) {
+    const d = document.createElement('div');
+    d.className = err.name === 'AbortError' ? 'note' : 'err';
+    d.textContent = err.name === 'AbortError' ? 'Stopped.' : String(err.message || err);
+    turn.el.appendChild(d);
+  } finally {
+    turn.working.remove(); controller = null; setBusy(false); scrollDown();
+  }
+  if (!$('#hist').hidden) loadHistory();
+}
+$('#ask').addEventListener('submit', e => { e.preventDefault(); if (controller) controller.abort(); else send(); });
+$('#input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ask').requestSubmit(); }
+});
+function newChat() {
+  if (controller) controller.abort();
+  currentChat = null; $('#chattitle').textContent = '';
+  chat.innerHTML = '<div class="empty" id="empty">New conversation. Ask anything.</div>';
+}
+$('#clear').onclick = () => { newChat(); $('#hist').hidden = true; $('#input').focus(); };
+
+try { if (localStorage.getItem('wikiai.autolook') === 'off') $('#autolook').checked = false; } catch (e) {}
+$('#autolook').addEventListener('change', e => { try { localStorage.setItem('wikiai.autolook', e.target.checked ? 'on' : 'off'); } catch (err) {} });
+
+/* ---------------- chat history ---------------- */
+let chatList = [];
+$('#histbtn').onclick = () => { const h = $('#hist'); h.hidden = !h.hidden; if (!h.hidden) { loadHistory(); $('#hsearch').focus(); } };
+$('#hclose').onclick = () => { $('#hist').hidden = true; };
+$('#hsearch').addEventListener('input', drawHistory);
+async function loadHistory() { chatList = await (await fetch('/api/chats')).json(); drawHistory(); }
+function dayGroup(ts) {
+  const d = new Date(ts * 1000), now = new Date();
+  const days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
+  return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? 'Previous 7 days' : days < 30 ? 'Previous 30 days'
+    : d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+}
+function drawHistory() {
+  const list = $('#hlist'), f = $('#hsearch').value.trim().toLowerCase();
+  list.innerHTML = '';
+  const shown = chatList.filter(c => !f || c.title.toLowerCase().includes(f) || (c.text || '').toLowerCase().includes(f));
+  if (!shown.length) { list.innerHTML = `<div class="note" style="padding:10px">${chatList.length ? 'No chats match.' : 'No saved chats yet. Every conversation is saved here automatically.'}</div>`; return; }
+  let group = null;
+  for (const c of shown) {
+    const g = dayGroup(c.updated);
+    if (g !== group) { group = g; const h = document.createElement('div'); h.className = 'hgroup'; h.textContent = g; list.appendChild(h); }
+    const row = document.createElement('div'); row.className = 'hitem' + (c.id === currentChat ? ' cur' : '');
+    const t = document.createElement('span'); t.className = 'ht'; t.textContent = c.title;
+    const m = document.createElement('span'); m.className = 'hm';
+    m.textContent = new Date(c.updated * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ` · ${c.turns}`;
+    const ren = btn('Rename', e => { e.stopPropagation(); startRename(row, c); }); ren.className = 'hb';
+    const del = btn('Delete', e => { e.stopPropagation(); confirmDelete(row, c); }); del.className = 'hb';
+    row.append(t, m, ren, del);
+    row.onclick = () => openChat(c.id);
+    list.appendChild(row);
+  }
+}
+function startRename(row, c) {
+  const input = document.createElement('input'); input.className = 'rename'; input.value = c.title;
+  row.innerHTML = ''; row.appendChild(input); input.focus(); input.select(); row.onclick = null;
+  const done = async save => {
+    if (save && input.value.trim()) {
+      await fetch('/api/chats/' + c.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: input.value }) });
+      if (c.id === currentChat) $('#chattitle').textContent = input.value.trim();
+    }
+    loadHistory();
+  };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
+  input.addEventListener('blur', () => done(true));
+}
+function confirmDelete(row, c) {
+  row.classList.add('confirm'); row.innerHTML = ''; row.onclick = null;
+  const t = document.createElement('span'); t.className = 'ht'; t.textContent = `Delete "${c.title}"?`;
+  const yes = btn('Delete', async e => {
+    e.stopPropagation();
+    await fetch('/api/chats/' + c.id, { method: 'DELETE' });
+    if (c.id === currentChat) newChat();
+    loadHistory();
+  });
+  yes.className = 'hb'; yes.style.color = 'var(--bad)';
+  const no = btn('Cancel', e => { e.stopPropagation(); drawHistory(); }); no.className = 'hb';
+  row.append(t, yes, no);
+}
+async function openChat(id) {
+  if (controller) controller.abort();
+  const r = await fetch('/api/chats/' + id);
+  if (!r.ok) { loadHistory(); return; }
+  const c = await r.json();
+  chat.innerHTML = '';
+  currentChat = c.id; $('#chattitle').textContent = c.title;
+  for (const t of c.turns) {
+    const turn = addTurn(t.question);
+    for (const ev of t.events) handle(turn, ev);
+    turn.working.remove();
+  }
+  $('#hist').hidden = true;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------------- start ---------------- */
+let mainStarted = false;
+async function startMain() {
+  info = await (await fetch('/api/info')).json();
+  if (!info.ready) { showSetup(true); return; }
+  $('#meta').textContent = `${info.title} | snapshot ${info.date} | ${info.articles.toLocaleString()} articles | ${info.file} | Wiki AI ${info.version}` +
+    (info.fulltext ? '' : ' | no full-text index in this file');
+  openUrl(info.main || '/wiki/');
+  if (!mainStarted) { mainStarted = true; refreshStatus(); setInterval(refreshStatus, 10000); }
+  else refreshStatus();
+}
+(async () => {
+  const s = await (await fetch('/api/setup/status')).json();
+  if (!s.ready) showSetup(true); else startMain();
+})();
+</script>
+</body>
+</html>

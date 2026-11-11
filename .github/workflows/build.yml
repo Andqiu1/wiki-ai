@@ -1,0 +1,33 @@
+# Builds the Mac and Windows apps on GitHub's machines. Push this folder to a GitHub repository,
+# then open the Actions tab, pick "Build Wiki AI" and click "Run workflow". The finished apps
+# appear as downloadable artifacts at the bottom of the run's page.
+name: Build Wiki AI
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Mac app
+        if: runner.os == 'macOS'
+        run: bash build/build_mac.sh
+      - name: Build Windows app
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: build\build_windows.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WikiAI-${{ runner.os }}
+          path: dist/*.zip

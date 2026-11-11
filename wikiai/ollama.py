@@ -1,0 +1,297 @@
+"""Talking to Ollama: finding/starting it, pulling models, enabling tool calls, and streaming chats."""
+
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import requests
+
+from wikiai.paths import PACKAGE_DIR
+
+log = logging.getLogger("wikiai.ollama")
+
+HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+if not HOST.startswith("http"):
+    HOST = "http://" + HOST
+HOST = HOST.rstrip("/")
+
+MIN_VERSION = (0, 9, 0)  # thinking + streamed tool calls + create-from-model API
+DOWNLOAD_URL = "https://ollama.com/download"
+TOOL_TEMPLATE = (PACKAGE_DIR / "deepseek_tools.gotmpl").read_text("utf-8")
+
+
+class OllamaError(Exception):
+    pass
+
+
+class ToolsUnsupported(OllamaError):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Finding and starting Ollama
+# ---------------------------------------------------------------------------
+def _candidate_paths():
+    if sys.platform == "win32":
+        local = Path(os.environ.get("LOCALAPPDATA", ""))
+        return [local / "Programs" / "Ollama" / "ollama.exe"]
+    if sys.platform == "darwin":
+        return [Path("/Applications/Ollama.app/Contents/Resources/ollama"),
+                Path.home() / "Applications/Ollama.app/Contents/Resources/ollama",
+                Path("/opt/homebrew/bin/ollama"), Path("/usr/local/bin/ollama")]
+    return [Path("/usr/local/bin/ollama"), Path("/usr/bin/ollama")]
+
+
+def find_executable():
+    found = shutil.which("ollama")
+    if found:
+        return found
+    for p in _candidate_paths():
+        if p.exists():
+            return str(p)
+    return None
+
+
+def version():
+    try:
+        return requests.get(f"{HOST}/api/version", timeout=2).json().get("version")
+    except Exception:
+        return None
+
+
+def parse_version(v):
+    nums = [int(x) for x in re.findall(r"\d+", v or "")[:3]]
+    return tuple(nums + [0] * (3 - len(nums)))
+
+
+def start():
+    """Start the Ollama server in the background. Returns True once it answers."""
+    if version():
+        return True
+    try:
+        if sys.platform == "darwin" and any(p.exists() for p in (Path("/Applications/Ollama.app"),
+                                                                  Path.home() / "Applications/Ollama.app")):
+            subprocess.Popen(["open", "-ga", "Ollama"])
+        elif sys.platform == "win32" and (Path(os.environ.get("LOCALAPPDATA", "")) /
+                                          "Programs/Ollama/ollama app.exe").exists():
+            app = Path(os.environ["LOCALAPPDATA"]) / "Programs/Ollama/ollama app.exe"
+            subprocess.Popen([str(app)], creationflags=0x08000000)  # CREATE_NO_WINDOW
+        else:
+            exe = find_executable()
+            if not exe:
+                return False
+            kwargs = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+            if sys.platform == "win32":
+                kwargs["creationflags"] = 0x08000000 | 0x00000008  # no window, detached
+            else:
+                kwargs["start_new_session"] = True
+            subprocess.Popen([exe, "serve"], **kwargs)
+    except OSError as e:
+        log.warning("could not start ollama: %s", e)
+        return False
+    for _ in range(40):
+        if version():
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def installed_with_homebrew():
+    exe = find_executable()
+    if not exe:
+        return False
+    try:
+        real = str(Path(exe).resolve())
+    except OSError:
+        real = exe
+    return "Cellar" in real or "homebrew" in real
+
+
+def status():
+    v = version()
+    return {
+        "homebrew": installed_with_homebrew(),
+        "installed": bool(v) or find_executable() is not None,
+        "running": bool(v),
+        "version": v,
+        "version_ok": bool(v) and parse_version(v) >= MIN_VERSION,
+        "min_version": ".".join(map(str, MIN_VERSION)),
+        "download_url": DOWNLOAD_URL,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+def list_models():
+    try:
+        tags = requests.get(f"{HOST}/api/tags", timeout=5).json()
+        return sorted(m["name"] for m in tags.get("models", []))
+    except Exception:
+        return []
+
+
+def _norm(name):
+    return name if ":" in name else name + ":latest"
+
+
+def has_model(name):
+    return _norm(name) in {_norm(m) for m in list_models()}
+
+
+def show(name):
+    r = requests.post(f"{HOST}/api/show", json={"model": name}, timeout=30)
+    if r.status_code != 200:
+        return None
+    return r.json()
+
+
+def capabilities(name):
+    info = show(name) or {}
+    return info.get("capabilities") or []
+
+
+_caps_cache = {}
+
+
+def is_reasoning_model(name):
+    """True for models that think before answering (DeepSeek-R1 and similar)."""
+    if re.search(r"(^|[/:\-_])r1([:\-_.]|$)|deepseek-r1|qwq|reason|think", name.lower()):
+        return True
+    if name not in _caps_cache:
+        try:
+            _caps_cache[name] = capabilities(name)
+        except Exception:
+            _caps_cache[name] = []
+    return "thinking" in _caps_cache[name]
+
+
+def tool_variant_name(base):
+    repo, _, tag = _norm(base).partition(":")
+    return f"{repo.split('/')[-1]}-wiki:{tag}"
+
+
+class Pull:
+    """Downloads a model through Ollama in a background thread, with progress."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.state = {"model": None, "status": "idle", "completed": 0, "total": 0, "error": None}
+        self.thread = None
+
+    def snapshot(self):
+        with self.lock:
+            return dict(self.state)
+
+    def start(self, model):
+        if self.thread and self.thread.is_alive():
+            return
+        self.state = {"model": model, "status": "starting", "completed": 0, "total": 0, "error": None}
+        self.thread = threading.Thread(target=self._run, args=(model,), daemon=True)
+        self.thread.start()
+
+    def _run(self, model):
+        try:
+            with requests.post(f"{HOST}/api/pull", json={"model": model, "stream": True},
+                               stream=True, timeout=(10, 600)) as r:
+                if r.status_code != 200:
+                    raise OllamaError(r.text[:300])
+                for line in r.iter_lines():
+                    if not line:
+                        continue
+                    obj = json.loads(line)
+                    if obj.get("error"):
+                        raise OllamaError(obj["error"])
+                    with self.lock:
+                        self.state["status"] = obj.get("status", "")
+                        if obj.get("total"):
+                            self.state["total"] = obj["total"]
+                            self.state["completed"] = obj.get("completed", 0)
+            with self.lock:
+                self.state["status"] = "success"
+        except Exception as e:
+            log.exception("pull failed")
+            with self.lock:
+                self.state["status"] = "error"
+                self.state["error"] = str(e)
+
+
+def ensure_tool_model(base):
+    """
+    Return (model_to_use, mode). mode is "native" when Ollama itself handles tool calls.
+
+    Ollama's stock DeepSeek-R1 models ship a chat template without tool support, so
+    Ollama rejects tool calls for them. DeepSeek-R1-0528 was trained with function
+    calling, so we create a copy of the model whose template describes the tools and
+    marks calls with <tool_call> tags that Ollama's parser understands. Same weights,
+    nothing re-downloaded, takes a second.
+    """
+    caps = capabilities(base)
+    if "tools" in caps:
+        return base, "native"
+    variant = tool_variant_name(base)
+    info = show(variant)
+    if not info or (info.get("template") or "").strip() != TOOL_TEMPLATE.strip():
+        r = requests.post(f"{HOST}/api/create", timeout=300,
+                          json={"model": variant, "from": base, "template": TOOL_TEMPLATE, "stream": False})
+        if r.status_code != 200:
+            log.warning("could not create %s: %s", variant, r.text[:300])
+            return base, "prompted"
+    if "tools" in capabilities(variant):
+        return variant, "native"
+    return base, "prompted"
+
+
+# ---------------------------------------------------------------------------
+# Chat
+# ---------------------------------------------------------------------------
+_no_think = set()
+
+
+def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
+    """Yield dicts with keys thinking, content, tool_calls (list), done."""
+    think = model not in _no_think
+    payload = {"model": model, "messages": messages, "stream": True, "keep_alive": "30m",
+               "options": {"num_ctx": num_ctx, "temperature": temperature}}
+    if tools:
+        payload["tools"] = tools
+    if think:
+        payload["think"] = True
+    try:
+        r = requests.post(f"{HOST}/api/chat", json=payload, stream=True, timeout=(10, 900))
+    except requests.ConnectionError:
+        raise OllamaError("Ollama isn't running. Start it from the Setup screen, then try again.")
+    try:
+        if r.status_code != 200:
+            text = r.text
+            low = text.lower()
+            if think and "think" in low:
+                _no_think.add(model)
+                r.close()
+                yield from chat_stream(model, messages, tools, num_ctx, temperature)
+                return
+            if "does not support tools" in low:
+                raise ToolsUnsupported(text[:300])
+            if r.status_code == 404:
+                raise OllamaError(f"Model {model} isn't installed. Download it on the Setup screen.")
+            raise OllamaError(f"Ollama error {r.status_code}: {text[:300]}")
+        for line in r.iter_lines():
+            if not line:
+                continue
+            obj = json.loads(line)
+            if obj.get("error"):
+                raise OllamaError(obj["error"])
+            msg = obj.get("message") or {}
+            yield {"thinking": msg.get("thinking") or "", "content": msg.get("content") or "",
+                   "tool_calls": msg.get("tool_calls") or [], "done": bool(obj.get("done"))}
+            if obj.get("done"):
+                break
+    finally:
+        r.close()

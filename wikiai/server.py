@@ -1,0 +1,468 @@
+"""The local web server behind the app window: setup, Wikipedia pages, search, and questions."""
+
+import html
+import json
+import logging
+import threading
+import webbrowser
+from pathlib import Path
+from urllib.parse import quote
+
+from flask import Flask, Response, jsonify, redirect, request, send_file, stream_with_context
+
+import datetime as dt
+import re
+import time
+
+from wikiai import __version__, chats, kiwix, ollama
+from wikiai.agent import Session
+from wikiai.home import build_home
+from wikiai.paths import EDITION, PACKAGE_DIR, load_settings, save_settings
+from wikiai.zimwiki import Wiki, find_newest_zim
+
+log = logging.getLogger("wikiai.server")
+
+app = Flask(__name__)
+app.url_map.merge_slashes = False
+
+STATE = {"wiki": None, "wiki_path": None, "tool_model": {}, "model_adopted": False}
+STATE_LOCK = threading.Lock()
+DOWNLOAD = kiwix.Download()
+PULL = ollama.Pull()
+
+
+# ---------------------------------------------------------------------------
+# State helpers
+# ---------------------------------------------------------------------------
+def load_wiki(force=False):
+    settings = load_settings()
+    newest = find_newest_zim(settings["zim_dir"])
+    with STATE_LOCK:
+        if newest is None:
+            STATE["wiki"], STATE["wiki_path"] = None, None
+            return None
+        if force or STATE["wiki_path"] != str(newest):
+            try:
+                STATE["wiki"] = Wiki(newest)
+                STATE["wiki_path"] = str(newest)
+                log.info("opened %s", newest)
+            except Exception:
+                log.exception("could not open %s", newest)
+                STATE["wiki"], STATE["wiki_path"] = None, None
+        return STATE["wiki"]
+
+
+def wiki():
+    return STATE["wiki"]
+
+
+def tool_model(base):
+    """(model, mode) for a base model, creating the tool-enabled DeepSeek copy once."""
+    cached = STATE["tool_model"].get(base)
+    if cached:
+        return cached
+    if not ollama.has_model(base):
+        return None
+    result = ollama.ensure_tool_model(base)
+    STATE["tool_model"][base] = result
+    return result
+
+
+def wiki_url(path):
+    return "/wiki/" + quote(path, safe="/")
+
+
+# ---------------------------------------------------------------------------
+# "Keep existing" edition: use the Wikipedia file and model already on this computer
+# ---------------------------------------------------------------------------
+def _candidate_dirs():
+    home = Path.home()
+    return [home / "Wikipedia", home / "Downloads", home / "Documents", home / "Desktop", home]
+
+
+def adopt_existing_wikipedia():
+    if EDITION != "existing":
+        return
+    settings = load_settings()
+    changes = {}
+    folder = settings["zim_dir"]
+    if not settings.get("folder_chosen") and find_newest_zim(folder) is None:
+        for cand in _candidate_dirs():
+            if cand.is_dir() and find_newest_zim(cand) is not None:
+                folder = str(cand)
+                changes["zim_dir"] = folder
+                break
+    newest = find_newest_zim(folder)
+    if newest is not None and not settings.get("adopted"):
+        m = re.search(r"_(maxi|nopic|mini)_\d{4}-\d{2}\.zim$", newest.name)
+        if m:
+            changes["flavour"] = m.group(1)
+        changes["adopted"] = True
+    if changes:
+        save_settings(**changes)
+        log.info("using existing Wikipedia: %s", newest)
+
+
+def adopt_existing_model(installed):
+    """Pick an installed DeepSeek model instead of downloading one (once per run, never over a user choice)."""
+    if EDITION != "existing" or STATE["model_adopted"] or not installed:
+        return
+    STATE["model_adopted"] = True
+    settings = load_settings()
+    if settings.get("model_chosen") or ollama.has_model(settings["base_model"]):
+        return
+    prefs = ["deepseek-r1:14b", "deepseek-r1:8b", "deepseek-r1:32b", "deepseek-r1:7b", "deepseek-r1:latest"]
+    pick = next((m for m in prefs if m in installed), None)
+    pick = pick or next((m for m in installed if m.startswith("deepseek-r1")), None)
+    pick = pick or next((m for m in installed if "deepseek" in m), None)
+    if pick:
+        save_settings(base_model=pick)
+        log.info("using existing model: %s", pick)
+
+
+def not_ready():
+    return jsonify(error="Wikipedia isn't set up yet. Open Setup to download it."), 409
+
+
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+@app.get("/")
+def index():
+    return send_file(PACKAGE_DIR / "web" / "index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return "", 204
+
+
+@app.get("/api/info")
+def api_info():
+    w = wiki()
+    if w is None:
+        return jsonify(ready=False, version=__version__)
+    me = w.main_entry()
+    return jsonify(ready=True, version=__version__, title=w.title, date=w.date, name=w.name,
+                   file=Path(w.path).name, articles=w.zim.article_count, fulltext=w.searcher is not None,
+                   main="/home", kiwix_main=wiki_url(me.path) if me else None)
+
+
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+@app.get("/api/setup/status")
+def setup_status():
+    settings = load_settings()
+    ost = ollama.status()
+    models = ollama.list_models() if ost["running"] else []
+    bases = [m for m in models if "-wiki:" not in m]
+    if ost["running"]:
+        adopt_existing_model(bases)
+        settings = load_settings()
+    base = settings["base_model"]
+    pull = PULL.snapshot()
+    model_present = ost["running"] and ollama.has_model(base)
+    tm = None
+    if model_present and ost["version_ok"]:
+        try:
+            tm = tool_model(base)
+        except Exception as e:
+            log.exception("tool model setup failed")
+            tm = None
+            pull = dict(pull, error=f"Couldn't enable tool calls: {e}")
+    w = wiki()
+    cached_latest = kiwix._latest_cache.get(settings["flavour"])
+    latest = cached_latest[1] if cached_latest else None
+    current = Path(STATE["wiki_path"]).name if STATE["wiki_path"] else None
+    update_available = bool(latest and current and latest["date"] > _date_of(current))
+    ready = bool(w is not None and tm and ost["running"])
+    return jsonify(
+        ready=ready, version=__version__, edition=EDITION,
+        ollama=ost,
+        model={"base": base, "present": bool(model_present), "installed": bases,
+               "using": tm[0] if tm else None, "tools": tm[1] if tm else None, "pull": pull},
+        wiki={"dir": settings["zim_dir"], "flavour": settings["flavour"], "flavours": kiwix.FLAVOURS,
+              "current": current, "current_date": w.date if w else None,
+              "local": kiwix.local_files(settings["zim_dir"]), "latest": latest,
+              "update_available": update_available, "download": DOWNLOAD.snapshot()},
+    )
+
+
+def _date_of(name):
+    m = re.search(r"(\d{4}-\d{2})", name or "")
+    return m.group(1) if m else "0000-00"
+
+
+@app.post("/api/setup/ollama/start")
+def setup_start_ollama():
+    ok = ollama.start()
+    return jsonify(ok=ok)
+
+
+@app.post("/api/setup/model")
+def setup_model():
+    base = (request.get_json(force=True).get("base") or "").strip()
+    if not base:
+        return jsonify(error="no model"), 400
+    save_settings(base_model=base, model_chosen=True)
+    if not ollama.has_model(base):
+        PULL.start(base)
+    return jsonify(ok=True)
+
+
+@app.post("/api/setup/wiki/check")
+def setup_wiki_check():
+    data = request.get_json(force=True) or {}
+    flavour = data.get("flavour") or load_settings()["flavour"]
+    save_settings(flavour=flavour)
+    try:
+        return jsonify(latest=kiwix.latest(flavour, refresh=bool(data.get("refresh"))))
+    except Exception as e:
+        return jsonify(error=f"Couldn't reach Kiwix: {e}"), 502
+
+
+@app.post("/api/setup/wiki/download")
+def setup_wiki_download():
+    settings = load_settings()
+    name = ((request.get_json(silent=True) or {}).get("name") or "").strip()
+    try:
+        if name:  # a specific snapshot, e.g. the previous one when the newest isn't on the mirrors yet
+            if not kiwix.NAME_RE.match(name):
+                return jsonify(error="That isn't a Wikipedia file name."), 400
+            info = kiwix.file_info(name)
+        else:
+            # resume a half-finished download of this edition before starting anything new
+            parts = [f for f in kiwix.local_files(settings["zim_dir"]) if f.get("partial") and f["size"] > 0
+                     and kiwix.NAME_RE.match(f["name"][:-5] or "")
+                     and kiwix.NAME_RE.match(f["name"][:-5]).group(1) == settings["flavour"]]
+            info = kiwix.file_info(parts[-1]["name"][:-5]) if parts else kiwix.latest(settings["flavour"])
+    except Exception as e:
+        return jsonify(error=f"Couldn't reach Kiwix: {e}"), 502
+    DOWNLOAD.start(info, settings["zim_dir"], verify=settings.get("verify_download", True),
+                   on_complete=lambda dest: load_wiki())
+    return jsonify(ok=True)
+
+
+@app.post("/api/setup/wiki/pause")
+def setup_wiki_pause():
+    DOWNLOAD.pause()
+    return jsonify(ok=True)
+
+
+@app.post("/api/setup/folder")
+def setup_folder():
+    folder = (request.get_json(force=True).get("zim_dir") or "").strip()
+    if not folder:
+        return jsonify(error="no folder"), 400
+    p = Path(folder).expanduser()
+    try:
+        p.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        return jsonify(error=str(e)), 400
+    save_settings(zim_dir=str(p), folder_chosen=True)
+    load_wiki(force=True)
+    return jsonify(ok=True)
+
+
+@app.post("/api/setup/reload")
+def setup_reload():
+    load_wiki(force=True)
+    return jsonify(ok=wiki() is not None)
+
+
+@app.post("/api/open-external")
+def open_external():
+    url = (request.get_json(force=True).get("url") or "")
+    if url.startswith(("http://", "https://")):
+        webbrowser.open(url)
+        return jsonify(ok=True)
+    return jsonify(error="bad url"), 400
+
+
+# ---------------------------------------------------------------------------
+# Wikipedia
+# ---------------------------------------------------------------------------
+@app.get("/api/suggest")
+def api_suggest():
+    w = wiki()
+    if w is None:
+        return jsonify([])
+    return jsonify([dict(h, url=wiki_url(h["path"])) for h in w.suggest(request.args.get("q", ""), 10)])
+
+
+@app.get("/api/search")
+def api_search():
+    w = wiki()
+    if w is None:
+        return not_ready()
+    from wikiai.zimwiki import safe_snippet
+    start = int(request.args.get("start", 0))
+    total, res = w.fulltext(request.args.get("q", ""), 25, start)
+    return jsonify(total=total, start=start, results=[
+        {"title": r["title"], "url": wiki_url(r["path"]), "snippet": safe_snippet(r["snippet"])} for r in res])
+
+
+@app.get("/api/random")
+def api_random():
+    w = wiki()
+    if w is None:
+        return jsonify(url=None)
+    for _ in range(20):
+        e = w.resolve(w.zim.get_random_entry())
+        try:
+            if e.get_item().mimetype.startswith("text/html"):
+                return jsonify(url=wiki_url(e.path), title=e.title)
+        except Exception:
+            pass
+    return jsonify(url=None)
+
+
+@app.get("/go")
+def go():
+    w = wiki()
+    title = request.args.get("title", "")
+    e = w.find(title)[0] if w else None
+    if e is None:
+        return (f"<p style='font:16px system-ui;padding:2em'>No article called <b>{html.escape(title)}</b> "
+                f"in this snapshot.</p>", 404)
+    return redirect(wiki_url(e.path))
+
+
+@app.get("/home")
+def home_page():
+    w = wiki()
+    if w is None:
+        return ("<p style='font:16px system-ui;padding:2em'>Wikipedia isn't set up yet. Open Setup.</p>", 404)
+    day = dt.date.today()
+    if request.args.get("date"):
+        day = dt.date.fromisoformat(request.args["date"])
+    try:
+        return Response(build_home(w, day), mimetype="text/html")
+    except Exception:
+        log.exception("home page failed")
+        me = w.main_entry()
+        return redirect(wiki_url(me.path)) if me else ("Main page unavailable.", 500)
+
+
+@app.get("/wiki/")
+def wiki_home():
+    w = wiki()
+    me = w.main_entry() if w else None
+    return redirect(wiki_url(me.path)) if me else ("No Wikipedia file is open yet.", 404)
+
+
+@app.get("/wiki/<path:path>")
+def wiki_content(path):
+    w = wiki()
+    e = w.entry(path) if w else None
+    if e is None:
+        return (f"<p style='font:16px system-ui;padding:2em'>Not in this snapshot: {html.escape(path)}</p>", 404)
+    if e.is_redirect:
+        return redirect(wiki_url(w.resolve(e).path))
+    item = e.get_item()
+    resp = Response(bytes(item.content), mimetype=item.mimetype)
+    if not item.mimetype.startswith("text/html"):
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+# ---------------------------------------------------------------------------
+# Chat history
+# ---------------------------------------------------------------------------
+@app.get("/api/chats")
+def chats_list():
+    return jsonify(chats.list_chats())
+
+
+@app.get("/api/chats/<chat_id>")
+def chats_get(chat_id):
+    try:
+        return jsonify(chats.load(chat_id))
+    except KeyError:
+        return jsonify(error="not found"), 404
+
+
+@app.patch("/api/chats/<chat_id>")
+def chats_rename(chat_id):
+    try:
+        c = chats.rename(chat_id, (request.get_json(force=True) or {}).get("title", ""))
+        return jsonify(id=c["id"], title=c["title"])
+    except KeyError:
+        return jsonify(error="not found"), 404
+
+
+@app.delete("/api/chats/<chat_id>")
+def chats_delete(chat_id):
+    try:
+        chats.delete(chat_id)
+        return jsonify(ok=True)
+    except KeyError:
+        return jsonify(error="not found"), 404
+
+
+# ---------------------------------------------------------------------------
+# Questions
+# ---------------------------------------------------------------------------
+@app.post("/api/ask")
+def api_ask():
+    w = wiki()
+    if w is None:
+        return not_ready()
+    data = request.get_json(force=True)
+    question = (data.get("question") or "").strip()
+    if not question:
+        return jsonify(error="empty question"), 400
+    settings = load_settings()
+    base = data.get("model") or settings["base_model"]
+    chat = None
+    if data.get("chat_id"):
+        try:
+            chat = chats.load(data["chat_id"])
+        except KeyError:
+            chat = None
+    history = chats.history_for_model(chat) if chat else []
+    page = data.get("page")
+    auto = data.get("auto", True) is not False
+
+    def run_session():
+        tm = tool_model(base)
+        if tm is None:
+            raise ollama.OllamaError(f"Model {base} isn't installed. Download it on the Setup screen.")
+        model, mode = tm
+        try:
+            yield from Session(w, settings, model, mode, question, history, page, auto).run()
+        except ollama.ToolsUnsupported:
+            STATE["tool_model"][base] = (base, "prompted")  # fall back to tools described in the prompt
+            yield from Session(w, settings, base, "prompted", question, history, page, auto).run()
+
+    def gen():
+        nonlocal chat
+        if chat is None:
+            chat = chats.create(question)
+            yield json.dumps({"t": "chat", "id": chat["id"], "title": chat["title"], "new": True}) + "\n"
+        thinking, saved, answer = [], [], None
+        try:
+            for line in run_session():
+                ev = json.loads(line)
+                if ev["t"] == "think":
+                    thinking.append(ev["d"])
+                elif ev["t"] == "think_reset":
+                    thinking = [ev["d"]]
+                elif ev["t"] in ("tool_call", "tool_result", "note", "final"):
+                    saved.append(ev)
+                    if ev["t"] == "final":
+                        answer = ev["text"]
+                yield line
+        except ollama.OllamaError as e:
+            yield json.dumps({"t": "error", "d": str(e)}) + "\n"
+        except Exception as e:
+            log.exception("ask failed")
+            yield json.dumps({"t": "error", "d": f"{type(e).__name__}: {e}"}) + "\n"
+        if answer is not None:
+            events = ([{"t": "think", "d": "".join(thinking)}] if thinking else []) + saved
+            chats.append_turn(chat["id"], {"question": question, "answer": answer, "events": events,
+                                           "time": time.time(), "model": base})
+
+    return Response(stream_with_context(gen()), mimetype="application/x-ndjson",
+                    headers={"Cache-Control": "no-cache"})
