@@ -1,0 +1,6 @@
+# Windows batch files must keep CRLF line endings; shell scripts must keep LF.
+*.bat     text eol=crlf
+*.command text eol=lf
+*.sh      text eol=lf
+*.py      text eol=lf
+*.gotmpl  text eol=lf

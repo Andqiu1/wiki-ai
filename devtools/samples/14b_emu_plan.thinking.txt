@@ -1,0 +1,4 @@
+1. Use search_wikipedia with relevant keywords to find articles about emus in Australia.
+2. Read those articles to gather historical information.
+
+Now, let's proceed to the step-by-step tool calls.

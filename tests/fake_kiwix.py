@@ -3,6 +3,7 @@
 import hashlib
 import re
 import threading
+import time
 from pathlib import Path
 
 from flask import Flask, Response, abort, redirect, request
@@ -25,7 +26,8 @@ class FakeKiwix:
     """
     Options: bad_redirect (the redirector sends you to a mirror without the file; the mirror list has a good
     one), missing (file names no mirror has), no_meta4 (only a .torrent lists the mirrors), block_default_ua
-    (403 for python-requests' own User-Agent), drop_once (the connection breaks a third of the way through).
+    (403 for python-requests' own User-Agent), drop_once (the connection breaks a third of the way through),
+    rate (bytes per second each download is limited to).
     """
 
     def __init__(self, folder, **options):
@@ -108,11 +110,16 @@ class FakeKiwix:
 
             def gen():
                 sent = 0
+                began = time.time()
                 with open(path, "rb") as f:
                     f.seek(start)
                     while buf := f.read(64 * 1024):
                         yield buf
                         sent += len(buf)
+                        if o.get("rate"):
+                            ahead = sent / o["rate"] - (time.time() - began)
+                            if ahead > 0:
+                                time.sleep(ahead)
                         if o.get("drop_once") and not self.dropped and start + sent > size // 3:
                             self.dropped = True
                             raise ConnectionResetError("simulated network drop")
