@@ -134,6 +134,13 @@ class Wiki:
             res = [(r.path, r.title, r.snippet) for r in s.get_results(start, n)]
         return total, [{"path": p, "title": t, "snippet": sn or ""} for p, t, sn in res]
 
+    def count(self, q):
+        """About how many articles match a full-text query."""
+        if not q.strip() or self.searcher is None:
+            return 0
+        with self.lock:
+            return self.searcher.search(Query().set_query(q)).get_estimated_matches()
+
     # --- article text for the model ----------------------------------------------
     def html_of(self, entry):
         return bytes(self.resolve(entry).get_item().content).decode("utf-8", "replace")
@@ -282,15 +289,62 @@ class Wiki:
                          f"section name): " + ", ".join(rest))
         return "\n\n".join(parts), entry
 
+    def exact_title(self, title):
+        """The article with exactly this title (ignoring case), or None."""
+        for cand in dict.fromkeys([title, title[:1].upper() + title[1:], title.title()]):
+            try:
+                return self.resolve(self.zim.get_entry_by_title(cand))
+            except KeyError:
+                pass
+        for hit in self.suggest(title, 5):
+            if hit["title"].lower() == title.lower():
+                return self.entry(hit["path"])
+        return None
+
+    def key_articles(self, q, limit=2):
+        """
+        Articles named by part of a query: "Emu" for "emu history Australia", "Ada Lovelace" for "Ada Lovelace
+        Bernoulli". A full-text search often ranks the main article on a subject below pages that merely
+        repeat the words, so these are put at the top of the results. Longer names win; among single words,
+        only the rarest one (the most specific) is used.
+        """
+        words = re.findall(r"[\w'\-]+", q)
+        if len(words) < 2:
+            return []  # a one-word query already gets its title matches
+        found, used = [], set()
+        for size in (3, 2):
+            for i in range(len(words) - size + 1):
+                if size == len(words) or used & set(range(i, i + size)):
+                    continue  # the whole query is handled by the title search; no overlapping names
+                e = self.exact_title(" ".join(words[i:i + size]))
+                if e is not None:
+                    found.append(e)
+                    used |= set(range(i, i + size))
+        # The rarest word is the query's most specific one ("emu", not "history"): use it if an article has that name.
+        singles = [(self.count(w), i, w) for i, w in enumerate(words) if len(w) >= 3]
+        if singles:
+            _, i, rarest = min(singles)
+            e = self.exact_title(rarest) if i not in used else None
+            if e is not None:
+                found.append(e)
+        return found[:limit]
+
     def lookup_for_model(self, q, n=8):
-        """What the model gets back from search_wikipedia: title matches first, then full-text hits."""
+        """
+        What the model gets back from search_wikipedia: title matches for the whole query, then articles named
+        by part of it, then full-text hits. "via" says which ("title", "name" or "text").
+        """
         out, seen = [], set()
         for hit in self.suggest(q, 3):
             if hit["path"] in seen:
                 continue
             seen.add(hit["path"])
             e = self.entry(hit["path"])
-            out.append({"title": hit["title"], "path": hit["path"], "snippet": self.lead(e, 250)})
+            out.append({"title": hit["title"], "path": hit["path"], "snippet": self.lead(e, 250), "via": "title"})
+        for e in self.key_articles(q):
+            if e.path not in seen:
+                seen.add(e.path)
+                out.append({"title": e.title, "path": e.path, "snippet": self.lead(e, 250), "via": "name"})
         _, ft = self.fulltext(q, n)
         for r in ft:
             if len(out) >= n:
@@ -302,7 +356,7 @@ class Wiki:
             if e.path in seen:
                 continue
             seen.add(e.path)
-            out.append({"title": e.title, "path": e.path, "snippet": clean_snippet(r["snippet"])[:250]})
+            out.append({"title": e.title, "path": e.path, "snippet": clean_snippet(r["snippet"])[:250], "via": "text"})
         return out
 
 

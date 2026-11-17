@@ -104,6 +104,7 @@ def main():
     from wikiai import ollama, server  # imported after logging is configured
 
     log.info("Wiki AI %s starting", __version__)
+    print(f"Wiki AI {__version__}", flush=True)  # so the Terminal window shows which version this is
     atexit.register(release_memory)
     watch_quit_signals()
     server.adopt_existing_wikipedia()
@@ -125,7 +126,7 @@ def main():
         try:
             import webview
             api = JsApi()
-            window = webview.create_window("Wiki AI", url, width=1440, height=920, min_size=(900, 600), js_api=api)
+            window = webview.create_window(f"Wiki AI {__version__}", url, width=1440, height=920, min_size=(900, 600), js_api=api)
             api._window = window
             window.events.closing += release_memory  # closing the window or quitting (Cmd-Q) frees DeepSeek's memory
             webview.start()  # returns when the window is closed

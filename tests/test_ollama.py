@@ -101,8 +101,17 @@ def test_ollama_not_running():
 
 
 def test_stock_model_with_tools_is_used_as_is(fake_ollama):
+    fake_ollama.routes["/api/show"] = lambda b: (200, [{"capabilities": ["completion", "tools"]}])
+    assert ollama.ensure_tool_model("llama3.1:8b") == ("llama3.1:8b", "native")
+    assert not any(p == "/api/create" for p, _ in fake_ollama.requests)
+
+
+@pytest.mark.parametrize("name", ["deepseek-r1:14b", "deepseek-r1:8b", "hf.co/someone/DeepSeek-R1-Distill-Qwen-14B-GGUF:Q4"])
+def test_stock_deepseek_on_its_own_template_keeps_lookups_as_text(fake_ollama, name):
+    """Its own chat template can't carry tool results (the model goes silent), so no native tool messages."""
     fake_ollama.routes["/api/show"] = lambda b: (200, [{"capabilities": ["completion", "tools", "thinking"]}])
-    assert ollama.ensure_tool_model("deepseek-r1:8b") == ("deepseek-r1:8b", "native")
+    assert ollama.ensure_tool_model(name) == (name, "prompted")
+    assert not any(p == "/api/create" for p, _ in fake_ollama.requests)
 
 
 def test_tool_variant_is_created_for_a_model_without_tools(fake_ollama):

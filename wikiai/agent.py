@@ -1,11 +1,15 @@
 """The question-answering loop: DeepSeek calls Wikipedia tools, the app runs them, repeat, answer."""
 
+import contextlib
 import datetime as dt
 import json
+import logging
 import re
 import time
 
-from wikiai import ollama, prompts
+from wikiai import __version__, ollama, prompts
+
+log = logging.getLogger("wikiai.agent")
 
 TOOLS = [
     {"type": "function", "function": {
@@ -42,6 +46,9 @@ DS_CALL_RE = re.compile(
     r"(?:```(?:json)?)?\s*(\{.*?\})\s*(?:```)?\s*<｜tool▁call▁end｜>", re.S)
 # DeepSeek's format with its special markers lost: a tool name, then the arguments in a ```json block
 NAMED_BLOCK_RE = re.compile(r"(search_wikipedia|read_article)\W{0,20}?```(?:json)?\s*(\{.*?\})\s*```", re.S)
+# The start of a tool call written as plain text
+LOOSE_HINT_RE = re.compile(r'"name"\s*:\s*"(?:functions?\.)?(?:search_wikipedia|read_article)"|'
+                           r'(?:search_wikipedia|read_article)\W{0,20}```')
 STRIP_RE = re.compile(r"<tool_call>.*?(</tool_call>|$)|<｜tool▁calls?▁begin｜>.*?(<｜tool▁calls▁end｜>|$)|"
                       r"</?tool_response>", re.S)
 
@@ -112,25 +119,39 @@ def _is_loose_call(obj):
             and isinstance(obj.get("arguments", obj.get("parameters")), (dict, str)))
 
 
+# A line that only labels the call under it, like "1. **search_wikipedia**:" or "Step 1: Search for articles"
+CALL_LABEL = r"[ \t]*(?:[-*•][ \t]*|\d+[.)][ \t]*)?[*_`]*(?:search_wikipedia|read_article)[*_`]*[ \t]*:?[*_`]*[ \t]*"
+LABEL_BEFORE_RE = re.compile(r"(?:^|\n)" + CALL_LABEL + r"\n?[ \t]*$")
+FENCE_BEFORE_RE = re.compile(r"```(?:json)?[ \t]*\n?[ \t]*$")
+TOOL_HEADING_RE = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?[*_]{0,2}tool[ _]calls?[*_]{0,2}[ \t]*:?[*_]{0,2}[ \t]*$\n?")
+
+
 def _loose_spans(content):
     """
-    Tool calls written without the <tool_call> tags, as (call, start, end): JSON objects naming a tool (often
-    in ```json blocks, sometimes in the middle of a plan the model wrote), or a tool name followed by a
-    ```json block of arguments (DeepSeek's own format with its special markers lost). An answer about
-    Wikipedia never contains {"name": "search_wikipedia", "arguments": ...} for any other reason.
+    Tool calls written without the <tool_call> tags, as (call, start, end). Mostly JSON objects naming a tool,
+    often in ```json blocks and sometimes in the middle of a plan the model wrote; failing that, a tool name
+    followed by a ```json block holding just the arguments (DeepSeek's own format with its special markers
+    lost). An answer about Wikipedia never contains {"name": "search_wikipedia", "arguments": ...} for any
+    other reason. A span covers the call's ``` fence and a label line right above it.
     """
-    found = [({"name": m.group(1), "arguments": _args(m.group(2))}, m.start(), m.end())
-             for m in NAMED_BLOCK_RE.finditer(content)]
+    found = []
+    for obj, a, b in _json_objects(content):
+        if _is_loose_call(obj):
+            fence = FENCE_BEFORE_RE.search(content[:a])
+            if fence:
+                a = fence.start()
+                after = re.match(r"\s*```", content[b:])
+                if after:
+                    b += after.end()
+            label = LABEL_BEFORE_RE.search(content[:a])
+            if label:
+                a = label.start()
+            found.append((_as_call(obj), a, b))
     if not found:
-        for obj, a, b in _json_objects(content):
-            if _is_loose_call(obj):
-                fence = re.search(r"```(?:json)?[ \t]*\n?[ \t]*$", content[:a])  # include a surrounding ``` block
-                if fence:
-                    a = fence.start()
-                    after = re.match(r"\s*```", content[b:])
-                    if after:
-                        b += after.end()
-                found.append((_as_call(obj), a, b))
+        for m in NAMED_BLOCK_RE.finditer(content):
+            args = _args(m.group(2))
+            if args and "name" not in args:
+                found.append(({"name": m.group(1), "arguments": args}, m.start(), m.end()))
     return found
 
 
@@ -139,18 +160,75 @@ def _loose_calls(content):
 
 
 def text_before_calls(content):
-    """The model's words before its first tool call. Anything after it was written without the results."""
-    starts = [i for i in (content.find("<tool_call>"), content.find("<｜tool▁calls▁begin｜>"),
-                          content.find("<｜tool▁call▁begin｜>")) if i >= 0]
-    starts += [a for _, a, _ in _loose_spans(content)[:1]]
-    return (content[:min(starts)] if starts else content).strip()
+    """
+    The model's own words before its first tool call (complete, or still arriving). They go to the Thinking
+    box. Anything after a call was written without the results, so it is dropped.
+    """
+    cut = len(content)
+    for marker in ("<tool_call", "<｜tool"):
+        i = content.find(marker)
+        if i >= 0:
+            cut = min(cut, i)
+    spans = _loose_spans(content)
+    if spans:
+        cut = min(cut, spans[0][1])
+    hint = LOOSE_HINT_RE.search(content)
+    if hint and hint.start() < cut:  # a call that is still arriving: back up over the lines that open it
+        cut = content.rfind("\n", 0, hint.start()) + 1
+        while cut > 0:
+            prev = content.rfind("\n", 0, cut - 1) + 1
+            line = content[prev:cut].strip()
+            if line in ("", "{") or re.fullmatch(r"```\w*", line) or re.fullmatch(CALL_LABEL, line):
+                cut = prev
+            else:
+                break
+    return TOOL_HEADING_RE.sub("", content[:cut]).strip()
 
 
 def strip_tool_text(content):
     """An answer with any tool calls written into it taken out."""
     for _, a, b in reversed(_loose_spans(content)):
         content = content[:a] + content[b:]
-    return STRIP_RE.sub("", content).strip()
+    return TOOL_HEADING_RE.sub("", STRIP_RE.sub("", content)).strip()
+
+
+# The model describing the lookups it is about to make ("I will use the search_wikipedia tool...")
+TOOL_TALK_RE = re.compile(r"search_wikipedia|read_article|\btool[ _]calls?\b", re.I)
+PLAN_PHRASE_RE = re.compile(
+    r"\b(?:i will|i'll|i need to|i should|i am going to|i'm going to|let me|let's|i can|i must)\b[^.\n]{0,60}"
+    r"\b(?:search|look up|look for|look into|find|read|check|use|call)\b", re.I)
+ANSWER_HEADING_RE = re.compile(
+    r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?[*_]{0,2}(?:final[ \t]+)?answer[*_]{0,2}[ \t]*:?[*_]{0,2}[ \t]*$")
+
+
+DRAFT_AFTER = 120  # characters of a reply to see before showing it as the answer being written
+
+
+def looks_like_planning(content):
+    """True when a reply talks about its tools, or opens by saying what it is going to look up."""
+    return bool(TOOL_TALK_RE.search(content) or PLAN_PHRASE_RE.search(content[:400]))
+
+
+def join_thinking(*parts):
+    return "\n\n".join(p for p in parts if p)
+
+
+def split_answer_heading(text):
+    """
+    Some models write their plan and then an "Answer:" heading. Returns (what came before, the answer); the
+    part before goes to the Thinking box when it is about looking things up. No heading: ("", text).
+    """
+    last = None
+    for last in ANSWER_HEADING_RE.finditer(text):
+        pass
+    if last is None:
+        return "", text
+    before, after = text[:last.start()].strip(), text[last.end():].strip()
+    if not after:
+        return "", text
+    if before and not looks_like_planning(before):
+        return "", text  # an ordinary answer that happens to have an "Answer" heading inside it
+    return before, after
 
 
 def parse_text_tool_calls(content):
@@ -191,15 +269,16 @@ def split_think(raw, assume_open=False):
     return "", THINK_TAG_RE.sub("", raw), False
 
 
-LOOSE_HINT_RE = re.compile(r'"name"\s*:\s*"(?:functions?\.)?(?:search_wikipedia|read_article)"|'
-                           r'(?:search_wikipedia|read_article)\W{0,20}```')
-
-
 def might_be_tool_text(content):
     s = content.lstrip()
     if "<tool_call" in content or "<｜tool" in content or LOOSE_HINT_RE.search(content):
         return True
     return bool(s) and any(t.startswith(s) for t in ("<tool_call>", "<｜tool▁calls▁begin｜>"))
+
+
+def norm_question(q, limit=300):
+    q = re.sub(r"\s+", " ", q).strip().replace('"', "'")
+    return q if len(q) <= limit else q[:limit].rsplit(" ", 1)[0] + "..."
 
 
 def _norm_words(s):
@@ -225,9 +304,13 @@ class Session:
         self.searches = []  # [{"query", "used_query", "results": [{"title","path"}]}]
         self.read = {}      # title -> path
         self.tool_calls = 0  # calls the model made (the app's own lookups don't count)
+        self.text_calls = 0  # how many of those it wrote as text instead of making a real tool call
+        self.results = {}    # (tool, arguments) -> result, to answer a repeated call without running it again
         self.rounds = []    # [{"content", "calls": [{"id", "name", "args", "result", "page"}]}]
         self.page_message = None
         self.fell_back = False   # switched to tools described in the prompt
+        self.nudge = False       # the model sent an empty reply: ask it to go on
+        self.empty_replies = 0
         self.recreated = False   # the app's tool-enabled copy had been deleted and was made again
         self._ids = set()
 
@@ -242,18 +325,21 @@ class Session:
         tried = {query.lower()}
         hits = self.wiki.lookup_for_model(query) if query else []
         used = query
-        if not hits:
+        if not any(h.get("via") != "name" for h in hits):  # nothing matched the query as a whole
             # libzim needs every word to match, so loosen the query step by step
             kw = keywords(query)
             candidates = [" ".join(kw[:n]) for n in range(len(kw), 1, -1)]
             candidates += sorted(kw, key=len, reverse=True)[:4]
+            named = hits  # articles named by part of the query: keep them on top
             for q2 in candidates:
                 if not q2 or q2.lower() in tried:
                     continue
                 tried.add(q2.lower())
-                hits = self.wiki.lookup_for_model(q2)
-                if hits:
+                looser = self.wiki.lookup_for_model(q2)
+                if looser:
                     used = q2
+                    paths = {h["path"] for h in named}
+                    hits = (named + [h for h in looser if h["path"] not in paths])[:8]
                     break
         items = [{"title": h["title"], "path": h["path"]} for h in hits]
         self.searches.append({"query": query, "used_query": used, "results": items})
@@ -284,6 +370,15 @@ class Session:
             return self.read_article(args.get("title") or args.get("name") or args.get("article") or
                                      args.get("page") or "", args.get("section") or "")
         return f"Unknown tool {name}. Available tools: search_wikipedia, read_article.", []
+
+    def run_tool_once(self, name, args):
+        """Run a tool; an exact repeat of an earlier call gets the same result back with a reminder to move on."""
+        key = (name, json.dumps(args, sort_keys=True, ensure_ascii=False).lower())
+        if key in self.results:
+            result, items = self.results[key]
+            return prompts.REPEATED_CALL + result, items
+        self.results[key] = self.run_tool(name, args)
+        return self.results[key]
 
     def _new_id(self, given=None, prefix="call"):
         """A unique id linking a tool call to its result (the model's own id when it gave one)."""
@@ -338,11 +433,20 @@ class Session:
     def messages(self):
         msgs = self.build_messages()
         self.page_message = None
+        last_result = None
         for rnd in self.rounds:
             msgs += self._round_messages(rnd)
-        if self.tool_calls >= self.max_steps:
+            last_result = msgs[-1]
+        final_only = self.tool_calls >= self.max_steps
+        if final_only:
             msgs.append({"role": "user", "content": FINAL_ONLY})
-        return self.trim(msgs)
+        elif self.nudge:
+            msgs.append({"role": "user", "content": prompts.CONTINUE})
+        msgs = self.trim(msgs)
+        if self.mode == "prompted" and last_result is not None and not final_only:
+            # after trimming, so the reminder itself is never cut
+            last_result["content"] += "\n\n" + prompts.AFTER_RESULTS.format(question=norm_question(self.question))
+        return msgs
 
     SHORTENED = "\n[older result shortened to save space]"
 
@@ -412,7 +516,8 @@ class Session:
 
     # -- main loop ------------------------------------------------------------
     def _fall_back(self):
-        """Ollama refused tool calls for this model: describe the tools in the prompt instead."""
+        """Native tool calls don't work with this model (Ollama refused them, or the model went silent on
+        their results): describe the tools in the prompt and keep the whole exchange as plain text instead."""
         self.mode = "prompted"
         self.model = self.fallback_model
         self.reasoning = ollama.is_reasoning_model(self.model)
@@ -422,11 +527,15 @@ class Session:
         def ev(**k):
             return json.dumps(k, ensure_ascii=False) + "\n"
 
+        def think_event(new, sent):
+            """The Thinking box's text for this step changed: send what was added, or all of it if it changed."""
+            return ev(t="think", d=new[len(sent):]) if new.startswith(sent) else ev(t="think_reset", d=new)
+
         call_id = 0
         for name, args, reason, is_page in self._auto_lookups():
             call_id += 1
             yield ev(t="tool_call", id=call_id, name=name, args=args, auto=True, reason=reason)
-            result, items = self.run_tool(name, args)
+            result, items = self.run_tool_once(name, args)
             yield ev(t="tool_result", id=call_id, name=name, items=items, summary=self._summary(name, result, items))
             self.rounds.append({"content": "", "calls": [{"id": self._new_id(prefix="app"), "name": name, "args": args,
                                                           "result": result, "page": is_page}]})
@@ -440,38 +549,48 @@ class Session:
             thinking_field, raw, calls, done_reason = "", "", [], None
             sent_think, last_draft, last_sent = "", None, 0.0
             assume_open = None  # decided when the first answer text arrives
+            narrating = False   # the reply is describing its lookups: that belongs in Thinking, not the answer
             try:
-                for chunk in ollama.chat_stream(self.model, self.messages(), tools, self.num_ctx):
-                    thinking_field += chunk["thinking"]
-                    raw += chunk["content"]
-                    done_reason = chunk.get("done_reason") or done_reason
-                    for tc in chunk["tool_calls"]:
-                        fn = tc.get("function") or {}
-                        calls.append({"name": fn.get("name", ""), "arguments": _args(fn.get("arguments")),
-                                      "id": tc.get("id")})
-                    if assume_open is None and raw.strip():
-                        # Reasoning model whose thinking Ollama didn't separate (it runs the model's own chat
-                        # template): the text is thinking until </think>. The app's tool-enabled copy uses
-                        # Ollama's template engine, which always separates the thinking itself.
-                        assume_open = (self.reasoning and not thinking_field.strip()
-                                       and not ollama.is_tool_variant(self.model))
-                    tag_think, content, _ = split_think(raw, bool(assume_open))
-                    field = THINK_TAG_RE.sub("", thinking_field).strip()
-                    think_all = field + ("\n\n" if field and tag_think else "") + tag_think
-                    if think_all != sent_think:
-                        if think_all.startswith(sent_think):
-                            yield ev(t="think", d=think_all[len(sent_think):])
-                        else:
-                            yield ev(t="think_reset", d=think_all)
-                        sent_think = think_all
-                    if not final_only and (TOOLCALL_RE.search(content) or "<｜tool▁calls▁end｜>" in content or
-                                           (LOOSE_HINT_RE.search(content) and _loose_spans(content))):
-                        break  # a complete tool call written as text: stop, and run it before the model goes on
-                    if not calls and content.strip() and not might_be_tool_text(content) and content != last_draft:
-                        now = time.time()
-                        if now - last_sent > 0.08:
-                            yield ev(t="draft", text=content)
-                            last_draft, last_sent = content, now
+                # closing() ends the request the moment the loop stops, so Ollama stops writing right away
+                replies = contextlib.closing(ollama.chat_stream(self.model, self.messages(), tools, self.num_ctx))
+                with replies as chunks:
+                    for chunk in chunks:
+                        thinking_field += chunk["thinking"]
+                        raw += chunk["content"]
+                        done_reason = chunk.get("done_reason") or done_reason
+                        for tc in chunk["tool_calls"]:
+                            fn = tc.get("function") or {}
+                            calls.append({"name": fn.get("name", ""), "arguments": _args(fn.get("arguments")),
+                                          "id": tc.get("id")})
+                        if assume_open is None and raw.strip():
+                            # Reasoning model whose thinking Ollama didn't separate (it runs the model's own chat
+                            # template): the text is thinking until </think>. The app's tool-enabled copy uses
+                            # Ollama's template engine, which always separates the thinking itself.
+                            assume_open = (self.reasoning and not thinking_field.strip()
+                                           and not ollama.is_tool_variant(self.model))
+                        tag_think, content, _ = split_think(raw, bool(assume_open))
+                        if not final_only and not narrating and (
+                                calls or looks_like_planning(content) or "<tool_call" in content or "<｜tool" in content):
+                            narrating = True
+                            if last_draft:  # take back what was shown as the start of an answer
+                                yield ev(t="draft", text="")
+                                last_draft = None
+                        think_all = join_thinking(THINK_TAG_RE.sub("", thinking_field).strip(), tag_think,
+                                                  text_before_calls(content) if narrating else "")
+                        if think_all != sent_think:
+                            yield think_event(think_all, sent_think)
+                            sent_think = think_all
+                        if not final_only and (TOOLCALL_RE.search(content) or "<｜tool▁calls▁end｜>" in content or
+                                               (LOOSE_HINT_RE.search(content) and _loose_spans(content))):
+                            break  # a complete tool call written as text: stop, and run it before the model goes on
+                        # The first words wait a moment, so an opening like "I will search for..." is never
+                        # shown as the start of an answer.
+                        if not narrating and not calls and len(content.strip()) >= DRAFT_AFTER \
+                                and not might_be_tool_text(content) and content != last_draft:
+                            now = time.time()
+                            if now - last_sent > 0.08:
+                                yield ev(t="draft", text=content)
+                                last_draft, last_sent = content, now
             except ollama.ToolsUnsupported:
                 if self.mode != "native" or raw or calls:
                     raise
@@ -489,25 +608,46 @@ class Session:
             cut_off = done_reason == "length"
             tag_think, content, still_thinking = split_think(raw, bool(assume_open))
             if still_thinking and assume_open and "<think>" not in raw and not cut_off:
-                # It never closed its "thinking": it was the answer all along.
-                content = THINK_TAG_RE.sub("", raw)
-                if sent_think and not thinking_field.strip():
-                    yield ev(t="think_reset", d="")
+                # It never closed its "thinking": it was the reply all along.
+                tag_think, content = "", THINK_TAG_RE.sub("", raw)
+            thought = join_thinking(THINK_TAG_RE.sub("", thinking_field).strip(), tag_think)
+            as_text = not calls
             if not calls and not final_only:
                 calls = parse_text_tool_calls(content)
-            answer = strip_tool_text(content)
+                if calls and "<tool_call>" not in content and "<｜tool▁call▁begin｜>" not in content:
+                    calls = calls[:1]  # written into a plan: the later ones were guesses made before any results
+                if not calls and not strip_tool_text(content):
+                    calls = parse_text_tool_calls(thought)[-1:]  # an empty reply with the call left in its thinking
+
+            if not calls and not raw.strip() and not thinking_field.strip() and not cut_off:
+                # The model sent nothing at all: no thinking, no text, no call.
+                if self.mode == "native" and self.rounds and not self.fell_back:
+                    # It went silent on lookup results sent as tool messages, which its chat template evidently
+                    # can't carry. Send the same exchange again as plain text.
+                    log.warning("%s sent nothing after tool results; switching to plain-text lookups", self.model)
+                    self._fall_back()
+                    continue
+                self.empty_replies += 1
+                if self.empty_replies <= 2:  # ask again, twice at most
+                    self.nudge = True
+                    time.sleep(0.3 * self.empty_replies)
+                    continue
 
             if calls and not final_only:
+                # What it wrote before the call (its plan) goes to Thinking. Text after a call, like a summary of
+                # articles it hasn't read yet, was written without the results: it isn't shown or sent back.
+                think_all = join_thinking(thought, text_before_calls(content))
+                if think_all != sent_think:
+                    yield think_event(think_all, sent_think)
                 calls = calls[: max(1, self.max_steps - self.tool_calls)][:3]
-                # Keep only what it wrote before its first call: text after a call (like a summary of articles
-                # it hasn't read yet) was written without the results, so it isn't shown or sent back.
-                rnd = {"content": strip_tool_text(text_before_calls(content))[:800], "calls": []}
+                rnd = {"content": "", "calls": []}
                 for c in calls:
                     name, args = normalize_call(c["name"], c["arguments"])
                     call_id += 1
                     yield ev(t="tool_call", id=call_id, name=name, args=args)
-                    result, items = self.run_tool(name, args)
+                    result, items = self.run_tool_once(name, args)
                     self.tool_calls += 1
+                    self.text_calls += as_text
                     yield ev(t="tool_result", id=call_id, name=name, items=items,
                              summary=self._summary(name, result, items))
                     rnd["calls"].append({"id": self._new_id(c.get("id")), "name": name, "args": args,
@@ -515,13 +655,19 @@ class Session:
                 self.rounds.append(rnd)
                 continue
 
-            # The model answered (with or without calling tools itself): keep its answer as it is.
+            # The model answered (with or without calling tools itself). Nothing it wrote is thrown away: a plan
+            # written above an "Answer:" heading moves to Thinking, and the rest is the answer as it is.
+            preamble, answer = split_answer_heading(strip_tool_text(content))
+            think_all = join_thinking(thought, preamble)
+            if think_all != sent_think:
+                yield think_event(think_all, sent_think)
             if cut_off and answer:
                 answer += "\n\n" + prompts.CUT_OFF_NOTE
             elif not answer:
                 n = self.tool_calls
                 answer = (prompts.NO_ANSWER_CUT_OFF if cut_off else
                           prompts.NO_ANSWER_OUT_OF_LOOKUPS.format(n=n, s="" if n == 1 else "s") if final_only else
+                          prompts.NO_ANSWER_WITH_RESULTS if self.searches or self.read else
                           prompts.NO_ANSWER)
             cited = []
             for t in dict.fromkeys(x.strip() for x in re.findall(r"\[\[([^\]|#]+)", answer)):
@@ -530,7 +676,8 @@ class Session:
                     cited.append({"title": t, "path": e.path})
             yield ev(t="final", text=answer, cited=cited, searches=self.searches,
                      read=[{"title": t, "path": p} for t, p in self.read.items()],
-                     tool_calls=self.tool_calls, mode=self.mode, model=self.model)
+                     tool_calls=self.tool_calls, text_calls=self.text_calls, mode=self.mode, model=self.model,
+                     version=__version__)
             break
         yield ev(t="done")
 

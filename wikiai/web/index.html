@@ -220,7 +220,7 @@
 
 <div id="setup" hidden>
   <div class="setup">
-    <h1>Wiki AI setup</h1>
+    <h1>Wiki AI setup <span id="setupversion" class="muted" style="font-size:14px;font-weight:400"></span></h1>
     <p class="lead">Three things are needed. Everything is stored on this computer, and after setup no internet is required.</p>
     <div class="edition" id="editionnote" hidden>This version uses the Wikipedia file and DeepSeek model already on this computer.
       Nothing is downloaded unless you click a Download button.</div>
@@ -413,6 +413,7 @@ async function refreshSetup() {
   try { s = await (await fetch('/api/setup/status')).json(); } catch (e) { return; }
   setupState = s;
   $('#editionnote').hidden = s.edition !== 'existing';
+  if (s.version) { $('#setupversion').textContent = 'version ' + s.version; document.title = 'Wiki AI ' + s.version; }
   renderOllama(s); renderModel(s); renderWiki(s);
   $('#opennow').disabled = !s.ready;
   $('#setupnote').textContent = s.ready ? 'Everything is ready.' : 'Finish the steps above to start.';
@@ -680,15 +681,19 @@ function renderSources(turn, ev) {
     box.appendChild(warn);
   }
   const foot = document.createElement('div'); foot.className = 'note';
+  const byApp = turn.calls.querySelectorAll('.call.auto').length;
   foot.textContent = `${ev.tool_calls} tool call${ev.tool_calls === 1 ? '' : 's'} by ${ev.model}` +
-    (turn.calls.querySelectorAll('.call.auto').length ? `, ${turn.calls.querySelectorAll('.call.auto').length} by the app` : '') +
-    (ev.mode === 'native' ? ' (native Ollama tool calling)' : ' (tools described in the prompt)') + '. Bold = cited in the answer.';
+    (!ev.tool_calls ? '' : ev.text_calls ? ' (written as text and run by the app)'
+      : ev.mode === 'native' ? ' (native Ollama tool calling)' : ' (tools described in the prompt)') +
+    (byApp ? `, ${byApp} lookup${byApp === 1 ? '' : 's'} by the app` : '') +
+    `. Bold = cited in the answer. Wiki AI ${ev.version || ''}`.trimEnd();
   box.appendChild(foot);
 }
+const STEP_SEP = '\n\n. . .\n\n';
 function handle(turn, ev) {
   switch (ev.t) {
-    case 'step':
-      if (ev.n > 0 && turn.pre.textContent) turn.pre.textContent += '\n\n. . .\n\n';
+    case 'step':  // a new reply from the model: separate its thinking from the last one's (never two separators in a row)
+      if (ev.n > 0 && turn.pre.textContent && !turn.pre.textContent.endsWith(STEP_SEP)) turn.pre.textContent += STEP_SEP;
       turn.answer.innerHTML = ''; turn.stepStart = turn.pre.textContent.length;
       if (!turn.lastAction) setWorking(turn, 'Thinking...'); break;
     case 'think_reset': {
@@ -707,7 +712,9 @@ function handle(turn, ev) {
       if (stick) turn.pre.scrollTop = turn.pre.scrollHeight;
       break;
     }
-    case 'draft': turn.answer.innerHTML = renderMd(noThink(ev.text)); turn.answer.classList.add('draft'); setWorking(turn, 'Writing the answer...'); break;
+    case 'draft':
+      turn.answer.innerHTML = renderMd(noThink(ev.text)); turn.answer.classList.add('draft');
+      setWorking(turn, ev.text ? 'Writing the answer...' : 'Thinking...'); break;
     case 'note': { const d = document.createElement('div'); d.className = 'note'; d.textContent = ev.d; turn.calls.appendChild(d); break; }
     case 'tool_call': {
       turn.answer.innerHTML = '';
@@ -733,6 +740,7 @@ function handle(turn, ev) {
       break;
     }
     case 'final':
+      if (turn.pre.textContent.endsWith(STEP_SEP)) turn.pre.textContent = turn.pre.textContent.slice(0, -STEP_SEP.length);
       turn.answer.classList.remove('draft');
       turn.answer.innerHTML = renderMd(noThink(ev.text));
       turn.finalText = ev.text;
@@ -881,6 +889,7 @@ async function openChat(id) {
 let mainStarted = false;
 async function startMain() {
   info = await (await fetch('/api/info')).json();
+  if (info.version) document.title = 'Wiki AI ' + info.version;
   if (!info.ready) { showSetup(true); return; }
   $('#meta').textContent = `${info.title} | snapshot ${info.date} | ${info.articles.toLocaleString()} articles | ${info.file} | Wiki AI ${info.version}` +
     (info.fulltext ? '' : ' | no full-text index in this file');

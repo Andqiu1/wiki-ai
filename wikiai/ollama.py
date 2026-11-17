@@ -182,6 +182,11 @@ def tool_variant_name(base):
     return f"{repo.split('/')[-1]}-wiki:{tag}"
 
 
+def is_deepseek_r1(name):
+    """A stock DeepSeek-R1 model (not the app's own tool-enabled copy)."""
+    return bool(re.search(r"deepseek[-_ ]?r1", (name or "").lower())) and not is_tool_variant(name)
+
+
 def is_tool_variant(name):
     """True for the app's own tool-enabled copy of a model (its template describes the tools)."""
     return "-wiki:" in _norm(name or "")
@@ -244,7 +249,11 @@ def ensure_tool_model(base):
     """
     caps = capabilities(base)
     if "tools" in caps:
-        return base, "native"
+        # Newer Ollama runs the model's own chat template. DeepSeek-R1's own template hands tool calls and
+        # their results back with special tokens these models were not trained on, and doesn't start a reply
+        # after a result, so the model answers a lookup with silence. For it the app keeps the whole exchange
+        # as plain text instead (the tools are described in the instructions either way).
+        return (base, "prompted") if is_deepseek_r1(base) else (base, "native")
     variant = tool_variant_name(base)
     info = show(variant)
     if not info or (info.get("template") or "").strip() != TOOL_TEMPLATE.strip():

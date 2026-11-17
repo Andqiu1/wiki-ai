@@ -125,6 +125,12 @@ MERCURY = page("Mercury", "<section><p><b>Mercury</b> may refer to:</p><ul><li><
 MERCURY_PLANET = page("Mercury (planet)", "<section><p><b>Mercury</b> is the first planet from the Sun and the smallest in the Solar System.</p></section>")
 
 
+EMU = page("Emu", "<section><p>The <b>emu</b> is a large flightless bird found across Australia. Its history with farmers includes the <a href=\"Emu_War\">Emu War</a> of 1932.</p></section>")
+EMU_WAR = page("Emu War", "<section><p>The <b>Emu War</b> was a military operation in Australia in 1932 against emus. Emu numbers were high; the emu history of the district, and the history of Australia's wheat farms, explain why emu culls were tried.</p></section>")
+EMU_PLAINS = page("Emu Plains", "<section><p><b>Emu Plains</b> is a suburb of Sydney, Australia. The history of Emu Plains begins with an emu sighting; emu history is part of Australia's local history.</p></section>")
+SYDNEY = page("Sydney", "<section><p><b>Sydney</b> is the largest city in Australia.</p></section>")
+
+
 def build(out):
     """Write the test ZIM to `out` (a path)."""
     with Creator(str(out)).config_indexing(True, "eng") as c:
@@ -147,6 +153,10 @@ def build(out):
         c.add_item(It("style.css", "", "text/css", "body{font-family:Georgia,serif;margin:1.5em;max-width:46em} h2{border-bottom:1px solid #ccc}", front=False))
         c.add_item(It("ada.png", "", "image/png", PNG, front=False))
         c.add_redirection("Lovelace", "Lovelace", "Ada_Lovelace", {Hint.FRONT_ARTICLE: True})
+        c.add_item(It("Emu", "Emu", "text/html", EMU))
+        c.add_item(It("Emu_War", "Emu War", "text/html", EMU_WAR))
+        c.add_item(It("Emu_Plains", "Emu Plains", "text/html", EMU_PLAINS))
+        c.add_item(It("Sydney", "Sydney", "text/html", SYDNEY))
         c.add_item(It("Internet", "Internet", "text/html", INTERNET))
         c.add_item(It("History_of_the_Internet", "History of the Internet", "text/html", HISTORY_INTERNET))
         c.add_item(It("Mercury", "Mercury", "text/html", MERCURY))

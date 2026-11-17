@@ -123,12 +123,14 @@ def test_explicit_think_tags(wiki, fake_model):
 
 
 def test_thinking_separated_by_ollama(wiki, fake_model):
-    fake_model(stream(thinking="Plan.", content="Answer [[Ada Lovelace]]."))
+    answer = "Ada Lovelace was an English mathematician [[Ada Lovelace]]. " * 4
+    fake_model(stream(thinking="Plan.", content=answer))
     evs = events(session(wiki, "Who was Ada?", model=R1))
-    assert final(evs)["text"] == "Answer [[Ada Lovelace]]."
+    assert final(evs)["text"] == answer.strip()
     assert not of(evs, "think_reset")
     assert thinking_text(evs) == "Plan."
-    assert of(evs, "draft")[-1]["text"].startswith("Answer")
+    drafts = of(evs, "draft")
+    assert drafts and all(len(d["text"]) >= agent.DRAFT_AFTER and answer.startswith(d["text"]) for d in drafts)
 
 
 def test_thinking_cut_off_by_context_limit(wiki, fake_model):
@@ -258,10 +260,209 @@ def test_plan_with_calls_in_json_blocks_is_run_not_shown(wiki, fake_model):
     assert f["read"] == [{"title": "Ada Lovelace", "path": "Ada_Lovelace"}] and f["tool_calls"] == 2
     for d in of(evs, "draft"):
         assert '"name"' not in d["text"] and "telephone" not in d["text"]
+    assert not of(evs, "draft")  # none of the plan was ever shown as the answer
+    shown = thinking_text(evs)
+    assert "I'll help you find articles" in shown and "From the articles, I gather" in shown
+    assert "telephone" not in shown and '"name"' not in shown and "```" not in shown and "Step 3" not in shown
+    sent_back = fm.requests[1]["messages"][-2]  # the model sees its call, not its plan or what it made up
+    assert sent_back["role"] == "assistant" and sent_back["content"] == ""
+    assert sent_back["tool_calls"][0]["function"]["name"] == "search_wikipedia"
+
+
+# What deepseek-r1:14b wrote for "give me a history of emus in Australia": a numbered plan, a "Tool Calls"
+# list with each call in a ```json block under a label, then an "Answer" made up without running anything.
+EMU_REPLY = """To answer the question about the history of emus in Australia, I will use the following structured approach:
+
+1. **Search for relevant articles**: I will use the search_wikipedia tool with the query "emu history Australia" to find articles that discuss the historical aspects of emus in Australia.
+
+2. **Read the articles**: I will read the articles returned by the search using the read_article tool.
+
+3. **Present the answer**: I will provide a clear and concise answer, starting with the direct answer.
+
+**Tool Calls:**
+
+1. **search_wikipedia**:
+```json
+{"name": "search_wikipedia", "arguments": {"query": "Charles Babbage engine"}}
+```
+
+2. **read_article**:
+```json
+{"name": "read_article", "arguments": {"title": "Emu (bird)"}}
+```
+
+3. **read_article**:
+```json
+{"name": "read_article", "arguments": {"title": "Emu (bird)", "section": "Threats and conservation"}}
+```
+
+**Answer:**
+
+The history of emus in Australia is marked by significant changes due to European settlement. For more details, refer to [[Emu (bird)]] and [[Conservation of Australian birds]]."""
+
+
+@pytest.mark.parametrize("size", [1, 3, 7, 40, 100000])
+def test_plan_with_a_tool_calls_list_runs_the_first_call_and_shows_no_plan(wiki, fake_model, size):
+    fm = fake_model(
+        stream(thinking="Now, let's proceed to the step-by-step tool calls.", content=EMU_REPLY, size=size),
+        stream(thinking="I have results.", content="Babbage designed the engine [[Charles Babbage]].", size=size),
+    )
+    evs = events(session(wiki, "give me a history of emus in Australia", model="deepseek-r1:14b"))
+    # only the first call runs: the reads after it named articles it had guessed before seeing any results
+    assert [(c["name"], c["args"]) for c in of(evs, "tool_call")] == [
+        ("search_wikipedia", {"query": "Charles Babbage engine"})]
+    assert of(evs, "tool_result")[0]["items"]
+    f = final(evs)
+    assert f["text"] == "Babbage designed the engine [[Charles Babbage]]."
+    assert [x["query"] for x in f["searches"]] == ["Charles Babbage engine"] and f["tool_calls"] == 1
+    # nothing of the plan, the calls or the made-up answer is shown as the answer, at any point
+    for d in of(evs, "draft"):
+        assert "structured approach" not in d["text"] and "Tool Calls" not in d["text"]
+        assert '"name"' not in d["text"] and "European settlement" not in d["text"]
+    # the plan is in the Thinking box instead, without the call's JSON, its label or the made-up answer
+    shown = thinking_text(evs)
+    assert "proceed to the step-by-step tool calls" in shown and "structured approach" in shown
+    assert "Present the answer" in shown and "I have results." in shown
+    for leftover in ('"name"', "```", "Tool Calls", "**search_wikipedia**:", "European settlement", "Emu (bird)"):
+        assert leftover not in shown, leftover
     sent_back = fm.requests[1]["messages"][-2]
-    assert sent_back["role"] == "assistant" and "telephone" not in sent_back["content"]
-    assert sent_back["content"].startswith("I'll help you find articles") and "```" not in sent_back["content"]
-    assert "Step 3" not in sent_back["content"]
+    assert sent_back["content"] == "" and len(sent_back["tool_calls"]) == 1
+
+
+def test_plan_above_an_answer_heading_moves_to_thinking(wiki, fake_model):
+    reply = ("To answer this, I will use the search results the app gave me.\n\n1. Check the Ada Lovelace article.\n\n"
+             "**Answer:**\n\nShe wrote Note G [[Ada Lovelace]].")
+    fake_model(stream(thinking="Thinking it over.", content=reply))
+    evs = events(session(wiki, "What did Ada write?", auto=True))
+    assert final(evs)["text"] == "She wrote Note G [[Ada Lovelace]]."
+    shown = thinking_text(evs)
+    assert "Thinking it over." in shown and "I will use the search results" in shown and "Answer:" not in shown
+    assert not of(evs, "draft")
+
+
+@pytest.mark.parametrize("reply,expected", [
+    ("**Answer:**\n\nShe wrote Note G.", "She wrote Note G."),                       # a bare label is dropped
+    ("### Final Answer\nShe wrote Note G.", "She wrote Note G."),
+    ("Ada had two questions.\n\nAnswer:\n\nBoth were about engines.",              # an ordinary answer: untouched
+     "Ada had two questions.\n\nAnswer:\n\nBoth were about engines."),
+    ("The answer: she wrote Note G.", "The answer: she wrote Note G."),
+])
+def test_answer_heading(wiki, fake_model, reply, expected):
+    fake_model(stream(content=reply))
+    assert final(events(session(wiki, "q")))["text"] == expected
+
+
+def test_opening_that_sounds_like_a_plan_but_is_the_answer_is_kept_whole(wiki, fake_model):
+    reply = "Let me find the right words: Ada Lovelace was a mathematician who wrote Note G [[Ada Lovelace]]."
+    fake_model(stream(thinking="Hm.", content=reply))
+    evs = events(session(wiki, "Who was Ada?"))
+    assert final(evs)["text"] == reply
+    assert thinking_text(evs) == "Hm."
+
+
+def test_first_words_wait_so_a_plan_never_flashes_as_the_answer(wiki, fake_model):
+    reply = ("To answer the question about the history of emus in Australia, I will use the search tool.\n"
+             '<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}\n</tool_call>')
+    fake_model(stream(content=reply, size=2), stream(content="Done [[Ada Lovelace]]."))
+    evs = events(session(wiki, "emus?"))
+    assert not of(evs, "draft")
+    assert "I will use the search tool" in thinking_text(evs)
+
+
+def test_call_left_in_the_thinking_with_an_empty_reply_is_run(wiki, fake_model):
+    fake_model(
+        stream(thinking='I should search.\n<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}\n</tool_call>'),
+        stream(content="She was a mathematician [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "Who was Ada?"))
+    assert [(c["name"], c["args"]) for c in of(evs, "tool_call")] == [("search_wikipedia", {"query": "Ada Lovelace"})]
+    assert final(evs)["text"] == "She was a mathematician [[Ada Lovelace]]."
+
+
+def test_silence_after_native_tool_results_switches_to_plain_text(wiki, fake_model):
+    """A chat template that can't carry tool messages makes the model send nothing at all after a lookup."""
+    fm = fake_model(
+        stream(thinking="I should search.", calls=[("search_wikipedia", {"query": "emu history Australia"})]),
+        stream(),  # nothing: no thinking, no text, no call
+        stream(thinking="Now I see the results.", content="Emus are flightless birds [[Emu]]."),
+    )
+    s = session(wiki, "Give me a history of emus in Australia", model="llama3.1:8b")
+    evs = events(s)
+    f = final(evs)
+    assert f["text"] == "Emus are flightless birds [[Emu]]." and f["mode"] == "prompted" and s.fell_back
+    assert len(of(evs, "tool_call")) == 1 and f["tool_calls"] == 1  # the search is not run a second time
+    assert any(m["role"] == "tool" for m in fm.requests[1]["messages"]) and fm.requests[1]["tools"]
+    retry = fm.requests[2]
+    assert retry["tools"] is None
+    assert not any(m["role"] == "tool" or m.get("tool_calls") for m in retry["messages"])
+    assert "<tool_call>" in retry["messages"][0]["content"]  # the tools are described in the instructions
+    call, results = retry["messages"][-2:]
+    assert call["role"] == "assistant" and '"query": "emu history Australia"' in call["content"]
+    assert results["role"] == "user" and results["content"].startswith("<tool_response>\n1. Emu:")
+    assert results["content"].endswith(prompts.AFTER_RESULTS.format(question="Give me a history of emus in Australia"))
+
+
+def test_empty_reply_gets_one_more_chance(wiki, fake_model):
+    fm = fake_model(stream(), stream(content="Ada Lovelace was a mathematician [[Ada Lovelace]]."))
+    evs = events(session(wiki, "Who was Ada?"))
+    assert final(evs)["text"] == "Ada Lovelace was a mathematician [[Ada Lovelace]]."
+    assert fm.requests[1]["messages"][-1] == {"role": "user", "content": prompts.CONTINUE}
+
+
+def test_model_that_stays_silent_after_a_lookup(wiki, fake_model):
+    fm = fake_model(stream('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Emu"}}\n</tool_call>'),
+                    stream(), stream(), stream())
+    evs = events(session(wiki, "emus?", model=R1, mode="prompted"))
+    assert final(evs)["text"] == prompts.NO_ANSWER_WITH_RESULTS
+    assert len(fm.requests) == 4 and len(of(evs, "tool_call")) == 1  # asked again twice, then gave up
+
+
+def test_text_mode_reminds_the_model_of_the_question_after_results(wiki, fake_model):
+    fm = fake_model(stream(content="Answer [[Ada Lovelace]]."))
+    events(session(wiki, 'What did Ada Lovelace "publish"?\nPlease be brief.', model=R1, mode="prompted", auto=True))
+    msgs = fm.requests[0]["messages"]
+    results = [m for m in msgs if m["role"] == "user" and m["content"].startswith("<tool_response>")]
+    assert len(results) == 2  # the app's search and its read
+    reminder = prompts.AFTER_RESULTS.format(question="What did Ada Lovelace 'publish'? Please be brief.")
+    assert results[-1]["content"].endswith(reminder) and reminder not in results[0]["content"]
+    assert msgs[-1] is results[-1]
+
+
+def test_repeated_call_is_answered_with_a_reminder_not_run_again(wiki, fake_model):
+    fm = fake_model(
+        stream(calls=[("search_wikipedia", {"query": "Ada Lovelace"})]),
+        stream(calls=[("search_wikipedia", {"query": "ada lovelace"})]),
+        stream(content="She was a mathematician [[Ada Lovelace]]."),
+    )
+    evs = events(session(wiki, "Who was Ada?"))
+    f = final(evs)
+    assert f["tool_calls"] == 2 and len(f["searches"]) == 1  # listed once under "Articles searched"
+    first, second = [m["content"] for m in fm.requests[2]["messages"] if m["role"] == "tool"]
+    assert not first.startswith("[You already") and second == prompts.REPEATED_CALL + first
+
+
+def test_final_event_says_how_the_calls_were_made(wiki, fake_model):
+    fake_model(stream(calls=[("search_wikipedia", {"query": "Ada Lovelace"})]),
+               stream('```json\n{"name": "read_article", "arguments": {"title": "Ada Lovelace"}}\n```'),
+               stream(content="Answer [[Ada Lovelace]]."))
+    f = final(events(session(wiki, "Who was Ada?")))
+    assert (f["tool_calls"], f["text_calls"]) == (2, 1) and f["version"]
+
+
+def test_two_tagged_calls_in_one_reply_both_run(wiki, fake_model):
+    reply = ('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}\n'
+             '{"name": "search_wikipedia", "arguments": {"query": "Charles Babbage"}}\n</tool_call>')
+    fake_model(stream(content=reply, size=100000), stream(content="Both [[Ada Lovelace]] [[Charles Babbage]]."))
+    evs = events(session(wiki, "Compare Ada and Babbage"))
+    assert [c["args"]["query"] for c in of(evs, "tool_call")] == ["Ada Lovelace", "Charles Babbage"]
+
+
+def test_last_reply_with_calls_and_labels_written_in_is_cleaned_up(wiki, fake_model):
+    reply = ("**Tool Calls:**\n\n1. **read_article**:\n```json\n"
+             '{"name": "read_article", "arguments": {"title": "Ada"}}\n```\n\n**Answer:**\n\nHere you go [[Ada Lovelace]].')
+    fake_model(stream(calls=[("search_wikipedia", {"query": "Ada"})]), stream(reply))
+    evs = events(session(wiki, "Who was Ada?", max_steps=1))
+    assert final(evs)["text"] == "Here you go [[Ada Lovelace]]."
 
 
 def test_last_reply_with_a_call_written_in_is_cleaned_up(wiki, fake_model):
@@ -453,6 +654,9 @@ def test_split_think(raw, assume_open, expected):
      [("search_wikipedia", {"query": "Ada Lovelace"})]),
     ("Ada Lovelace was a mathematician.", []),
     ('<tool_call>{not json}</tool_call>', []),
+    ('1. **search_wikipedia**:\n```json\n{"name": "search_wikipedia", "arguments": {"query": "emu"}}\n```',
+     [("search_wikipedia", {"query": "emu"})]),  # a label naming the tool above a complete call
+    ('I will use the search_wikipedia tool with the query "emu".', []),  # talking about a tool is not a call
 ])
 def test_parse_text_tool_calls(text, expected):
     assert [(c["name"], c["arguments"]) for c in agent.parse_text_tool_calls(text)] == expected

@@ -20,6 +20,30 @@ def test_snippets_have_no_footnote_markers(wiki):
     assert not any("[1]" in h["snippet"] for h in hits)
 
 
+def test_article_named_in_the_query_comes_first(wiki):
+    """Full-text ranking alone puts "Emu" below pages that repeat the words more often."""
+    assert [r["title"] for r in wiki.fulltext("emu history Australia", 8)[1]][-1] == "Emu"
+    hits = wiki.lookup_for_model("emu history Australia")
+    assert [h["title"] for h in hits] == ["Emu", "Emu Plains", "Emu War"]
+    assert hits[0]["via"] == "name" and "flightless bird" in hits[0]["snippet"]
+
+
+@pytest.mark.parametrize("query,first", [
+    ("Ada Lovelace Bernoulli", "Ada Lovelace"),   # a two-word name inside the query
+    ("ada lovelace notes", "Ada Lovelace"),       # whatever its capitals
+    ("emu war Australia 1932", "Emu War"),        # the longer name wins over "Emu"
+    ("history of the internet packet", "History of the Internet"),
+])
+def test_names_inside_a_query(wiki, query, first):
+    assert wiki.lookup_for_model(query)[0]["title"] == first
+
+
+def test_a_common_word_does_not_drag_in_its_article(wiki):
+    # "history" has no article here, but even where one exists only the rarest word's article is added
+    assert wiki.key_articles("zebra history") == []
+    assert [e.title for e in wiki.key_articles("emu history Australia")] == ["Emu"]
+
+
 def test_search_is_full_text(wiki):
     titles = [h["title"] for h in wiki.lookup_for_model("Bernoulli")]
     assert "Ada Lovelace" in titles

@@ -74,6 +74,17 @@ def test_tools_unsupported_switches_to_prompted_once(app, fake_model):
     assert server.STATE["tool_model"][R1] == (R1, "prompted")
 
 
+def test_silence_after_tool_results_is_remembered_as_text_mode(app, fake_model):
+    save_settings(base_model="llama3.1:8b")
+    server.STATE["tool_model"]["llama3.1:8b"] = ("llama3.1:8b", "native")
+    fake_model(stream(calls=[("search_wikipedia", {"query": "Ada Lovelace"})]), stream(),
+               stream(content="Ada Lovelace was a mathematician [[Ada Lovelace]]."))
+    evs = ask(app, "Who was Ada Lovelace?", auto=False)
+    final = [e for e in evs if e["t"] == "final"][0]
+    assert final["text"].startswith("Ada Lovelace was") and final["mode"] == "prompted"
+    assert server.STATE["tool_model"]["llama3.1:8b"] == ("llama3.1:8b", "prompted")
+
+
 def test_ollama_error_is_reported_and_nothing_is_saved(app, fake_model):
     fake_model(ollama.OllamaError("Ollama isn't running. Start it from the Setup screen, then try again."))
     evs = ask(app, "Who was Ada Lovelace?", auto=False)

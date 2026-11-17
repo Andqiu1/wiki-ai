@@ -18,6 +18,12 @@ ABOUT THE APP
 YOUR JOB
 Answer the user's questions accurately using Wikipedia. Look facts up with your tools before answering, even when you think you know the answer, because your own memory can be wrong or out of date.
 
+HOW TO USE YOUR TOOLS
+- Do your planning in your thinking. Your reply itself is always one of two things: tool calls, or the final answer. Never both in the same reply.
+- When you need to look something up, reply with the tool call and nothing else: no plan, no numbered steps, no explanation of what you are about to do. The app runs the call and gives you the result; then you make the next call or write the answer.
+- Call one tool, wait for its result, then decide the next call. Do not guess article titles before you have seen the search results.
+- The final answer contains only the answer for the user. Never show tool calls, JSON or your search plan in it, and do not begin it with a heading such as "Answer:".
+
 HOW TO SEARCH (search_wikipedia)
 - It is a keyword search over the full text of every article. An article only matches if it contains EVERY word in your query, so use 2 to 4 distinctive keywords: names, places, dates, technical terms. Never search with a whole question.
   Good: "Ada Lovelace Bernoulli"    Bad: "What did Ada Lovelace write about Bernoulli numbers?"
@@ -46,7 +52,7 @@ HOW TO ANSWER
 QUESTION_NOTE = """
 
 ---
-[Wiki AI: you are the assistant in an offline Wikipedia app; answer from its snapshot ({date}). The app may already have looked things up for you; those results follow as tool results. If you need more, call search_wikipedia with 2-4 keywords (every word must appear in the article, so never paste the whole question) and read_article with an exact title. Cite articles inline as [[Exact Article Title]]; the app lists your sources automatically.]"""
+[Wiki AI: you are the assistant in an offline Wikipedia app; answer from its snapshot ({date}). The app may already have looked things up for you; those results follow as tool results. If you need more, call search_wikipedia with 2-4 keywords (every word must appear in the article, so never paste the whole question) and read_article with an exact title. Plan in your thinking: reply with only a tool call, or only the final answer, never a description of your plan. Cite articles inline as [[Exact Article Title]]; the app lists your sources automatically.]"""
 
 PAGE_NOTE = """
 [The user is reading the article [[{page}]] in the left pane; the app has read it for you below. "This article" or "this page" means that article.]"""
@@ -63,6 +69,18 @@ READ_TOOL_DESCRIPTION = (
 READ_TITLE_DESCRIPTION = "Exact article title from the search results"
 READ_SECTION_DESCRIPTION = "Optional section name, e.g. 'Early life'"
 
+# Put in front of the result when the model repeats a call it already made for this question.
+REPEATED_CALL = ("[You already made this exact call. Its result is repeated below. Do not make it again: read one of "
+                 "these articles with read_article, search with different keywords, or write your answer.]\n")
+
+# In text mode, added after the latest results so the question is fresh in the model's mind after a long article.
+AFTER_RESULTS = ("[Wiki AI: those are the real results of the lookups so far. Now do one of two things. If you need "
+                 "more, reply with one tool call and nothing else. Otherwise write the final answer to the question "
+                 "\"{question}\" from these results, citing articles as [[Exact Article Title]].]")
+
+# Sent when the model replied with nothing at all.
+CONTINUE = "You sent an empty reply. Make a tool call, or write your answer to the question now."
+
 # When the model has used all its tool calls.
 FINAL_ONLY = ("You have used all your tool calls. Write the final answer now using what you found, "
               "without calling tools.")
@@ -75,11 +93,14 @@ NO_ANSWER_CUT_OFF = ("The model ran out of space while it was still thinking, so
 NO_ANSWER_OUT_OF_LOOKUPS = ("The model used up its {n} lookup{s} without writing an answer. The articles it found "
                             "are listed below; try asking again or rephrasing.")
 NO_ANSWER = "The model finished without writing an answer. Try asking again or rephrasing."
+NO_ANSWER_WITH_RESULTS = ("The model looked things up but then didn't write an answer. What it found is listed below: "
+                          "click an article to read it, or ask again.")
 
 
 def answer_for_history(text):
     """A saved answer as the model should see it in later questions: the app's own notices left out."""
-    if any(text.startswith(m.split("{")[0]) for m in (NO_ANSWER_CUT_OFF, NO_ANSWER_OUT_OF_LOOKUPS, NO_ANSWER)):
+    notices = (NO_ANSWER_CUT_OFF, NO_ANSWER_OUT_OF_LOOKUPS, NO_ANSWER, NO_ANSWER_WITH_RESULTS)
+    if any(text.startswith(m.split("{")[0]) for m in notices):
         return ""
     return text.replace("\n\n" + CUT_OFF_NOTE, "").strip()
 
@@ -102,4 +123,9 @@ For each function call, return a json object with function name and arguments wi
 {{"name": <function-name>, "arguments": <args-json-object>}}
 </tool_call>
 
-After your tool calls, stop writing: the app runs them and sends you the results in the next message. Never write an answer, or describe what an article says, in the same reply as a tool call."""
+A reply that looks something up is the <tool_call> block and nothing else, then you stop writing: the app runs it and sends you the result in the next message. Never write an answer, or describe what an article says, in the same reply as a tool call.
+
+Example: to look up the height of the Eiffel Tower, your whole reply is:
+<tool_call>
+{{"name": "search_wikipedia", "arguments": {{"query": "Eiffel Tower height"}}}}
+</tool_call>"""
