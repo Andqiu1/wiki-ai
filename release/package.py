@@ -25,7 +25,7 @@ from editions import editions  # noqa: E402
 # Never shipped to users: developer folders and files, build output, caches
 SKIP = shutil.ignore_patterns("__pycache__", ".venv", ".build-venv", "dist", "dist-release", "build-output",
                               ".git", ".pytest_cache", "release", "devtools", "CLAUDE.md", ".gitignore", ".gitattributes",
-                              ".DS_Store", "*.pyc", "*.zip")
+                              ".DS_Store", "*.pyc", "*.zip", ".tools")
 
 
 def main():
@@ -43,10 +43,11 @@ def main():
             text = text.replace("{" + key + "}", val)
         assert not re.search(r"\{(EDITION|FOLDER|MODEL_RM|VERSION)", text), "unfilled placeholder in the README"
         (dest / "README.md").write_text(text, "utf-8")
-        for f in ("Start Wiki AI.command", "build/build_mac.sh"):
+        for f in ("Start Wiki AI.command", "Install Wiki AI.command", "build/build_mac.sh"):
             os.chmod(dest / f, 0o755)
-        bat = (dest / "Start Wiki AI.bat").read_bytes()
-        assert b"\r\n" in bat and b"\n" not in bat.replace(b"\r\n", b""), "Start Wiki AI.bat must keep CRLF endings"
+        for f in ("Start Wiki AI.bat", "Install Wiki AI.bat"):
+            bat = (dest / f).read_bytes()
+            assert b"\r\n" in bat and b"\n" not in bat.replace(b"\r\n", b""), f"{f} must keep CRLF endings"
         z = OUT / f"{folder}.zip"
         z.unlink(missing_ok=True)
         subprocess.run(["zip", "-qr", z.name, folder, "-x", "*/__pycache__/*"], cwd=OUT, check=True)

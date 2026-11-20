@@ -6,7 +6,7 @@ import pytest
 
 from conftest import stream
 from wikiai import chats, ollama, server
-from wikiai.paths import save_settings
+from wikiai.paths import load_settings, save_settings
 
 R1 = "deepseek-r1:8b"
 R1_TOOLS = "deepseek-r1-wiki:8b"
@@ -130,7 +130,8 @@ def test_history_leaves_out_the_apps_own_notices():
         {"question": "q5", "answer": prompts.NO_ANSWER_CUT_OFF},
     ]}
     assert chats.history_for_model(chat) == [{"q": "q1", "a": "Real answer [[Ada Lovelace]]."},
-                                             {"q": "q4", "a": "Partial answer"}]
+                                             {"q": "q2", "a": ""}, {"q": "q3", "a": ""},
+                                             {"q": "q4", "a": "Partial answer"}, {"q": "q5", "a": ""}]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -162,3 +163,26 @@ def test_the_app_window_uses_nothing_from_the_internet():
     page = (PACKAGE_DIR / "web" / "index.html").read_text("utf-8")
     assert not re.search(r"""(src|href)\s*=\s*["']?(https?:)?//""", page)
     assert not re.search(r"@import|url\(\s*['\"]?(https?:)?//", page)
+
+
+def test_picking_a_model_that_isnt_downloaded_downloads_nothing(app, monkeypatch):
+    started = []
+    monkeypatch.setattr(ollama, "has_model", lambda name: name == "deepseek-r1:8b")
+    monkeypatch.setattr(server.PULL, "start", started.append)
+    r = app.post("/api/setup/model", json={"base": "deepseek-r1:14b", "download": False})
+    assert r.status_code == 409 and not started
+    assert load_settings()["base_model"] == "deepseek-r1:8b"
+    assert app.post("/api/setup/model", json={"base": "deepseek-r1:14b", "download": True}).status_code == 200
+    assert started == ["deepseek-r1:14b"] and load_settings()["base_model"] == "deepseek-r1:14b"
+    app.post("/api/setup/model", json={"base": "deepseek-r1:8b", "download": False})  # installed: chosen at once
+    assert load_settings()["base_model"] == "deepseek-r1:8b" and started == ["deepseek-r1:14b"]
+
+
+def test_model_options_say_what_fits_this_computer():
+    opts = {o["name"]: o for o in ollama.model_options(["deepseek-r1:8b", "llama3:8b", "deepseek-r1-wiki:8b"], 16)}
+    assert opts["deepseek-r1:8b"]["installed"] and opts["deepseek-r1:8b"]["suggested"]
+    assert not opts["deepseek-r1:14b"]["fits"] and opts["deepseek-r1:1.5b"]["fits"]
+    assert "llama3:8b" in opts and "deepseek-r1-wiki:8b" not in opts  # the app's own copy isn't a choice
+    small = {o["name"]: o for o in ollama.model_options([], 8)}
+    assert small["deepseek-r1:1.5b"]["suggested"] and not small["deepseek-r1:8b"]["fits"]
+    assert all(o["fits"] for o in ollama.model_options([], None))  # memory unknown: don't warn

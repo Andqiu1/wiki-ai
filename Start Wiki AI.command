@@ -1,49 +1,86 @@
 #!/bin/bash
-# Double-click to start Wiki AI on a Mac. The first run installs what it needs (a minute or two).
+# Double-click to start Wiki AI on a Mac. The first run installs what it needs (a few minutes).
 # Keep this window open while you use the app; closing it quits Wiki AI.
+# "Install Wiki AI.command" runs this file with --install, which also installs Ollama and adds Wiki AI to Applications.
 cd "$(dirname "$0")" || exit 1
 
+INSTALL=0
+if [ "$1" = "--install" ]; then INSTALL=1; shift; fi
+
+# uv (https://github.com/astral-sh/uv) fetches a private copy of Python into .tools when this Mac has no suitable
+# Python. It needs no administrator password, no Homebrew and no Xcode tools, and deleting this folder removes it.
+UV_VERSION=0.13.9
+export UV_PYTHON_INSTALL_DIR="$PWD/.tools/python" UV_CACHE_DIR="$PWD/.tools/cache"
+
+pause_and_exit() {
+  [ -t 0 ] && read -n 1 -s -r -p "Press any key to close."
+  exit 1
+}
+
 find_python() {
+  # /usr/bin/python3 is left out: on a Mac without Xcode's tools it only pops up an "install developer tools"
+  # dialog, and with them it's Python 3.9, too old for the Wikipedia reader (libzim).
   for c in python3.13 python3.12 python3.11 /opt/homebrew/bin/python3.12 /usr/local/bin/python3.12 \
+           /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 \
            /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 python3; do
-    if command -v "$c" >/dev/null 2>&1 &&
-       "$c" -c 'import sys; sys.exit(0 if (3, 11) <= sys.version_info[:2] < (3, 14) else 1)' 2>/dev/null; then
-      command -v "$c"; return 0
+    p="$(command -v "$c" 2>/dev/null)" || continue
+    [ "$p" = /usr/bin/python3 ] && continue
+    if "$p" -c 'import sys; sys.exit(0 if (3, 11) <= sys.version_info[:2] < (3, 14) else 1)' 2>/dev/null; then
+      echo "$p"; return 0
     fi
   done
   return 1
 }
 
-PY="$(find_python)"
-if [ -z "$PY" ] && command -v brew >/dev/null 2>&1; then
-  echo "Installing Python 3.12 with Homebrew..."
-  brew install python@3.12 && PY="$(find_python)"
-fi
-if [ -z "$PY" ]; then
-  echo "Wiki AI needs Python 3.12. Opening the download page: install it, then double-click this file again."
-  open "https://www.python.org/downloads/macos/"
-  read -n 1 -s -r -p "Press any key to close."
-  exit 1
+get_uv() {
+  [ -x .tools/uv ] && return 0
+  case "$(uname -m)" in arm64) arch=aarch64 ;; *) arch=x86_64 ;; esac
+  echo "Downloading a private copy of Python for Wiki AI (about 50 MB)..."
+  mkdir -p .tools
+  curl -fL --retry 3 --progress-bar -o .tools/uv.tar.gz \
+    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$arch-apple-darwin.tar.gz" &&
+    tar -xzf .tools/uv.tar.gz -C .tools --strip-components 1 "uv-$arch-apple-darwin/uv" &&
+    rm -f .tools/uv.tar.gz && [ -x .tools/uv ]
+}
+
+venv_ok() { .venv/bin/python -c 'import sys; sys.exit(0 if sys.version_info[:2] >= (3, 11) else 1)' 2>/dev/null; }
+
+if ! venv_ok; then
+  echo "First run: setting things up (a few minutes)..."
+  rm -rf .venv
+  PY="$(find_python)"
+  if [ -n "$PY" ]; then
+    "$PY" -m venv .venv
+  elif get_uv; then
+    .tools/uv venv --seed --python 3.12 .venv
+    rm -rf .tools/cache
+  fi
+  if ! venv_ok; then
+    rm -rf .venv
+    echo
+    echo "Couldn't set up Python. The first start needs an internet connection: connect and try again."
+    echo "Or install Python 3.12 from https://www.python.org/downloads/macos/ and double-click this file again."
+    pause_and_exit
+  fi
 fi
 
-if [ ! -x .venv/bin/python ]; then
-  echo "First run: setting things up (about a minute)..."
-  "$PY" -m venv .venv || exit 1
-fi
 # Packages are installed once; after that Wiki AI starts and runs without internet.
 STAMP=.venv/requirements-installed.txt
 if [ ! -f "$STAMP" ] || ! cmp -s requirements.txt "$STAMP"; then
   echo "Installing Python packages..."
-  .venv/bin/python -m pip install --quiet --upgrade pip >/dev/null 2>&1
-  if .venv/bin/python -m pip install --quiet -r requirements.txt; then
+  .venv/bin/python -m pip install --quiet --disable-pip-version-check --upgrade pip >/dev/null 2>&1
+  if .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt; then
     cp requirements.txt "$STAMP"
   elif .venv/bin/python -c "import flask, libzim, requests, bs4, lxml, webview" 2>/dev/null; then
     echo "Couldn't update the Python packages (no internet?), so Wiki AI starts with the ones already installed."
   else
     echo "Installing packages failed. The first start needs an internet connection: connect and try again."
-    read -n 1 -s -r -p "Press any key to close."
-    exit 1
+    pause_and_exit
   fi
+fi
+
+if [ "$INSTALL" = 1 ]; then
+  .venv/bin/python -m wikiai.install
 fi
 
 echo "Starting Wiki AI. Keep this window open; close it (or press Ctrl+C) to quit."

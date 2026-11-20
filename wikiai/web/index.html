@@ -231,10 +231,11 @@
     </div>
 
     <div class="sstep">
-      <div class="shead"><span class="badge" id="b-model">2</span><h2>DeepSeek model</h2></div>
+      <div class="shead"><span class="badge" id="b-model">2</span><h2>AI model</h2></div>
       <div class="sbody">
         <label class="f" for="basemodel">Model</label>
         <select id="basemodel"></select>
+        <p id="n-model" class="note" hidden></p>
         <p id="t-model" class="muted"></p>
         <div class="bar2" id="p-model" hidden><div></div></div>
         <p id="p-model-text" class="muted" hidden></p>
@@ -392,10 +393,7 @@ window.addEventListener('mousemove', e => {
 window.addEventListener('mouseup', () => { dragging = false; document.body.classList.remove('dragging'); });
 
 /* ---------------- setup screen ---------------- */
-const RECOMMENDED = [
-  ['deepseek-r1:8b', 'DeepSeek-R1 8B (recommended, 5.2 GB, trained with tool calling)'],
-  ['deepseek-r1:14b', 'DeepSeek-R1 14B (9 GB, slower; needs 16 GB+ memory)'],
-];
+let pendingModel = null;  // a model picked in Setup that isn't downloaded yet (nothing downloads until asked)
 let setupTimer = null, latestRequested = false;
 
 function showSetup(show) {
@@ -408,9 +406,12 @@ $('#opennow').onclick = () => { showSetup(false); startMain(); };
 
 function setBadge(id, kind, text) { const b = $(id); b.className = 'badge ' + kind; b.textContent = text; }
 
+let setupBusy = false;  // one status request at a time: a slow one (Ollama busy) must not pile up behind the 1 s timer
 async function refreshSetup() {
+  if (setupBusy) return;
+  setupBusy = true;
   let s;
-  try { s = await (await fetch('/api/setup/status')).json(); } catch (e) { return; }
+  try { s = await (await fetch('/api/setup/status')).json(); } catch (e) { return; } finally { setupBusy = false; }
   setupState = s;
   $('#editionnote').hidden = s.edition !== 'existing';
   if (s.version) { $('#setupversion').textContent = 'version ' + s.version; document.title = 'Wiki AI ' + s.version; }
@@ -420,59 +421,100 @@ async function refreshSetup() {
   if (!latestRequested) { latestRequested = true; checkLatest(false); }
 }
 
+const installOllama = e => { e.target.disabled = true; post('/api/setup/ollama/install').then(refreshSetup); };
 function renderOllama(s) {
-  const o = s.ollama, t = $('#t-ollama'), a = $('#a-ollama'); a.innerHTML = '';
+  const o = s.ollama, t = $('#t-ollama'), a = $('#a-ollama'), inst = o.install || {}; a.innerHTML = '';
+  const installing = ['starting', 'downloading', 'installing'].includes(inst.status);
+  if (installing && !(o.running && o.version_ok)) {
+    setBadge('#b-ollama', 'warn', '↓');
+    t.textContent = inst.status === 'downloading'
+      ? `Downloading Ollama: ${fmtGB(inst.done)}` + (inst.total ? ` of ${fmtGB(inst.total)}` : '')
+      : inst.status === 'installing' ? 'Installing Ollama...' : 'Starting Ollama...';
+    return;
+  }
+  const failed = inst.status === 'error' && inst.error ? ` Installing it didn't work: ${inst.error}` : '';
   if (o.running && o.version_ok) { setBadge('#b-ollama', 'ok', '✓'); t.textContent = `Ollama ${o.version} is running.`; }
   else if (o.running) {
     setBadge('#b-ollama', 'warn', '!'); t.textContent = `Ollama ${o.version} is too old. Version ${o.min_version} or newer is needed.` +
-      (o.homebrew ? ' It was installed with Homebrew: run "brew upgrade ollama" in Terminal, then click Check again.' : '');
-    if (!o.homebrew) a.append(btn('Download the latest Ollama', () => openExternal(o.download_url), true));
+      (o.homebrew ? ' It was installed with Homebrew: run "brew upgrade ollama" in Terminal, then click Check again.' : '') + failed;
+    if (!o.homebrew && o.can_install) a.append(btn('Update Ollama', installOllama, true));
+    else if (!o.homebrew) a.append(btn('Download the latest Ollama', () => openExternal(o.download_url), true));
     a.append(btn('Check again', refreshSetup));
   } else if (o.installed) {
     setBadge('#b-ollama', 'warn', '!'); t.textContent = 'Ollama is installed but not running.';
     a.append(btn('Start Ollama', async e => { e.target.disabled = true; e.target.textContent = 'Starting...'; await post('/api/setup/ollama/start'); refreshSetup(); }, true));
   } else {
     setBadge('#b-ollama', 'bad', '1');
-    t.textContent = "Ollama isn't installed. Download it, run the installer, then come back here.";
-    a.append(btn('Download Ollama', () => openExternal(o.download_url), true), btn('Check again', refreshSetup));
+    if (o.can_install) {
+      t.textContent = "Ollama isn't installed. Click Install Ollama to download and install it (about 230 MB)." + failed;
+      a.append(btn('Install Ollama', installOllama, true), btn('Download it myself', () => openExternal(o.download_url)),
+               btn('Check again', refreshSetup));
+    } else {
+      t.textContent = "Ollama isn't installed. Download it, run the installer, then come back here.";
+      a.append(btn('Download Ollama', () => openExternal(o.download_url), true), btn('Check again', refreshSetup));
+    }
   }
 }
 
+function modelText(o) {
+  let t = o.label;
+  t += o.installed ? ', installed' : o.size ? `, ${o.size} GB download` : '';
+  if (!o.fits) t += `, needs ${o.memory} GB of memory`;
+  else if (o.suggested) t += ', suggested for this computer';
+  return t;
+}
 function renderModel(s) {
-  const m = s.model, sel = $('#basemodel'), t = $('#t-model'), a = $('#a-model'); a.innerHTML = '';
-  const opts = m.installed.map(name => [name, name + ' (installed)']);
-  for (const [v, l] of RECOMMENDED) if (!m.installed.includes(v)) opts.push([v, l + ', download']);
-  if (!opts.some(o => o[0] === m.base)) opts.push([m.base, m.base]);
-  const key = opts.map(o => o[0]).join('|');
+  const m = s.model, sel = $('#basemodel'), t = $('#t-model'), a = $('#a-model'), n = $('#n-model'); a.innerHTML = '';
+  const opts = (m.options || []).slice();
+  if (!opts.some(o => o.name === m.base)) opts.push({ name: m.base, label: m.base, installed: m.present, fits: true, note: '' });
+  const key = opts.map(o => o.name + (o.installed ? '+' : '')).join('|');
   if (sel.dataset.key !== key) {
-    sel.innerHTML = ''; for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); }
+    sel.innerHTML = '';
+    for (const o of opts) { const el = document.createElement('option'); el.value = o.name; el.textContent = modelText(o); sel.appendChild(el); }
     sel.dataset.key = key;
   }
-  if (document.activeElement !== sel) sel.value = m.base;
+  const byName = Object.fromEntries(opts.map(o => [o.name, o]));
+  if (pendingModel && (byName[pendingModel] || {}).installed) pendingModel = null;
+  const shown = pendingModel || m.base;
+  if (document.activeElement !== sel) sel.value = shown;
+  const pick = byName[sel.value] || {};
+  n.textContent = (pick.name && pick.label !== pick.name ? `${pick.name}: ` : '') + (pick.note || '') + (pick.fits === false && m.memory
+    ? ` This computer has ${m.memory} GB of memory, so it may be very slow or not load at all.` : '');
+  n.hidden = !n.textContent;
   const pulling = m.pull.model === m.base && !['idle', 'success', 'error'].includes(m.pull.status);
   $('#p-model').hidden = $('#p-model-text').hidden = !pulling;
   if (!s.ollama.running) { setBadge('#b-model', '', '2'); t.textContent = 'Waiting for Ollama.'; sel.disabled = true; return; }
   sel.disabled = pulling;
+  const current = (byName[m.base] || {}).label || m.base;
   if (pulling) {
     setBadge('#b-model', 'warn', '↓');
     const pct = m.pull.total ? m.pull.completed / m.pull.total * 100 : 0;
     $('#p-model > div').style.width = pct.toFixed(1) + '%';
     $('#p-model-text').textContent = m.pull.total ? `${m.pull.status}: ${fmtGB(m.pull.completed)} of ${fmtGB(m.pull.total)}` : m.pull.status;
-    t.textContent = 'Downloading the model...';
+    t.textContent = `Downloading ${current}...`;
   } else if (m.present && m.using) {
     setBadge('#b-model', 'ok', '✓');
-    t.textContent = m.tools === 'native'
-      ? `Installed. Tool calls: native Ollama tool calling (using ${m.using}).`
-      : `Installed. Tool calls: described in the prompt, because this Ollama couldn't enable native tool calls for ${m.base}.`;
+    t.textContent = `Using ${current}. Tool calls: ` + (m.tools === 'native' ? `native Ollama tool calling (${m.using}).`
+      : 'written as text and run by the app (the way that works with stock DeepSeek-R1).');
   } else if (m.present) {
-    setBadge('#b-model', 'warn', '!'); t.textContent = 'Installed. Enabling tool calls...';
+    setBadge('#b-model', 'warn', '!'); t.textContent = `Installed ${current}. Enabling tool calls...`;
   } else {
     setBadge('#b-model', 'bad', '2');
-    t.textContent = m.pull.status === 'error' ? 'Download failed: ' + m.pull.error : 'Not downloaded yet.';
-    a.append(btn('Download ' + m.base, () => post('/api/setup/model', { base: sel.value }).then(refreshSetup), true));
+    t.textContent = m.pull.status === 'error' && m.pull.model === m.base ? 'Download failed: ' + m.pull.error : `${current} isn't downloaded yet.`;
+  }
+  if (pulling) return;
+  if (pendingModel || !m.present) {  // download the model picked above (or the chosen one, if it isn't here yet)
+    const want = byName[shown] || { name: shown, label: shown };
+    a.append(btn(`Download ${want.label}` + (want.size ? ` (${want.size} GB)` : ''), () => {
+      pendingModel = null; post('/api/setup/model', { base: want.name, download: true }).then(refreshSetup); }, true));
+    if (pendingModel && m.present) a.append(btn(`Keep ${current}`, () => { pendingModel = null; sel.dataset.key = ''; refreshSetup(); }));
   }
 }
-$('#basemodel').addEventListener('change', e => post('/api/setup/model', { base: e.target.value }).then(refreshSetup));
+$('#basemodel').addEventListener('change', e => {
+  const o = ((setupState && setupState.model.options) || []).find(x => x.name === e.target.value);
+  if (o && o.installed) { pendingModel = null; post('/api/setup/model', { base: o.name, download: false }).then(refreshSetup); }
+  else { pendingModel = e.target.value; if (setupState) renderModel(setupState); }
+});
 
 async function checkLatest(refresh) {
   $('#t-latest').textContent = 'Checking Kiwix for the newest English Wikipedia...';
@@ -529,7 +571,7 @@ function renderWiki(s) {
     if (d.status !== 'verifying') a.append(btn('Pause', () => post('/api/setup/wiki/pause').then(refreshSetup)));
   } else if (d.status === 'error' && d.name) {
     // the last download failed: offer the same file again, or the previous snapshot if this one isn't on the mirrors
-    const started = w.local.some(f => f.partial && f.size > 0 && f.name === d.name + '.part');
+    const started = w.local.some(f => f.partial && f.size > 0 && (f.name === d.name + '.part' || f.name === d.name + '.part.corrupt'));
     a.append(btn(started ? 'Resume download' : 'Try again', () => startDownload({ name: d.name }), !d.unavailable));
     const dateOf = n => ((n || '').match(/\d{4}-\d{2}/) || ['0000-00'])[0];
     const older = ((w.latest && w.latest.older) || []).filter(n => dateOf(n) < dateOf(d.name) && n.includes('_' + w.flavour + '_'));
@@ -537,7 +579,8 @@ function renderWiki(s) {
       a.append(btn(`Download ${older[0]} instead`, () => startDownload({ name: older[0] }), true));
   } else if (w.latest && (!w.current || w.update_available)) {
     const partial = w.local.find(f => f.partial && f.size > 0 && f.name.includes('_' + w.flavour + '_'));
-    a.append(btn((partial || d.status === 'paused') ? 'Resume download' : (w.current ? 'Download the update' : 'Download Wikipedia'),
+    a.append(btn((partial && partial.corrupt) ? 'Repair download' : (partial || d.status === 'paused') ? 'Resume download'
+                 : (w.current ? 'Download the update' : 'Download Wikipedia'),
                  () => startDownload(d.status === 'paused' && d.name ? { name: d.name } : {}), true));
   }
   a.append(btn('Check for a newer version', () => checkLatest(true)));

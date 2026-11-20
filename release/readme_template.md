@@ -6,15 +6,22 @@ Everything runs on your computer. After the one-time downloads, no internet is n
 
 {EDITION_INTRO}
 
-## Start it
+## Install it
 
-**Mac:** double-click `Start Wiki AI.command`.
-The first time, macOS may say it can't verify the developer. Either right-click the file and choose Open, or open Terminal in this folder and run `bash "Start Wiki AI.command"`. Keep the Terminal window open while you use the app.
+**Mac:** double-click `Install Wiki AI.command`.
+The first time, macOS may say it can't verify the developer. Open System Settings > Privacy & Security, scroll down and click Open Anyway, or open Terminal in this folder and run `bash "Install Wiki AI.command"`.
 
-**Windows:** double-click `Start Wiki AI.bat`.
-If Windows shows "Windows protected your PC", click More info, then Run anyway. If Python isn't installed, the script installs Python 3.12 with winget.
+**Windows:** double-click `Install Wiki AI.bat`.
+If Windows shows "Windows protected your PC", click More info, then Run anyway.
 
-The first run installs a few small Python packages (about a minute, needs internet).
+The installer needs internet and no administrator password. It:
+
+- sets up Python and the app's packages inside this folder (if the computer has no Python 3.11-3.13, it downloads a private copy into the `.tools` folder here),
+- downloads and installs Ollama, which runs the AI model (skipped if it's already installed),
+- adds a **Wiki AI** shortcut (Mac: in the Applications folder in your home folder, so it shows in Launchpad and Spotlight; Windows: on the desktop and in the Start menu),
+- starts Wiki AI.
+
+After that, start Wiki AI with the shortcut, or with `Start Wiki AI.command` / `Start Wiki AI.bat` in this folder (which shows a window with the app's messages; keep it open while you use the app). If you move this folder later, run the installer again from its new place so the shortcut finds it.
 
 {START_NOTES}
 

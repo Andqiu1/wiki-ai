@@ -79,10 +79,12 @@ def start():
     """Start the Ollama server in the background. Returns True once it answers."""
     if version():
         return True
+    mac_app = next((p for p in (Path("/Applications/Ollama.app"), Path.home() / "Applications/Ollama.app")
+                    if p.exists()), None) if sys.platform == "darwin" else None
     try:
-        if sys.platform == "darwin" and any(p.exists() for p in (Path("/Applications/Ollama.app"),
-                                                                  Path.home() / "Applications/Ollama.app")):
-            subprocess.Popen(["open", "-ga", "Ollama"])
+        if mac_app:
+            # open the app by its path: one that was only just installed isn't known to Launch Services by name yet
+            subprocess.Popen(["open", "-g", str(mac_app)])
         elif sys.platform == "win32" and (Path(os.environ.get("LOCALAPPDATA", "")) /
                                           "Programs/Ollama/ollama app.exe").exists():
             app = Path(os.environ["LOCALAPPDATA"]) / "Programs/Ollama/ollama app.exe"
@@ -190,6 +192,75 @@ def is_deepseek_r1(name):
 def is_tool_variant(name):
     """True for the app's own tool-enabled copy of a model (its template describes the tools)."""
     return "-wiki:" in _norm(name or "")
+
+
+# ---------------------------------------------------------------------------
+# Models offered on the Setup screen
+# ---------------------------------------------------------------------------
+# size: download in GB (Ollama registry, 2026-11-20). memory: the computer's memory (GB) it needs to run well with
+# the app's 16k context; on a Mac the GPU gets only about two thirds to three quarters of it.
+MODEL_CHOICES = [
+    {"name": "deepseek-r1:8b", "label": "DeepSeek-R1 8B", "size": 5.2, "memory": 16, "recommended": True,
+     "note": "The best DeepSeek model for this app: DeepSeek-R1-0528 distilled onto Qwen3, trained to make tool calls."},
+    {"name": "deepseek-r1:8b-0528-qwen3-q8_0", "label": "DeepSeek-R1 8B, higher precision", "size": 8.9, "memory": 24,
+     "note": "The same model with more exact weights (8-bit instead of 4-bit): a little more accurate, a little slower."},
+    {"name": "deepseek-r1:14b", "label": "DeepSeek-R1 14B (older)", "size": 9.0, "memory": 24,
+     "note": "Bigger but older (distilled onto Qwen2.5): often describes its lookups instead of making them."},
+    {"name": "deepseek-r1:7b", "label": "DeepSeek-R1 7B (older)", "size": 4.7, "memory": 12,
+     "note": "Older and weaker than the 8B, a little lighter."},
+    {"name": "deepseek-r1:1.5b", "label": "DeepSeek-R1 1.5B (tiny)", "size": 1.1, "memory": 8,
+     "note": "For computers with 8 GB of memory. Fast, but often gets things wrong."},
+    # On Apple silicon Ollama downloads its MLX build of this one (7.6 GB, about 8.6 GB in memory).
+    {"name": "qwen3.5:9b", "label": "Qwen 3.5 9B (not DeepSeek)",
+     "size": 7.6 if sys.platform == "darwin" and os.uname().machine == "arm64" else 6.6, "memory": 16,
+     "note": "A newer model from Alibaba's Qwen team that scores much higher on tool-calling tests than the "
+             "DeepSeek distills."},
+]
+
+
+def total_memory_gb():
+    """This computer's memory in GB, or None if it can't be told."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            st = MemoryStatus()
+            st.dwLength = ctypes.sizeof(st)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+            total = st.ullTotalPhys
+        else:
+            total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        return round(total / 2 ** 30) if total > 0 else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def model_options(installed, memory=None):
+    """
+    The models Setup offers: the choices above, then anything else installed. Each says whether it's installed and
+    whether it fits this computer's memory; "suggested" is the one to pick on this computer.
+    """
+    have = {_norm(m) for m in installed}
+    out = []
+    for c in MODEL_CHOICES:
+        out.append(dict(c, installed=_norm(c["name"]) in have, fits=memory is None or memory >= c["memory"]))
+    known = {_norm(c["name"]) for c in MODEL_CHOICES}
+    for m in installed:
+        if _norm(m) not in known and not is_tool_variant(m):
+            out.append({"name": m, "label": m, "size": None, "memory": None, "note": "", "installed": True,
+                        "fits": True})
+    fitting = [o for o in out if o.get("memory") and o["fits"] and o["name"].startswith("deepseek-r1")]
+    best = next((o for o in fitting if o.get("recommended")), None) or \
+        max(fitting, key=lambda o: o["memory"], default=None)
+    for o in out:
+        o["suggested"] = best is not None and o["name"] == best["name"]
+    return out
 
 
 class Pull:

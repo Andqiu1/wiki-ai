@@ -21,3 +21,6 @@ dist-release/
 # OS
 .DS_Store
 Thumbs.db
+
+# Python and uv fetched by the launchers
+.tools/

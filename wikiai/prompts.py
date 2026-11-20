@@ -81,6 +81,14 @@ AFTER_RESULTS = ("[Wiki AI: those are the real results of the lookups so far. No
 # Sent when the model replied with nothing at all.
 CONTINUE = "You sent an empty reply. Make a tool call, or write your answer to the question now."
 
+# Sent when the model's whole reply was a plan to look something up ("Let's try searching again...") without the
+# call itself. {how} says how to make the call in the current mode.
+PLAN_NOT_MADE = ("[Wiki AI: your last reply described a lookup but didn't make it, so nothing was looked up. If you "
+                 "still need it, reply with {how} and nothing else. Otherwise write the final answer to the question "
+                 "now.]")
+PLAN_HOW_NATIVE = "the tool call"
+PLAN_HOW_PROMPTED = "only the <tool_call> block"
+
 # When the model has used all its tool calls.
 FINAL_ONLY = ("You have used all your tool calls. Write the final answer now using what you found, "
               "without calling tools.")

@@ -92,10 +92,9 @@ def delete(chat_id):
 
 
 def history_for_model(chat):
-    """Earlier questions and answers for the model; turns where it gave no real answer are left out."""
-    out = []
-    for t in chat.get("turns", []):
-        a = prompts.answer_for_history(t.get("answer") or "")
-        if a:
-            out.append({"q": t["question"], "a": a})
-    return out
+    """
+    Earlier questions and answers for the model. Where it gave no real answer the answer is "": the app's notice is
+    never sent back, and the question is kept only so a follow-up like "when was she born?" knows who "she" is.
+    """
+    return [{"q": t["question"], "a": prompts.answer_for_history(t.get("answer") or "")}
+            for t in chat.get("turns", []) if t.get("question")]

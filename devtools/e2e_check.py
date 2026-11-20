@@ -71,7 +71,8 @@ for label, env in [("variant template (older Ollama)", {}),
         think = "".join(e["d"] for e in emu if e["t"] in ("think", "think_reset"))
         shown = [e["text"] for e in emu if e["t"] == "draft"] + [f]
         bad = [w for w in ("structured approach", "Tool Calls", "Answer:", "```", "I will", "Ada (bird)") if any(w in t for t in shown)]
-        if bad or not f.startswith("**Ada Lovelace** published") or "structured approach" not in think:
+        # (the mock writes **Ada Lovelace**; the app turns a read article's bold title into a link)
+        if bad or not f.startswith("[[Ada Lovelace]] published") or "structured approach" not in think:
             ok = False; print("      - plan leaked into the answer:", bad, "| answer starts:", f[:50], "| plan in thinking:", "structured approach" in think)
         ok &= check("calls written in json blocks inside a plan", ask("PLANJSON articles about Ada", auto=False),
                     ["search_wikipedia", "read_article"], "Bernoulli")

@@ -409,6 +409,41 @@ def test_empty_reply_gets_one_more_chance(wiki, fake_model):
     assert fm.requests[1]["messages"][-1] == {"role": "user", "content": prompts.CONTINUE}
 
 
+# Real Qwen 3.5 9B replies (2026-11-20): only thinking, then it stopped without a call or an answer.
+QWEN_THINKING_ONLY = ("The user is asking about the tallest mountain in Africa and its height. I need to search "
+                      "Wikipedia for this information. Let me search for \"Africa tallest mountain\" or similar keywords.")
+
+
+def test_reply_that_is_only_thinking_is_asked_again(wiki, fake_model):
+    fm = fake_model(stream(thinking=QWEN_THINKING_ONLY),
+                    stream(content="Mount Kilimanjaro, 5,895 m [[Emu]]."))
+    evs = events(session(wiki, "What is the tallest mountain in Africa and how tall is it?", model="qwen3.5:9b"))
+    assert final(evs)["text"] == "Mount Kilimanjaro, 5,895 m [[Emu]]."
+    assert fm.requests[1]["messages"][-1] == {"role": "user", "content": prompts.CONTINUE}
+    thinking = "".join(e["d"] for e in of(evs, "think"))
+    assert "Let me search" in thinking  # kept in Thinking, never shown as the answer
+
+
+def test_reply_that_is_only_thinking_is_asked_again_twice_at_most(wiki, fake_model):
+    fm = fake_model(*[stream(thinking="Key facts: born 1815. Now I can answer.")] * 4)
+    evs = events(session(wiki, "Who was Ada Lovelace?", model="qwen3.5:9b"))
+    assert len(fm.requests) == 3
+    assert final(evs)["text"] in (prompts.NO_ANSWER, prompts.NO_ANSWER_WITH_RESULTS)
+
+
+def test_empty_reply_note_is_not_repeated_after_the_model_replies(wiki, fake_model):
+    fm = fake_model(stream(),
+                    stream('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Emu"}}\n</tool_call>'),
+                    stream(content="Emus are birds [[Emu]]."))
+    evs = events(session(wiki, "emus?", model=R1, mode="prompted"))
+    assert final(evs)["text"] == "Emus are birds [[Emu]]."
+    assert fm.requests[1]["messages"][-1] == {"role": "user", "content": prompts.CONTINUE}
+    last = fm.requests[2]["messages"]
+    assert not any(m["content"] == prompts.CONTINUE for m in last)
+    assert last[-1]["content"].startswith("<tool_response>")
+    assert last[-1]["content"].endswith(prompts.AFTER_RESULTS.format(question="emus?"))
+
+
 def test_model_that_stays_silent_after_a_lookup(wiki, fake_model):
     fm = fake_model(stream('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Emu"}}\n</tool_call>'),
                     stream(), stream(), stream())
@@ -574,6 +609,18 @@ def test_follow_up_question_searches_for_the_earlier_subject(wiki, fake_model):
     assert read["args"] == {"title": "Ada Lovelace"} and read["reason"] == "what the conversation is about"
 
 
+def test_follow_up_after_a_question_that_got_no_answer(wiki, fake_model):
+    fm = fake_model(stream(content="She was born in 1815 [[Ada Lovelace]]."))
+    history = [{"q": "Who was Ada Lovelace and what is she known for?", "a": ""}]
+    evs = events(session(wiki, "When was she born?", history=history, auto=True))
+    query = of(evs, "tool_call")[0]["args"]["query"]
+    assert "ada" in query and "lovelace" in query
+    assert {"title": "Ada Lovelace"} in [c["args"] for c in of(evs, "tool_call")]
+    msgs = fm.requests[0]["messages"]
+    assert [m["role"] for m in msgs[:2]] == ["system", "user"]  # the unanswered turn isn't sent to the model
+    assert msgs[1]["content"].startswith("When was she born?")
+
+
 def test_new_topic_in_the_same_chat_is_searched_as_asked(wiki, fake_model):
     fake_model(stream(content="Answer."))
     history = [{"q": "What did Ada Lovelace publish?", "a": "Note G [[Ada Lovelace]]."}]
@@ -711,3 +758,97 @@ def test_events_are_json_lines(wiki, fake_model):
     fake_model(stream(content="Answer."))
     lines = list(session(wiki, "q").run())
     assert all(line.endswith("\n") and json.loads(line) for line in lines)
+
+
+# --- seen with the real deepseek-r1:8b on 2026-11-18 ----------------------------------------------------------------
+def test_app_reads_each_article_a_comparison_names(wiki, fake_model):
+    """'Compare the populations of Tokyo and Delhi' read only Delhi, so Tokyo's figure came from somewhere else."""
+    fake_model(stream(content="Answer."))
+    evs = events(session(wiki, "Compare Ada Lovelace and Charles Babbage.", auto=True))
+    reads = [c["args"]["title"] for c in of(evs, "tool_call") if c["name"] == "read_article"]
+    assert sorted(reads) == ["Ada Lovelace", "Charles Babbage"]
+    assert all(c["reason"] == "an article named in your question" for c in of(evs, "tool_call")
+               if c["name"] == "read_article")
+
+
+def test_app_reads_at_most_two_named_articles(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    evs = events(session(wiki, "Compare Ada Lovelace, Charles Babbage and the Analytical Engine.", auto=True))
+    assert len([c for c in of(evs, "tool_call") if c["name"] == "read_article"]) == 2
+
+
+def test_proper_names():
+    assert agent.proper_names("Compare the populations of Tokyo and Delhi.") == ["Tokyo", "Delhi"]
+    assert agent.proper_names("When did the Emu War happen?") == ["Emu War"]
+    assert agent.proper_names("Is the Statue of Liberty taller than Big Ben?") == ["Statue of Liberty", "Big Ben"]
+    assert agent.proper_names("who was ada lovelace") == []
+
+
+def test_articles_named_without_brackets_become_links(wiki, fake_model):
+    """The real 8b wrote 'from the article titled **"Ada Lovelace"**' and the answer had no link."""
+    fake_model(stream(content='Ada Lovelace was a mathematician. These facts are from the article titled '
+                              '**"Ada Lovelace"** from the offline Wikipedia snapshot.'))
+    f = final(events(session(wiki, "Who was Ada Lovelace?", auto=True)))
+    assert f["text"] == ('Ada Lovelace was a mathematician. These facts are from the article titled '
+                         '[[Ada Lovelace]] from the offline Wikipedia snapshot.')
+    assert [c["title"] for c in f["cited"]] == ["Ada Lovelace"]
+
+
+def test_first_plain_mention_of_a_read_article_becomes_a_link(wiki, fake_model):
+    fake_model(stream(content="The Emu War happened in late 1932. The Emu War did not reduce the emus."))
+    f = final(events(session(wiki, "When did the Emu War happen?", auto=True)))
+    assert f["text"] == "The [[Emu War]] happened in late 1932. The Emu War did not reduce the emus."
+
+
+def test_linking_leaves_code_existing_links_and_unread_titles_alone():
+    text = 'Use `Ada Lovelace` here. See [[Ada Lovelace#Early life]]. Charles Babbage too.'
+    assert agent.link_titles(text, {"Ada Lovelace": "Ada_Lovelace"}) == text
+    assert agent.link_titles("Ada Lovelaces notes", {"Ada Lovelace": "x"}) == "Ada Lovelaces notes"
+
+
+PLAN_ONLY_REPLY = ('I need to look up the tallest mountain in Africa and its height. The search results provided earlier '
+                   'don\'t clearly identify it. I should search again with keywords like "African mountain Kilimanjaro" '
+                   'or "Mount Kilimanjaro height". If I find the article about Mount Kilimanjaro, I can read it to '
+                   'confirm it\'s Africa\'s tallest mountain and get its exact height.\n\n'
+                   'Let\'s try searching again with more specific keywords.')  # the real 8b, word for word
+
+
+def test_a_reply_that_is_only_a_plan_is_asked_to_make_the_call(wiki, fake_model):
+    fm = fake_model(
+        stream('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada"}}\n</tool_call>'),
+        stream(PLAN_ONLY_REPLY),
+        stream('<tool_call>\n{"name": "read_article", "arguments": {"title": "Ada Lovelace"}}\n</tool_call>'),
+        stream("She was a mathematician [[Ada Lovelace]]."))
+    evs = events(session(wiki, "Who was Ada?", model=R1, mode="prompted"))
+    assert final(evs)["text"] == "She was a mathematician [[Ada Lovelace]]."
+    retry = fm.requests[2]["messages"]
+    assert retry[-2] == {"role": "assistant", "content": PLAN_ONLY_REPLY}
+    assert retry[-1]["content"] == prompts.PLAN_NOT_MADE.format(how=prompts.PLAN_HOW_PROMPTED)
+    assert not any(m["content"].startswith("[Wiki AI: your last reply") for m in fm.requests[3]["messages"])
+    thinking = "".join(e["d"] for e in evs if e["t"] in ("think", "think_reset"))
+    assert "Let's try searching again" in thinking
+
+
+def test_a_plan_that_never_turns_into_a_call_never_becomes_the_answer(wiki, fake_model):
+    fm = fake_model(
+        stream('<tool_call>\n{"name": "search_wikipedia", "arguments": {"query": "Ada"}}\n</tool_call>'),
+        stream(PLAN_ONLY_REPLY), stream(PLAN_ONLY_REPLY), stream(PLAN_ONLY_REPLY))
+    evs = events(session(wiki, "Who was Ada?", model=R1, mode="prompted"))
+    assert len(fm.requests) == 4  # asked twice, then gave up
+    assert final(evs)["text"] == prompts.NO_ANSWER_WITH_RESULTS
+    assert not [e for e in evs if e["t"] == "draft" and "Let's try" in e["text"]]
+
+
+@pytest.mark.parametrize("text", [
+    "Kilimanjaro is the tallest mountain in Africa at 5,895 m. I can look up more if you like.",
+    "Kilimanjaro is 5,895 m high. Let me know if you want me to search for more.",
+    "I will answer from the search: Kilimanjaro is 5,895 m high [[Mount Kilimanjaro]]. Let me check nothing else.",
+    "Kilimanjaro, in Tanzania, is 5,895 m high.",
+])
+def test_ordinary_answers_are_not_taken_for_plans(text):
+    assert not agent.is_unmade_plan(text)
+
+
+def test_plan_only_reply_is_recognised():
+    assert agent.is_unmade_plan(PLAN_ONLY_REPLY)
+    assert agent.is_unmade_plan("I will search for the Emu War article. Let me search for it now.")

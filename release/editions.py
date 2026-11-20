@@ -27,8 +27,8 @@ Optional: deepseek-r1:8b (5.2 GB) is faster and better at tool calls. Pick it in
   EDITION_INTRO="""**This edition sets everything up from scratch**: Ollama, the DeepSeek model and the newest English Wikipedia. Use it on a computer without Wiki AI, or after removing the first version (see "Uninstalling the first version" below). To keep a Wikipedia file and DeepSeek model you already downloaded, use the keep existing downloads edition instead.""",
   START_NOTES="""Then the app window opens on the **Setup** screen:
 
-1. **Ollama**: runs the AI model. If it isn't installed, click Download Ollama, install it, then click Check again.
-2. **DeepSeek model**: click Download (deepseek-r1:8b, 5.2 GB).
+1. **Ollama**: runs the AI model. The installer already installed it; if not, click Install Ollama.
+2. **AI model**: pick one and click Download. DeepSeek-R1 8B (5.2 GB) is suggested for 16 GB of memory; Setup says what each one needs.
 3. **English Wikipedia**: the app finds the newest snapshot on Kiwix and downloads it into `~/Wikipedia` (Windows: `C:\\Users\\<you>\\Wikipedia`).
    - You can pause and resume.
    - It picks up again after a crash or a dropped connection.

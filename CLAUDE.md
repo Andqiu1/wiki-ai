@@ -2,7 +2,7 @@
 
 Everything a new session needs to keep working on this project: what it is, how it's built, what has been
 learned about DeepSeek, Ollama and Kiwix the hard way, how to test and release, and what's still open.
-Last updated 2026-11-17, at version 2.5.1.
+Last updated 2026-11-18, at version 2.6.0.
 
 ## What it is
 
@@ -32,6 +32,8 @@ the whole UI.
   - DeepSeek uses real tool calls, and the answer lists the articles it searched and read.
   - The model is told what app it's part of and how to search (system message plus a note on every question).
   - Never discard or replace the model's answer because it didn't search; no forced tool calls or "nudges".
+    One agreed exception (2026-11-19): a reply that is only a plan to search, with no call and no answer, is
+    asked once or twice to make the call it described.
   - `<think>` tags and reasoning never appear in the answer; plans about searching go to Thinking.
   - Show when the AI searches (cards, status line).
   - The whole app works without internet.
@@ -50,7 +52,9 @@ the whole UI.
 - **Windows PC:** 32 GB RAM, Intel Iris Xe graphics (no discrete GPU, so answers are slow), Ollama 0.40.16,
   `deepseek-r1:8b`, nopic edition, clean-install edition, Wikipedia in the home folder's `Wikipedia`.
 - **A friend's Mac:** clean install; maxi took about 12 hours to download and "the installation keeps getting
-  corrupted". See "Open issue" below.
+  corrupted". See "The downloader" below (fixed in 2.6.0, not yet confirmed by the friend).
+- **A second Mac (seen 2026-11-18):** 16 GB, admin account on a school-managed Mac, started with no Python,
+  Homebrew, Xcode tools, Ollama or Wikipedia. Used to test the installer from a fresh copy of the repo.
 
 ## Repository layout
 
@@ -68,6 +72,7 @@ wikiai/                 the app (a Python package; run with `python -m wikiai`)
   kiwix.py              finding the newest snapshot, mirrors, the resumable download, checksum
   chats.py              saved chats (one JSON file per chat)
   paths.py              edition, settings folder, settings.json defaults
+  install.py            installer: Ollama (download + install, no admin), the Wiki AI shortcut; `python -m wikiai.install`
   edition.txt           "clean" or "existing" (set by release/package.py)
   web/index.html        the whole UI (HTML, CSS, JS in one file)
 tests/                  pytest suite (shipped to users too; no Ollama or internet needed)
@@ -75,8 +80,12 @@ devtools/               developer checks: mock Ollama, end-to-end, browser UI ch
 release/                package.py, editions.py, readme_template.md (the user-facing README)
 build/                  PyInstaller scripts for a standalone .app / .exe
 .github/workflows/      GitHub Actions: runs the tests, then builds the Mac and Windows apps
-Start Wiki AI.command   Mac launcher: finds Python 3.11-3.13 (or brew), makes .venv, installs, starts
-Start Wiki AI.bat       Windows launcher (CRLF line endings, kept by .gitattributes); winget installs Python
+Install Wiki AI.command Mac installer: runs Start Wiki AI.command --install
+Install Wiki AI.bat     Windows installer: runs Start Wiki AI.bat --install
+Start Wiki AI.command   Mac launcher: finds Python 3.11-3.13 or fetches one with uv into .tools/, makes .venv,
+                        installs packages, (--install: runs wikiai.install), starts
+Start Wiki AI.bat       Windows launcher (CRLF line endings, kept by .gitattributes); Python from py/python, else uv
+                        into .tools\, else winget
 launcher.py             entry point for PyInstaller
 ```
 
@@ -97,6 +106,28 @@ settings.json keys (defaults in `paths.py`): `zim_dir`, `base_model` (deepseek-r
 `num_ctx` (16384), `max_steps` (6 model tool calls per question), `verify_download`, `model_chosen`,
 `folder_chosen`, `adopted`.
 
+## Installing (fresh computer, or a clone of the repo)
+
+`Install Wiki AI.command` / `.bat` → the Start launcher with `--install`:
+
+1. **Python:** a Python 3.11-3.13 already installed, else uv (pinned `UV_VERSION`, downloaded from GitHub
+   releases into `.tools/`) fetches python-build-standalone 3.12 into `.tools/python` and makes `.venv` with
+   `uv venv --seed` (so pip works as before). No admin, Homebrew or Xcode tools. The Mac launcher skips
+   `/usr/bin/python3`: on a Mac without Xcode's tools it only pops up the "install developer tools" dialog.
+   A `.venv` whose Python no longer runs (folder moved, Python removed) is rebuilt.
+2. **Packages:** pip install -r requirements.txt once (stamp file), as before.
+3. **`python -m wikiai.install`:** Ollama if missing (Mac: `Ollama-darwin.zip` unpacked with `ditto` into
+   /Applications if writable, else ~/Applications, then opened by path; Windows: `OllamaSetup.exe /SILENT`, a
+   per-user install), then a shortcut (Mac: `~/Applications/Wiki AI.app`, a tiny bundle whose executable runs
+   `Start Wiki AI.command` with output in `logs/launcher.log`; Windows: Desktop and Start menu `.lnk`).
+4. Starts the app; the Setup screen does the model and Wikipedia. Setup also has an **Install Ollama** button
+   (`/api/setup/ollama/install`, same code, progress in the status's `ollama.install`).
+
+Tested on 2026-11-18 on a Mac with no Python, Homebrew, Xcode tools or Ollama (macOS 26.5, M-series, school
+managed but admin): a fresh copy in a folder with a space in its name started in about two minutes; the Ollama
+download/unpack (0.40.16, signature intact) and the shortcut bundle were tested into a scratch folder. The
+Windows launcher changes are untested.
+
 ## How a question is answered
 
 `POST /api/ask {question, chat_id?, page?, auto?}` streams NDJSON events from `agent.Session.run()`; the server
@@ -113,7 +144,8 @@ also saves the turn (with its events) to the chat when it finishes.
    told to answer (`FINAL_ONLY`) and given no tools.
 3. **Final answer:** shown as written, minus any tool-call text, with a plan above an "Answer:" heading moved to
    Thinking. Notices replace an empty answer (cut off, out of lookups, looked up but didn't answer). These
-   notices are never sent back to the model in later turns (`prompts.answer_for_history`).
+   notices are never sent back to the model in later turns (`prompts.answer_for_history`); the question of a
+   turn with no answer stays in the history (answer "") only so a follow-up's "she" can find its subject.
 
 Event types: `chat` (new chat id), `step` (a new model reply), `think`, `think_reset` (replace this step's
 thinking), `draft` (answer so far; empty text takes it back), `tool_call` (`auto`/`reason` for app lookups),
@@ -142,8 +174,12 @@ never closes its "thinking" was the answer. A reply that talks about its tools o
 goes to Thinking (`looks_like_planning`), and nothing is shown as a draft until 120 characters have arrived.
 
 **Recovery:** Ollama says "does not support tools" → switch to prompted (remembered for the run). The model
-sends nothing after native tool results → switch to prompted. Empty reply → ask again (`CONTINUE`), at most
-twice. The tool-enabled copy was deleted → create it again. Context too long → older tool results are shortened
+sends nothing after native tool results → switch to prompted. Empty reply, or a reply that is only thinking (no
+text, no call; Qwen 3.5 does this) → ask again (`CONTINUE`), at most twice (not once the lookups are used up). A reply that is only a plan to look something up, without the call (`is_unmade_plan`: opens like a plan,
+ends with "Let's try searching...", cites nothing, isn't an offer like "if you like") → the plan goes to Thinking,
+and the model gets its plan back plus `PLAN_NOT_MADE` ("make the call or answer"), at most twice; after that a
+notice replaces the answer. The owner agreed to this one nudge on 2026-11-19 because the model itself asked to
+search; answers that simply didn't search are still never retried. The tool-enabled copy was deleted → create it again. Context too long → older tool results are shortened
 first, the shared page last.
 
 **Search** (`zimwiki.lookup_for_model`): title matches for the whole query, then articles named by part of it
@@ -173,6 +209,38 @@ step by step.
   exists because of it. The app's own lookups ("Search for me first") matter most with this model.
 - **deepseek-r1:8b** (distilled from R1-0528 onto Qwen3, trained with function calling) is the recommended
   model and makes real tool calls far more often.
+- **Real 8b run (2026-11-18, the second Mac, 16 GB, Ollama 0.40.16, nopic 2026-06, prompted mode):** five
+  questions, 1-3 minutes each, no errors, no `<think>` or tool-call text in any answer. With "Search for me first"
+  on it answered from the app's lookups and made no calls itself; with it off it made one text call
+  (`search_wikipedia "African mountains height"`) and answered from the snippets without reading. Weak spots:
+  it often cites as `**"Ada Lovelace"**` instead of `[[Ada Lovelace]]` (no link), and for "Compare the
+  populations of Tokyo and Delhi" the app read only Delhi, so Tokyo's figure came from elsewhere (metro vs city).
+  Fixed the same day: `link_titles` turns a read article's title written as `**"X"**`, `"X"`, `*X*` (or, failing
+  that, its first plain mention) into `[[X]]`, and `_auto_lookups` also reads capitalized names in the question
+  (`proper_names`, up to `MAX_APP_READS` = 2 reads). Rerun on the real 8b: every answer linked its articles, and
+  the Tokyo/Delhi answer read both and separated city proper from metro area correctly.
+  Also seen: with "Search for me first" off, one reply was only a plan ("I should search again with keywords like
+  'Mount Kilimanjaro height'... Let's try searching again") with no call, and it was shown as the answer. The
+  owner chose (2026-11-19) to retry with a message: see `is_unmade_plan` under Recovery.
+- **Model choices (2.6.0, `ollama.MODEL_CHOICES`):** deepseek-r1:8b (default), deepseek-r1:8b-0528-qwen3-q8_0
+  (same model, 8-bit, 24 GB+), deepseek-r1:14b (older, 24 GB+), deepseek-r1:7b (older), deepseek-r1:1.5b (8 GB
+  computers), qwen3.5:9b (not DeepSeek; much better published tool-calling scores).
+  Sizes from the Ollama registry on 2026-11-20; on Apple silicon Ollama 0.40 downloads qwen3.5:9b's MLX build
+  (7.6 GB, 8.6 GB in memory at 16k context, runner "mlx"), elsewhere the 6.6 GB GGUF. Setup marks what doesn't fit this computer's memory
+  (`total_memory_gb`) and suggests one; picking a model that isn't downloaded downloads nothing until Download is
+  clicked (`/api/setup/model {download: false}` answers 409). A survey on 2026-11-19 found nothing newer and small
+  from DeepSeek: everything after R1-0528 (V3.x, V4, V4.1-Flash) is a huge MoE, cloud-only on Ollama or 128 GB+
+  locally; DeepSeek-VL2 can't run in Ollama at all.
+- **Real qwen3.5:9b run (2026-11-20, the second Mac, Ollama 0.40.16, MLX, nopic 2026-06):** reports tools,
+  thinking and vision, so it runs in native mode (`tool_calls` come back cleanly; thinking in Ollama's field).
+  First run of the five questions: two good answers, but twice it stopped after thinking only (once with the
+  whole answer drafted in its thinking, once after "Let me search...") and got a notice, and the follow-up "When
+  was she born?" lost its subject because that unanswered turn was dropped from the history. Fixed both (see
+  Recovery and Final answer). Second run: all five answered correctly with links and no leaks, 30 s to 4 min
+  each; with "Search for me first" off it made two real native calls (search, then read Mount Kilimanjaro), and
+  with it on it once read a section itself. One thinking-only reply was retried and then answered. Weak spots:
+  the Emu War answer mixed up the first withdrawal (8 November) with the end, and it repeats `[[X]]` after
+  already linking X. Much better at tool calls than the 8b, but slower and a bigger download.
 - Ollama keeps a model loaded `keep_alive` after the last request (the app uses 10 minutes). On quit (window
   close, Cmd-Q, Ctrl-C, Terminal closed: SIGHUP/SIGTERM) the app sends `keep_alive: 0` to unload it, because the
   owner saw 10 GB still used after closing.
@@ -197,44 +265,45 @@ step by step.
   built-in browser, open a page on that mirror first. From a terminal there's no such limit.
 - The cloud sandbox can't reach download.kiwix.org at all (proxy). The owner's Mac and its built-in browser can.
 
-## Open issue: the friend's corrupted, slow downloads (not yet fixed)
+## The downloader (2.6.0; fixes the friend's corrupted, slow downloads)
 
-Reported 2026-11-17: on a Mac, maxi took about 12 hours and "the installation keeps getting corrupted". Version
-unknown. 127 GB in 12 hours is about 3 MB/s. Not confirmed yet; the friend's log would settle it
-(`~/Library/Application Support/WikiAI/logs/wikiai.log`; also ask for the version shown under answers, whether a
-`.part.corrupt` file exists, and whether the Mac slept or the app was open twice).
+Reported 2026-11-17: on a Mac, maxi took about 12 hours and "the installation keeps getting corrupted" (version
+unknown, never confirmed with the friend's log). The 2.5.1 downloader used one connection, mixed mirrors on
+reconnects without checking them, trusted server-reported sizes, never checked a 206's offset, threw away all
+127 GB on a checksum mismatch, had no lock against two app instances, and didn't keep the Mac awake.
+`kiwix.Download` now:
 
-What the 2.5.1 downloader (`kiwix.Download._run`) does wrong, found by reading the code:
+- reads the `.meta4` first (`parse_meta4`): exact size, SHA-256, SHA-1 per 4 MB piece, mirrors by priority;
+- downloads pieces in ascending order over `CONNECTIONS` (4) connections, each request to one listed mirror, with
+  `Accept-Encoding: identity`; a piece is kept only if it's a 206 with the exact Content-Range, the meta4's
+  total, the right length and the right SHA-1. Bad pieces are refetched from another mirror; 3 failures in a
+  row bench a mirror (60 s, doubling to 10 min); 404/403 drops it. Per-mirror stats go to the log;
+- records verified pieces in `<name>.zim.part.pieces` (copied, then the data fsynced, then saved, every 5 s);
+- checks an older sequential `.part` with no record, or a `.part.corrupt`, piece by piece ("verifying") and
+  refetches only bad pieces. Setup shows "Repair download" for a `.part.corrupt`;
+- locks `<part>.lock` (fcntl / msvcrt) so a second window gets an error instead of writing the same file;
+- keeps the computer awake: NSProcessInfo activity on Mac (falls back to `caffeinate`), SetThreadExecutionState
+  on Windows. A closed MacBook lid still sleeps;
+- still checks the whole-file SHA-256 at the end;
+- without piece hashes (no meta4), streams as before but checks the 206 offset and size, and pins reconnects to
+  the mirror the redirect chose.
 
-1. **One connection.** A single HTTP stream; many mirrors cap per-connection speed. The first version used
-   aria2 (several connections, metalink), which is faster.
-2. **Mirrors get mixed.** Every reconnect goes back to the load balancer, which may pick another mirror, so one
-   file can be stitched from several servers with nothing checking that their bytes agree.
-3. **Trusts whatever size a server reports** (Content-Range/Content-Length) instead of the size in the meta4.
-   A short or stale copy makes it "finish" early. It also never checks that a 206 starts at the offset asked for.
-4. **All or nothing.** It checks only the whole-file SHA-256 at the end; a mismatch moves all 127 GB to
-   `.part.corrupt` and the next attempt starts from zero. The meta4's 4 MB piece hashes are ignored.
-5. **No lock.** Two app instances (the app takes another port if 8765 is busy) would both append to the same
-   `.part`, which always corrupts it.
-6. **Mac sleep / App Nap.** Nothing keeps the Mac awake during a long download, and when the window is in the
-   background App Nap may throttle the process (pywebview runs the app's NSApplication in-process). Unverified.
-7. requests asks servers for gzip by default; downloads should send `Accept-Encoding: identity`.
+Tested against `tests/fake_kiwix.py` (corrupt, short, wrong-offset and range-ignoring mirrors, resume, repair,
+pause, two instances) and on 2026-11-18 against the real Kiwix from the owner's Mac: `wikipedia_en_100_2026-08.zim`
+(333 MB, 80 pieces) in 43 s from four US mirrors, sha256 matched; a copy with one flipped byte, set aside as
+`.part.corrupt`, was repaired by refetching one piece. Not yet seen: a full maxi download, the Windows lock and
+keep-awake.
 
-Planned fix (agreed direction, not started):
-
-- Read the meta4 first: size, SHA-256, piece hashes, mirror list.
-- Download in pieces over several connections (4-8), each pinned to one mirror URL, spread across mirrors.
-- Check each 4 MB piece's SHA-1 as it lands; refetch bad pieces from a different mirror.
-- Keep a small state file of verified pieces next to the `.part`, so resuming never trusts unverified bytes.
-- Check every response: 206, the right start offset, the meta4 size.
-- Lock the `.part` (fcntl on Mac, msvcrt on Windows) so only one app instance can download it.
-- Keep the Mac awake and out of App Nap while downloading: `NSProcessInfo.beginActivityWithOptions_reason_`
-  (pyobjc comes with pywebview) or `caffeinate -i -w <pid>`. On Windows use `SetThreadExecutionState`.
-- Add "Repair" for an existing `.part.corrupt` or bad `.zim`: check it piece by piece and refetch only the bad
-  pieces instead of 127 GB.
-- Keep the final SHA-256 check.
-- Log per-mirror speed and errors.
-- Test it with tests/fake_kiwix.py: mirrors serving different bytes, short files, wrong offsets, two instances.
+**First full real download (2026-11-18, the second Mac, nopic 2026-06, 52.7 GB, 12,563 pieces):** finished,
+passed the SHA-256 and opened. About 6.8 MB/s overall (ftpmirror.your.org 6-8 MB/s, dumps.wikimedia.org 3 MB/s,
+the driftle.ss mirrors under 1 MB/s; the shared piece queue gives slow mirrors fewer pieces). After 1 h 45 min the
+network went away (all mirrors timed out, then DNS failures in bursts about 17 minutes apart: the Mac was
+asleep, most likely a closed lid, which keep-awake can't prevent). The app declared "offline" after about 70
+minutes. Resume while still offline hit a bug, fixed since: with the meta4 unreachable `_run` fell back to the
+single-stream path, which truncated the `.part` to its first missing piece (lost 1.3 GB of verified pieces
+here; could have been most of the file). Now a download with a `.pieces` record never falls back to one stream:
+it reports offline (or "list of pieces isn't available") and keeps everything. The next Resume, once online,
+re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at about 12.5 MB/s.
 
 ## Version history
 
@@ -289,9 +358,23 @@ Planned fix (agreed direction, not started):
   - A question reminder follows the results.
   - The article named in a search comes first (Emu before Emu Plains).
 
+- **2.6.0:**
+  - Installer: `Install Wiki AI.command` / `.bat` (Python via uv when missing, Ollama, a shortcut), and an
+    Install Ollama button in Setup. The Mac launcher no longer triggers the Xcode tools dialog.
+  - The downloader rework above (pieces, several mirrors, repair, lock, keep-awake); Resume while offline keeps
+    every verified piece.
+  - The "empty reply" note is sent once, not after every later round of results.
+  - The tool-enabled copy is created once even while Setup polls; Setup polls don't pile up.
+  - Bad `start`/`date` URL values give a 400 instead of a server error.
+  - Articles the model read but named without [[ ]] become links; a question naming two things reads both.
+  - A reply that only plans a lookup goes to Thinking and the model is asked to make the call (twice at most).
+  - Setup offers six models with sizes and memory needs, and picking one no longer starts a download by itself.
+  - Qwen 3.5 9B tested: a reply that is only thinking is asked again, and a follow-up after an unanswered
+    question still finds its subject.
+
 ## Testing
 
-- `python -m pytest -q tests` (about 160 tests, 15 s; no Ollama, no internet). Must pass before any release.
+- `python -m pytest -q tests` (about 200 tests, 30 s; no Ollama, no internet). Must pass before any release.
   - `conftest.py`: `zim_path`/`wiki` fixtures (a small ZIM from `make_zim.py`), `fake_model` (scripted
     replies, records every request), `stream(content, thinking, calls, size, done_reason)` to script one
     streamed reply, and per-test settings folders.
@@ -302,7 +385,7 @@ Planned fix (agreed direction, not started):
     (`bad_redirect`, `missing`, `no_meta4`, `block_default_ua`, `drop_once`, `rate`).
   - Test files: test_agent (the loop, parsing, thinking, recovery; many tests replay real model replies from
     screenshots), test_server, test_ollama (against a tiny fake Ollama HTTP server), test_zimwiki, test_kiwix,
-    test_template.
+    test_template, test_install (shortcut, launchers' line endings and executable bits).
 - `devtools/` (see its README): `e2e_check.py` (five Ollama setups end to end), `ui_checks.py` (Playwright),
   `replay.py` (paste a reply from a screenshot and see what the app does with it), `exit_check.py`, template
   tools, `offline.sh`.

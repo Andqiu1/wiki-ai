@@ -3,6 +3,7 @@
 import html
 import json
 import logging
+import sys
 import threading
 import webbrowser
 from pathlib import Path
@@ -14,7 +15,7 @@ import datetime as dt
 import re
 import time
 
-from wikiai import __version__, chats, kiwix, ollama
+from wikiai import __version__, chats, install, kiwix, ollama
 from wikiai.agent import Session
 from wikiai.home import build_home
 from wikiai.paths import EDITION, PACKAGE_DIR, load_settings, save_settings
@@ -27,8 +28,11 @@ app.url_map.merge_slashes = False
 
 STATE = {"wiki": None, "wiki_path": None, "tool_model": {}, "model_adopted": False}
 STATE_LOCK = threading.Lock()
+TOOL_MODEL_LOCK = threading.Lock()  # the Setup screen polls every second: create the tool-enabled copy only once
 DOWNLOAD = kiwix.Download()
 PULL = ollama.Pull()
+OLLAMA_INSTALL = install.OllamaInstall()
+MEMORY_GB = ollama.total_memory_gb()
 
 
 # ---------------------------------------------------------------------------
@@ -61,11 +65,15 @@ def tool_model(base):
     cached = STATE["tool_model"].get(base)
     if cached:
         return cached
-    if not ollama.has_model(base):
-        return None
-    result = ollama.ensure_tool_model(base)
-    STATE["tool_model"][base] = result
-    return result
+    with TOOL_MODEL_LOCK:
+        cached = STATE["tool_model"].get(base)
+        if cached:
+            return cached
+        if not ollama.has_model(base):
+            return None
+        result = ollama.ensure_tool_model(base)
+        STATE["tool_model"][base] = result
+        return result
 
 
 def wiki_url(path):
@@ -191,8 +199,9 @@ def setup_status():
     ready = bool(w is not None and tm and ost["running"])
     return jsonify(
         ready=ready, version=__version__, edition=EDITION,
-        ollama=ost,
-        model={"base": base, "present": bool(model_present), "installed": bases,
+        ollama=dict(ost, install=OLLAMA_INSTALL.snapshot(), can_install=sys.platform in ("darwin", "win32")),
+        model={"base": base, "present": bool(model_present), "installed": bases, "memory": MEMORY_GB,
+               "options": ollama.model_options(bases, MEMORY_GB),
                "using": tm[0] if tm else None, "tools": tm[1] if tm else None, "pull": pull},
         wiki={"dir": settings["zim_dir"], "flavour": settings["flavour"], "flavours": kiwix.FLAVOURS,
               "current": current, "current_date": w.date if w else None,
@@ -212,14 +221,26 @@ def setup_start_ollama():
     return jsonify(ok=ok)
 
 
+@app.post("/api/setup/ollama/install")
+def setup_install_ollama():
+    """Download and install Ollama (Mac and Windows), then start it; progress shows in the setup status."""
+    OLLAMA_INSTALL.start()
+    return jsonify(ok=True)
+
+
 @app.post("/api/setup/model")
 def setup_model():
-    base = (request.get_json(force=True).get("base") or "").strip()
+    data = request.get_json(force=True) or {}
+    base = (data.get("base") or "").strip()
     if not base:
         return jsonify(error="no model"), 400
-    save_settings(base_model=base, model_chosen=True)
-    if not ollama.has_model(base):
+    if ollama.has_model(base):
+        save_settings(base_model=base, model_chosen=True)
+    elif data.get("download", True):  # a model that isn't here yet becomes the choice once its download starts
+        save_settings(base_model=base, model_chosen=True)
         PULL.start(base)
+    else:
+        return jsonify(error="not installed"), 409
     return jsonify(ok=True)
 
 
@@ -249,10 +270,11 @@ def setup_wiki_download():
             info = kiwix.file_info(name)
         else:
             # resume a half-finished download of this edition before starting anything new
-            parts = [f for f in kiwix.local_files(settings["zim_dir"]) if f.get("partial") and f["size"] > 0
-                     and kiwix.NAME_RE.match(f["name"][:-5] or "")
-                     and kiwix.NAME_RE.match(f["name"][:-5]).group(1) == settings["flavour"]]
-            info = kiwix.file_info(parts[-1]["name"][:-5]) if parts else kiwix.latest(settings["flavour"])
+            # (a damaged .part.corrupt counts too: downloading it again repairs it piece by piece)
+            parts = [n for n in (kiwix.partial_name(f["name"]) for f in kiwix.local_files(settings["zim_dir"])
+                                 if f.get("partial") and f["size"] > 0)
+                     if n and kiwix.NAME_RE.match(n) and kiwix.NAME_RE.match(n).group(1) == settings["flavour"]]
+            info = kiwix.file_info(parts[-1]) if parts else kiwix.latest(settings["flavour"])
     except Exception as e:
         return jsonify(error=_kiwix_error(e), offline=kiwix.is_connection_error(e)), 502
     DOWNLOAD.start(info, settings["zim_dir"], verify=settings.get("verify_download", True),
@@ -313,7 +335,10 @@ def api_search():
     if w is None:
         return not_ready()
     from wikiai.zimwiki import safe_snippet
-    start = int(request.args.get("start", 0))
+    try:
+        start = max(0, int(request.args.get("start", 0)))
+    except ValueError:
+        start = 0
     total, res = w.fulltext(request.args.get("q", ""), 25, start)
     return jsonify(total=total, start=start, results=[
         {"title": r["title"], "url": wiki_url(r["path"]), "snippet": safe_snippet(r["snippet"])} for r in res])
@@ -353,7 +378,10 @@ def home_page():
         return ("<p style='font:16px system-ui;padding:2em'>Wikipedia isn't set up yet. Open Setup.</p>", 404)
     day = dt.date.today()
     if request.args.get("date"):
-        day = dt.date.fromisoformat(request.args["date"])
+        try:
+            day = dt.date.fromisoformat(request.args["date"])
+        except ValueError:
+            return "Not a date (use YYYY-MM-DD).", 400
     try:
         return offline_only(Response(build_home(w, day), mimetype="text/html"))
     except Exception:

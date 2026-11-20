@@ -209,6 +209,28 @@ def looks_like_planning(content):
     return bool(TOOL_TALK_RE.search(content) or PLAN_PHRASE_RE.search(content[:400]))
 
 
+# The last sentence of a reply that is only a plan: "Let's try searching again with more specific keywords."
+PLAN_END_RE = re.compile(
+    r"\b(?:i will|i'll|i need to|i should|i must|i am going to|i'm going to|let me|let's|let us|next,? i)\b"
+    r"[^.!?\n]{0,100}\b(?:search|look|find|read|check|call|try|query)\w*\b[^.!?\n]*[.!:]?\s*$", re.I)
+
+
+def is_unmade_plan(text):
+    """
+    True when a whole reply is a plan to look something up that never made the call: it opens like a plan, ends by
+    saying what it will look up next, and cites nothing. Seen with the real deepseek-r1:8b: "I need to look up the
+    tallest mountain in Africa... Let's try searching again with more specific keywords." An answer that offers
+    more ("I can look this up if you like") isn't one.
+    """
+    t = (text or "").strip()
+    if not t or "[[" in t:
+        return False
+    last = re.split(r"(?<=[.!?])\s+|\n+", t)[-1]
+    if "if you" in last.lower() or last.rstrip().endswith("?"):
+        return False
+    return looks_like_planning(t[:400]) and bool(PLAN_END_RE.search(last))
+
+
 def join_thinking(*parts):
     return "\n\n".join(p for p in parts if p)
 
@@ -285,6 +307,65 @@ def _norm_words(s):
     return " " + re.sub(r"[^\w]+", " ", s.lower()).strip() + " "
 
 
+MAX_APP_READS = 2  # articles the app reads for a question before the model starts (besides the page you're reading)
+NAME_RE = re.compile(r"[A-Z][\w'’\-]*(?:[ \t]+(?:(?:of|the|de|von|van|la|le|du|del|da|upon|on)[ \t]+)?[A-Z0-9][\w'’\-]*)*")
+
+
+def proper_names(text):
+    """
+    Capitalized names in a question, as written: "Tokyo", "Delhi", "Emu War", "Statue of Liberty". A capitalized
+    filler word that opens a sentence ("Compare", "When", "The") is left off.
+    """
+    out = []
+    for m in NAME_RE.finditer(text):
+        words = m.group(0).split()
+        while words and words[0].lower() in STOPWORDS:
+            words.pop(0)
+        if words and len(" ".join(words)) >= 2:
+            out.append(" ".join(words))
+    return list(dict.fromkeys(out))
+
+
+LINK_QUOTES = "\"“”'‘’"
+
+
+def link_titles(answer, titles):
+    """
+    Turn the articles the model read into links when it named them without [[ ]]: as **"Ada Lovelace"**, "Emu War",
+    *Delhi*, or failing that, the first plain mention of the title. Only exact titles of articles that were read;
+    code is left alone. Nothing is removed from the answer except the bold or quotes around a title it links.
+    """
+    titles = sorted({t for t in titles if t and len(t) >= 3}, key=len, reverse=True)
+    if not titles:
+        return answer
+    parts = re.split(r"(```[\s\S]*?```|`[^`\n]*`)", answer)  # odd entries are code: untouched
+
+    def linked(t):
+        return any(re.search(r"\[\[\s*" + re.escape(t) + r"\s*(?:[#|][^\]]*)?\]\]", p) for p in parts[::2])
+
+    q = "[" + LINK_QUOTES + "]"
+    for t in titles:
+        tt = re.escape(t)
+        decorated = re.compile(rf"(?<!\[)(?:\*\*|\*|__)\s*{q}?{tt}{q}?\s*(?:\*\*|\*|__)|{q}\**{tt}\**{q}")
+        for i in range(0, len(parts), 2):
+            parts[i] = decorated.sub(f"[[{t}]]", parts[i])
+        if linked(t):
+            continue
+        plain = re.compile(rf"(?<![\w\[|#]){tt}(?![\w\]])")
+        for i in range(0, len(parts), 2):
+            outside = re.split(r"(\[\[[^\]]*\]\])", parts[i])  # not inside another link
+            done = False
+            for j in range(0, len(outside), 2):
+                new, n = plain.subn(f"[[{t}]]", outside[j], count=1)
+                if n:
+                    outside[j], done = new, True
+                    break
+            parts[i] = "".join(outside)
+            if done:
+                break
+    return "".join(parts)
+
+
 class Session:
     """One question: runs the tool loop and yields UI events."""
 
@@ -311,6 +392,8 @@ class Session:
         self.fell_back = False   # switched to tools described in the prompt
         self.nudge = False       # the model sent an empty reply: ask it to go on
         self.empty_replies = 0
+        self.unmade_plan = None  # its whole reply was a plan to look something up, without the call: ask for it
+        self.plan_retries = 0
         self.recreated = False   # the app's tool-enabled copy had been deleted and was made again
         self._ids = set()
 
@@ -398,9 +481,9 @@ class Session:
         if self.describe_tools:
             system += prompts.PROMPTED_TOOLS.format(tools="\n".join(json.dumps(t) for t in TOOLS))
         msgs = [{"role": "system", "content": system}]
-        for h in self.history[-4:]:
-            if h.get("q") and h.get("a"):
-                msgs += [{"role": "user", "content": h["q"]}, {"role": "assistant", "content": h["a"]}]
+        # Questions that got no answer are in the history only to find what a follow-up is about.
+        for h in [h for h in self.history if h.get("q") and h.get("a")][-4:]:
+            msgs += [{"role": "user", "content": h["q"]}, {"role": "assistant", "content": h["a"]}]
         question = self.question
         if self.page_path:
             e = w.entry(self.page_path)
@@ -440,6 +523,10 @@ class Session:
         final_only = self.tool_calls >= self.max_steps
         if final_only:
             msgs.append({"role": "user", "content": FINAL_ONLY})
+        elif self.unmade_plan:
+            how = prompts.PLAN_HOW_NATIVE if self.mode == "native" else prompts.PLAN_HOW_PROMPTED
+            msgs += [{"role": "assistant", "content": self.unmade_plan},
+                     {"role": "user", "content": prompts.PLAN_NOT_MADE.format(how=how)}]
         elif self.nudge:
             msgs.append({"role": "user", "content": prompts.CONTINUE})
         msgs = self.trim(msgs)
@@ -509,10 +596,25 @@ class Session:
             if len(t.strip()) >= 3 and t in named and hit["title"] not in self.read:
                 if best is None or len(t.split()) > len(_norm_words(best["title"]).split()):
                     best = hit
+        chosen = []
         if best:
             in_question = _norm_words(best["title"]) in _norm_words(self.question)
+            chosen.append(best["title"])
             yield "read_article", {"title": best["title"]}, (
                 "an article named in your question" if in_question else "what the conversation is about"), False
+        # A question about several things ("Compare Tokyo and Delhi") names several articles: read those too, so the
+        # answer doesn't rest on one article and a guess. Names inside a title already read don't count again
+        # ("Internet" after "History of the Internet").
+        for name in proper_names(self.question):
+            if len(chosen) >= MAX_APP_READS:
+                break
+            if any(_norm_words(name) in _norm_words(t) for t in chosen):
+                continue
+            e = self.wiki.exact_title(name)
+            if e is None or e.title in self.read or e.title in chosen:
+                continue
+            chosen.append(e.title)
+            yield "read_article", {"title": e.title}, "an article named in your question", False
 
     # -- main loop ------------------------------------------------------------
     def _fall_back(self):
@@ -619,9 +721,11 @@ class Session:
                 if not calls and not strip_tool_text(content):
                     calls = parse_text_tool_calls(thought)[-1:]  # an empty reply with the call left in its thinking
 
-            if not calls and not raw.strip() and not thinking_field.strip() and not cut_off:
-                # The model sent nothing at all: no thinking, no text, no call.
-                if self.mode == "native" and self.rounds and not self.fell_back:
+            nothing = not raw.strip() and not thinking_field.strip()
+            if not calls and not cut_off and (nothing or (not content.strip() and not final_only)):
+                # No answer and no call: either nothing at all, or only thinking (Qwen 3.5 sometimes thinks "let me
+                # search..." or even drafts the answer in its thinking, then stops). The thinking stays in Thinking.
+                if nothing and self.mode == "native" and self.rounds and not self.fell_back:
                     # It went silent on lookup results sent as tool messages, which its chat template evidently
                     # can't carry. Send the same exchange again as plain text.
                     log.warning("%s sent nothing after tool results; switching to plain-text lookups", self.model)
@@ -632,6 +736,10 @@ class Session:
                     self.nudge = True
                     time.sleep(0.3 * self.empty_replies)
                     continue
+            # It replied, so the "you sent an empty reply" message is no longer true: don't send it again (it would
+            # otherwise follow every later round of results and bury the reminder of the question).
+            self.nudge = False
+            self.unmade_plan = None
 
             if calls and not final_only:
                 # What it wrote before the call (its plan) goes to Thinking. Text after a call, like a summary of
@@ -658,9 +766,25 @@ class Session:
             # The model answered (with or without calling tools itself). Nothing it wrote is thrown away: a plan
             # written above an "Answer:" heading moves to Thinking, and the rest is the answer as it is.
             preamble, answer = split_answer_heading(strip_tool_text(content))
+            if not final_only and not cut_off and is_unmade_plan(answer):
+                # The whole reply was a plan to look something up, and the call never came. A plan never shows as
+                # the answer: it goes to Thinking, and the model is asked (twice at most) to make the call or answer.
+                think_all = join_thinking(thought, preamble, answer)
+                if think_all != sent_think:
+                    yield think_event(think_all, sent_think)
+                if last_draft:
+                    yield ev(t="draft", text="")
+                if self.plan_retries < 2:
+                    self.plan_retries += 1
+                    self.unmade_plan = answer
+                    log.info("%s only described a lookup; asking it to make the call or answer", self.model)
+                    continue
+                thought, preamble, answer = think_all, "", ""  # already in Thinking; a notice replaces the answer
             think_all = join_thinking(thought, preamble)
             if think_all != sent_think:
                 yield think_event(think_all, sent_think)
+            if answer:  # the model's own answer (not a notice): link the articles it read but didn't cite as links
+                answer = link_titles(answer, self.read)
             if cut_off and answer:
                 answer += "\n\n" + prompts.CUT_OFF_NOTE
             elif not answer:
