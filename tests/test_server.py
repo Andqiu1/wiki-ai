@@ -180,9 +180,39 @@ def test_picking_a_model_that_isnt_downloaded_downloads_nothing(app, monkeypatch
 
 def test_model_options_say_what_fits_this_computer():
     opts = {o["name"]: o for o in ollama.model_options(["deepseek-r1:8b", "llama3:8b", "deepseek-r1-wiki:8b"], 16)}
-    assert opts["deepseek-r1:8b"]["installed"] and opts["deepseek-r1:8b"]["suggested"]
+    assert opts["deepseek-r1:8b"]["installed"] and opts["qwen3.5:9b"]["suggested"]  # best in devtools/eval.py
+    assert sum(o["suggested"] for o in opts.values()) == 1
+    mid = {o["name"]: o for o in ollama.model_options([], 12)}
+    assert mid["deepseek-r1:7b"]["suggested"] and not mid["qwen3.5:9b"]["fits"]
     assert not opts["deepseek-r1:14b"]["fits"] and opts["deepseek-r1:1.5b"]["fits"]
     assert "llama3:8b" in opts and "deepseek-r1-wiki:8b" not in opts  # the app's own copy isn't a choice
     small = {o["name"]: o for o in ollama.model_options([], 8)}
     assert small["deepseek-r1:1.5b"]["suggested"] and not small["deepseek-r1:8b"]["fits"]
     assert all(o["fits"] for o in ollama.model_options([], None))  # memory unknown: don't warn
+
+
+def _status_with(monkeypatch, models, memory):
+    monkeypatch.setattr(ollama, "version", lambda: "0.40.16")
+    monkeypatch.setattr(ollama, "list_models", lambda: list(models))
+    monkeypatch.setattr(ollama, "has_model", lambda name: name in models)
+    monkeypatch.setattr(server, "MEMORY_GB", memory)
+
+
+def test_fresh_install_starts_on_the_model_suggested_for_this_computer(app, monkeypatch):
+    _status_with(monkeypatch, [], 16)
+    app.get("/api/setup/status")
+    assert load_settings()["base_model"] == "qwen3.5:9b"
+    _status_with(monkeypatch, [], 8)
+    app.get("/api/setup/status")
+    assert load_settings()["base_model"] == "deepseek-r1:1.5b"
+
+
+def test_a_model_already_in_use_or_picked_is_kept(app, monkeypatch):
+    _status_with(monkeypatch, ["deepseek-r1:8b"], 16)  # set up with an earlier version
+    app.get("/api/setup/status")
+    assert load_settings()["base_model"] == "deepseek-r1:8b"
+    from wikiai.paths import save_settings
+    save_settings(base_model="deepseek-r1:14b", model_chosen=True)  # picked, not downloaded yet
+    _status_with(monkeypatch, [], 16)
+    app.get("/api/setup/status")
+    assert load_settings()["base_model"] == "deepseek-r1:14b"

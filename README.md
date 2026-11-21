@@ -4,7 +4,7 @@ An offline English Wikipedia with a local AI next to it, as a desktop app for Ma
 
 - **Left:** read and search an offline copy of Wikipedia (a Kiwix ZIM file), starting from a Wikipedia-style
   Main Page.
-- **Right:** ask DeepSeek-R1, running on your own computer through [Ollama](https://ollama.com). It looks things
+- **Right:** ask a local AI (Qwen 3.5 or DeepSeek-R1), running on your own computer through [Ollama](https://ollama.com). It looks things
   up in that Wikipedia with tool calls, shows every search and every article it read, and cites its sources
   (point at a citation to see the passage it rests on).
   Conversations are saved in History.
@@ -33,9 +33,11 @@ needed beforehand.
    Applications folder in your home folder, so it's in Launchpad and Spotlight; Windows: desktop and Start menu)
    and starts the app.
 3. **Finish on the Setup screen** that opens: pick an AI model and download it, then pick a Wikipedia size and
-   download it. The suggested model is DeepSeek-R1 8B (about 5 GB, for 16 GB of memory); Setup also offers a
-   higher-precision 8B and the older 14B for 24 GB or more, smaller ones for computers with less memory, and
-   Qwen 3.5 9B. You can download several and switch between them next to the Ask box. The Wikipedia download takes hours for the big editions; you can pause it,
+   download it. On a computer with 16 GB of memory or more the suggested model is Qwen 3.5 9B (about 7 GB), which
+   answered all 23 of the app's test questions correctly and fastest; DeepSeek-R1 8B (about 5 GB) got 21 of 23.
+   Setup also offers a higher-precision DeepSeek 8B and the older 14B for 24 GB or more, and smaller DeepSeek models
+   for computers with less memory (it suggests one). You can download several and switch between them next to the
+   Ask box. The Wikipedia download takes hours for the big editions; you can pause it,
    quit, and resume later. Keep the computer plugged in and awake (a Mac keeps itself awake while the app is
    downloading, but closing a laptop lid still puts it to sleep).
 

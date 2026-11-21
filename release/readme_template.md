@@ -91,6 +91,8 @@ How the tool calls reach DeepSeek depends on your Ollama version:
 
 deepseek-r1:8b is the newer model (distilled from DeepSeek-R1-0528) and should be better at calling tools than the 14B, which rarely makes a clean tool call; with the 14B, the app's own lookups ("Search for me first") do much of the work.
 
+Qwen 3.5 9B (`qwen3.5:9b`, the suggested model on computers with 16 GB of memory or more) isn't a DeepSeek model. Ollama passes its tool calls through directly ("Ready, native tool calls"), and in the app's own tests it answered all 23 questions correctly, looked things up by itself far more often, and was faster (about 50 seconds an answer on a 16 GB Mac, against about 70 for deepseek-r1:8b, which got 21 right).
+
 ## What the model is told
 
 Every request starts with a system message that explains:

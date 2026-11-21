@@ -181,6 +181,12 @@ def setup_status():
         adopt_existing_model(bases)
         settings = load_settings()
     base = settings["base_model"]
+    if ost["running"] and not settings.get("model_chosen") and not ollama.has_model(base):
+        # Nothing picked and nothing to use yet (a fresh install): start from the model suggested for this computer.
+        pick = next((o["name"] for o in ollama.model_options(bases, MEMORY_GB) if o["suggested"]), None)
+        if pick and pick != base:
+            settings = save_settings(base_model=pick)
+            base = pick
     pull = PULL.snapshot()
     model_present = ost["running"] and ollama.has_model(base)
     tm = None

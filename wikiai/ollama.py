@@ -200,8 +200,14 @@ def is_tool_variant(name):
 # size: download in GB (Ollama registry, 2026-11-20). memory: the computer's memory (GB) it needs to run well with
 # the app's 16k context; on a Mac the GPU gets only about two thirds to three quarters of it.
 MODEL_CHOICES = [
-    {"name": "deepseek-r1:8b", "label": "DeepSeek-R1 8B", "size": 5.2, "memory": 16, "recommended": True,
-     "note": "The best DeepSeek model for this app: DeepSeek-R1-0528 distilled onto Qwen3, trained to make tool calls."},
+    # On Apple silicon Ollama downloads its MLX build of this one (7.6 GB, about 8.6 GB in memory).
+    {"name": "qwen3.5:9b", "label": "Qwen 3.5 9B (not DeepSeek)", "recommended": True,
+     "size": 7.6 if sys.platform == "darwin" and os.uname().machine == "arm64" else 6.6, "memory": 16,
+     "note": "The best model in the app's own tests (23 of 23 questions right, about 50 seconds an answer on a "
+             "16 GB Mac): it looks things up by itself far more than DeepSeek. Made by Alibaba's Qwen team."},
+    {"name": "deepseek-r1:8b", "label": "DeepSeek-R1 8B", "size": 5.2, "memory": 16,
+     "note": "The best DeepSeek model for this app: DeepSeek-R1-0528 distilled onto Qwen3. In the app's tests it "
+             "got 21 of 23 right and took about 70 seconds an answer, mostly relying on the app's own lookups."},
     {"name": "deepseek-r1:8b-0528-qwen3-q8_0", "label": "DeepSeek-R1 8B, higher precision", "size": 8.9, "memory": 24,
      "note": "The same model with more exact weights (8-bit instead of 4-bit): a little more accurate, a little slower."},
     {"name": "deepseek-r1:14b", "label": "DeepSeek-R1 14B (older)", "size": 9.0, "memory": 24,
@@ -210,11 +216,6 @@ MODEL_CHOICES = [
      "note": "Older and weaker than the 8B, a little lighter."},
     {"name": "deepseek-r1:1.5b", "label": "DeepSeek-R1 1.5B (tiny)", "size": 1.1, "memory": 8,
      "note": "For computers with 8 GB of memory. Fast, but often gets things wrong."},
-    # On Apple silicon Ollama downloads its MLX build of this one (7.6 GB, about 8.6 GB in memory).
-    {"name": "qwen3.5:9b", "label": "Qwen 3.5 9B (not DeepSeek)",
-     "size": 7.6 if sys.platform == "darwin" and os.uname().machine == "arm64" else 6.6, "memory": 16,
-     "note": "A newer model from Alibaba's Qwen team that scores much higher on tool-calling tests than the "
-             "DeepSeek distills."},
 ]
 
 
@@ -255,9 +256,10 @@ def model_options(installed, memory=None):
         if _norm(m) not in known and not is_tool_variant(m):
             out.append({"name": m, "label": m, "size": None, "memory": None, "note": "", "installed": True,
                         "fits": True})
-    fitting = [o for o in out if o.get("memory") and o["fits"] and o["name"].startswith("deepseek-r1")]
+    # The recommended model where it fits (scored best in devtools/eval.py), else the largest DeepSeek that fits.
+    fitting = [o for o in out if o.get("memory") and o["fits"]]
     best = next((o for o in fitting if o.get("recommended")), None) or \
-        max(fitting, key=lambda o: o["memory"], default=None)
+        max((o for o in fitting if o["name"].startswith("deepseek-r1")), key=lambda o: o["memory"], default=None)
     for o in out:
         o["suggested"] = best is not None and o["name"] == best["name"]
     return out

@@ -28,7 +28,7 @@ Optional: deepseek-r1:8b (5.2 GB) is faster and better at tool calls. Pick it in
   START_NOTES="""Then the app window opens on the **Setup** screen:
 
 1. **Ollama**: runs the AI model. The installer already installed it; if not, click Install Ollama.
-2. **AI model**: pick one and click Download. DeepSeek-R1 8B (5.2 GB) is suggested for 16 GB of memory; Setup says what each one needs.
+2. **AI model**: pick one and click Download. Qwen 3.5 9B (about 7 GB) is suggested for 16 GB of memory or more (it did best in the app's tests); Setup says what each one needs and suggests a smaller DeepSeek model for less memory.
 3. **English Wikipedia**: the app finds the newest snapshot on Kiwix and downloads it into `~/Wikipedia` (Windows: `C:\\Users\\<you>\\Wikipedia`).
    - You can pause and resume.
    - It picks up again after a crash or a dropped connection.

@@ -103,7 +103,8 @@ Where things live on a user's machine:
 | Settings, chats, logs | `~/Library/Application Support/WikiAI` (`logs/wikiai.log`) | `%LOCALAPPDATA%\WikiAI` |
 | Models | `~/.ollama/models` | `%USERPROFILE%\.ollama\models` |
 
-settings.json keys (defaults in `paths.py`): `zim_dir`, `base_model` (deepseek-r1:8b), `flavour` (maxi),
+settings.json keys (defaults in `paths.py`): `zim_dir`, `base_model` (deepseek-r1:8b; a fresh install switches
+to the model Setup suggests, Qwen 3.5 9B on 16 GB+), `flavour` (maxi),
 `num_ctx` (16384), `max_steps` (6 model tool calls per question), `verify_download`, `model_chosen`,
 `folder_chosen`, `adopted`.
 
@@ -226,7 +227,7 @@ prompt tokens and seconds, output tokens and seconds) and the log has a line per
   numbered plan ("I will use the search_wikipedia tool..."), lists calls as ```json blocks, and then writes an
   "Answer:" about articles it never read. Everything in agent.py about loose calls, plans and answer headings
   exists because of it. The app's own lookups ("Search for me first") matter most with this model.
-- **deepseek-r1:8b** (distilled from R1-0528 onto Qwen3, trained with function calling) is the recommended
+- **deepseek-r1:8b** (distilled from R1-0528 onto Qwen3, trained with function calling) is the best DeepSeek
   model and makes real tool calls far more often.
 - **Real 8b run (2026-11-18, the second Mac, 16 GB, Ollama 0.40.16, nopic 2026-06, prompted mode):** five
   questions, 1-3 minutes each, no errors, no `<think>` or tool-call text in any answer. With "Search for me first"
@@ -241,7 +242,7 @@ prompt tokens and seconds, output tokens and seconds) and the log has a line per
   Also seen: with "Search for me first" off, one reply was only a plan ("I should search again with keywords like
   'Mount Kilimanjaro height'... Let's try searching again") with no call, and it was shown as the answer. The
   owner chose (2026-11-19) to retry with a message: see `is_unmade_plan` under Recovery.
-- **Model choices (2.6.0, `ollama.MODEL_CHOICES`):** deepseek-r1:8b (default), deepseek-r1:8b-0528-qwen3-q8_0
+- **Model choices (2.6.0, `ollama.MODEL_CHOICES`; Qwen suggested since 2.7.0, see "Scoring"):** deepseek-r1:8b, deepseek-r1:8b-0528-qwen3-q8_0
   (same model, 8-bit, 24 GB+), deepseek-r1:14b (older, 24 GB+), deepseek-r1:7b (older), deepseek-r1:1.5b (8 GB
   computers), qwen3.5:9b (not DeepSeek; much better published tool-calling scores).
   Sizes from the Ollama registry on 2026-11-20; on Apple silicon Ollama 0.40 downloads qwen3.5:9b's MLX build
@@ -401,6 +402,8 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Hovering a citation shows the passage it rests on (`sources` in the final event).
   - Repeated citations in one sentence dropped; "it"/"there" follow-ups find their subject.
   - Downloads wait out a sleeping Mac and say so; Setup asks to keep the lid open.
+  - Qwen 3.5 9B is the suggested model on 16 GB+ (23/23 in the scoring, against 21/23 for DeepSeek 8B), and a
+    fresh install starts on it.
 
 ## Scoring (devtools/eval.py)
 
@@ -413,7 +416,21 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   the Emu War answer said when but not clearly how it ended; "Ada Lovelace's father" was answered as "George
   Byron, a Member of Parliament", made up (the articles read say Lord Byron, the poet). Three answers cited a
   different article than expected (gold, Japan, sky) but had the facts.
-- **2.7.0 code, both models:** being run; add the results here.
+- **2.7.0 code (2026-11-20):**
+  - deepseek-r1:8b: 21/23 again. On the 21 questions timed in both runs: prompts 9% fewer tokens, 19% less time
+    reading them; median answer 83 s → 70 s. (Two answers took about 2 hours each: the Mac slept during the run.)
+    Byron now right (Lord Byron, poet). New failure: "Why is the sky blue?" the app's lookup reads "Sky blue" (the
+    colour) and the 8b honestly said that article doesn't explain it, without searching further (2.6.0 got the
+    same article and answered from memory). The Emu War answer still gives dates but not clearly how it ended.
+  - qwen3.5:9b: 23/23, no leaks or notices, median 49 s (23-187 s). It made 20 lookups of its own (the 8b: 4),
+    e.g. searching "Rayleigh scattering" after the "Sky blue" article didn't explain. Reads more (8,500 prompt
+    tokens a question on average, read at about 250 tokens/s) but writes far less thinking (370 tokens at about
+    12/s).
+  - **Decision:** Qwen 3.5 9B is now the suggested model wherever it fits (16 GB+; `recommended` in
+    `MODEL_CHOICES`, listed first), and a fresh install starts on the suggested model (`setup_status`: only while
+    nothing is chosen and the current base isn't installed, so existing setups keep their model). Below 16 GB the
+    largest DeepSeek that fits is suggested. The app is still built around DeepSeek's quirks, and DeepSeek stays
+    one click away; the owner's rules about DeepSeek (real tool calls, lists of articles) hold for every model.
 - Ideas the numbers point to: thinking is most of the time, so a "think less" option (Ollama's `think: false`
   where the model supports it) would be the biggest speed-up, at some cost in accuracy; untested.
 
