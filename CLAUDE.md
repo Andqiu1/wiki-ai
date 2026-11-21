@@ -2,7 +2,7 @@
 
 Everything a new session needs to keep working on this project: what it is, how it's built, what has been
 learned about DeepSeek, Ollama and Kiwix the hard way, how to test and release, and what's still open.
-Last updated 2026-11-18, at version 2.6.0.
+Last updated 2026-11-20, at version 2.7.0.
 
 ## What it is
 
@@ -76,7 +76,8 @@ wikiai/                 the app (a Python package; run with `python -m wikiai`)
   edition.txt           "clean" or "existing" (set by release/package.py)
   web/index.html        the whole UI (HTML, CSS, JS in one file)
 tests/                  pytest suite (shipped to users too; no Ollama or internet needed)
-devtools/               developer checks: mock Ollama, end-to-end, browser UI checks, replay, template tools
+devtools/               developer checks: mock Ollama, end-to-end, browser UI checks, replay, template tools,
+                        eval.py (scores real models on eval_questions.json)
 release/                package.py, editions.py, readme_template.md (the user-facing README)
 build/                  PyInstaller scripts for a standalone .app / .exe
 .github/workflows/      GitHub Actions: runs the tests, then builds the Mac and Windows apps
@@ -392,10 +393,34 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Setup offers six models with sizes and memory needs, and picking one no longer starts a download by itself.
   - Qwen 3.5 9B tested: a reply that is only thinking is asked again, and a follow-up after an unanswered
     question still finds its subject.
+- **2.7.0:**
+  - `devtools/eval.py`: real models scored on questions with known answers; token counts and timings per answer
+    (final event `usage`, and the log).
+  - Articles read for the question (infobox, introduction, matching sections), no disambiguation pages read by
+    the app, and no doubled tool description for native-tool models: prompts 16-30% shorter.
+  - Hovering a citation shows the passage it rests on (`sources` in the final event).
+  - Repeated citations in one sentence dropped; "it"/"there" follow-ups find their subject.
+  - Downloads wait out a sleeping Mac and say so; Setup asks to keep the lid open.
+
+## Scoring (devtools/eval.py)
+
+23 questions in `devtools/eval_questions.json`, on the second Mac (16 GB, Ollama 0.40.16, nopic 2026-06).
+
+- **deepseek-r1:8b, 2.6.0 code (2026-11-20):** 21/23 passed, no leaks or notices, about 85 s per answer
+  (45-139 s). Prompts of 2,200-6,600 tokens took 7-55 s to read (about 150 tokens/s); writing ran at about
+  10 tokens/s, and the thinking makes up most of it (320-1,100 tokens), so writing is the larger half of the
+  time. It made its own lookups only where "Search for me first" was off (3 questions, one call each). Failures:
+  the Emu War answer said when but not clearly how it ended; "Ada Lovelace's father" was answered as "George
+  Byron, a Member of Parliament", made up (the articles read say Lord Byron, the poet). Three answers cited a
+  different article than expected (gold, Japan, sky) but had the facts.
+- **2.7.0 code, both models:** being run; add the results here.
+- Ideas the numbers point to: thinking is most of the time, so a "think less" option (Ollama's `think: false`
+  where the model supports it) would be the biggest speed-up, at some cost in accuracy; untested.
+
 
 ## Testing
 
-- `python -m pytest -q tests` (about 200 tests, 30 s; no Ollama, no internet). Must pass before any release.
+- `python -m pytest -q tests` (about 230 tests, 30 s; no Ollama, no internet). Must pass before any release.
   - `conftest.py`: `zim_path`/`wiki` fixtures (a small ZIM from `make_zim.py`), `fake_model` (scripted
     replies, records every request), `stream(content, thinking, calls, size, done_reason)` to script one
     streamed reply, and per-test settings folders.
@@ -403,7 +428,8 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
     Analytical Engine, Main Page, date pages, Long Article (12 topics), Internet / History of the Internet,
     Mercury disambiguation, Emu / Emu War / Emu Plains / Sydney, and more.
   - `fake_kiwix.py`: a fake download.kiwix.org with mirrors, meta4, torrent and sha256, plus failure modes
-    (`bad_redirect`, `missing`, `no_meta4`, `block_default_ua`, `drop_once`, `rate`).
+    (`bad_redirect`, `missing`, `no_meta4`, `block_default_ua`, `drop_once`, `rate`) and mirror behaviours
+    (good, corrupt, short, wrongstart, ignore_range, missing, unreachable).
   - Test files: test_agent (the loop, parsing, thinking, recovery; many tests replay real model replies from
     screenshots), test_server, test_ollama (against a tiny fake Ollama HTTP server), test_zimwiki, test_kiwix,
     test_template, test_install (shortcut, launchers' line endings and executable bits).
@@ -421,7 +447,8 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
 1. Bump `wikiai/__init__.py`; update `release/readme_template.md`. Its placeholders `{VERSION}`, `{FOLDER}`,
    `{EDITION_NAME}`, `{MODEL_RM}`, `{EDITION_INTRO}`, `{START_NOTES}` and `{UPGRADE_SECTION}` are filled from
    `release/editions.py`.
-2. Run the checks (pytest, devtools/e2e_check.py, devtools/ui_checks.py).
+2. Run the checks (pytest, devtools/e2e_check.py, devtools/ui_checks.py), and on the Mac devtools/eval.py with
+   the default model when prompts or the question loop changed (compare with "Scoring").
 3. `python release/package.py` → `dist-release/wiki-ai-2-keep-existing.zip` and `wiki-ai-2-clean-install.zip`.
    These are copies without devtools/, release/ or CLAUDE.md, with `wikiai/edition.txt` set and README.md
    generated. Run `python devtools/e2e_check.py dist-release/wiki-ai-2-keep-existing` on the result.
