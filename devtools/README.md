@@ -29,5 +29,21 @@ python release/package.py
 python devtools/e2e_check.py dist-release/wiki-ai-2-keep-existing
 ```
 
+## Scoring real models: `eval.py`
+
+The one tool here that needs the real thing (Ollama with the models, and a Wikipedia in `~/Wikipedia`):
+
+```bash
+python devtools/eval.py --model deepseek-r1:8b --model qwen3.5:9b
+python devtools/eval.py --model qwen3.5:9b --only emu,africa
+```
+
+It starts the app with its own settings folder, asks every question in `eval_questions.json` (facts the answer must
+contain, articles it should link, follow-ups, questions the model has to look up itself, one that can't be
+answered), and prints PASS/FAIL per question with the time, the model's own lookups and the tokens read and written
+(from Ollama's timings, also in the app's log after every answer), then a summary per model. Everything, answers
+included, is saved as JSON. About 20 questions take 30-40 minutes per model on a 16 GB Mac. Run it before and after
+any change to prompts, lookups or the question loop, and when choosing the default model.
+
 With a real Ollama running (on the Mac), the app itself is the best check: `python -m wikiai --browser` and ask
 questions; the line under each answer says which model, how many tool calls, how they were made and the version.

@@ -187,6 +187,24 @@ first, the shared page last.
 hits. libzim's full-text search needs every word to match, so `Session.search` loosens a query with no matches
 step by step.
 
+**Reading for the question** (`zimwiki.read_for_model(..., focus=)`, 2.7.0): every article read (the app's and the
+model's) gets the question's keywords as `focus`. The model then gets the infobox (1,200 characters), the
+introduction (2,000) and the sections that mention those words most (a word in the heading counts 4), up to 4,500
+characters in article order, then the names of the other main sections. With no keyword in any section it reads
+as before (6,000 characters from the top). The app never reads a disambiguation page itself (`is_disambiguation`:
+"may refer to" in the opening). On the real snapshot this cut prompts by 16-30%.
+
+**After the answer:** `link_titles` links read articles named without [[ ]], then `dedupe_links` drops a citation
+that repeats a link made earlier in the same sentence ("[[Tokyo]]: 14 million [[Tokyo]]"). `source_passages`
+finds, for every [[link]] in order, the passage of what the model was given (read text, else the search snippet)
+that best matches the sentence citing it (shared words, numbers count 3); the final event carries them as
+`sources` and the UI shows the passage when the user hovers the link (none when nothing matches: a hint that the
+sentence isn't in the article). Follow-ups: he/she/they always, and "it"/"its"/"there" (not "is there"/"there
+are") when the question has at most two keywords of its own and no names (`refers_back`).
+
+**Timing:** `chat_stream` passes Ollama's token counts and durations on; the final event has `usage` (steps,
+prompt tokens and seconds, output tokens and seconds) and the log has a line per answer.
+
 ## DeepSeek and Ollama: what was learned
 
 - **Older Ollama (Go templates):** the stock deepseek-r1 templates have no tool support, so Ollama refuses
@@ -283,7 +301,10 @@ reconnects without checking them, trusted server-reported sizes, never checked a
   refetches only bad pieces. Setup shows "Repair download" for a `.part.corrupt`;
 - locks `<part>.lock` (fcntl / msvcrt) so a second window gets an error instead of writing the same file;
 - keeps the computer awake: NSProcessInfo activity on Mac (falls back to `caffeinate`), SetThreadExecutionState
-  on Windows. A closed MacBook lid still sleeps;
+  on Windows. A closed MacBook lid still sleeps: when connections fail and the wall clock has run ahead of
+  `time.monotonic()` (which stops while a Mac sleeps; `_asleep_since`), the download waits `SLEEP_GRACE` (2 min)
+  for the Wi-Fi instead of stopping, and if it never comes back says the computer slept
+  (`DOWNLOAD_SLEPT_MESSAGE`). Setup shows "keep the lid open" while downloading. Not detectable on Windows;
 - still checks the whole-file SHA-256 at the end;
 - without piece hashes (no meta4), streams as before but checks the 206 offset and size, and pins reconnects to
   the mirror the redirect chose.
@@ -386,6 +407,8 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Test files: test_agent (the loop, parsing, thinking, recovery; many tests replay real model replies from
     screenshots), test_server, test_ollama (against a tiny fake Ollama HTTP server), test_zimwiki, test_kiwix,
     test_template, test_install (shortcut, launchers' line endings and executable bits).
+- `devtools/eval.py` scores real models on `devtools/eval_questions.json` (facts, links, leaks, notices, time,
+  tokens). See "Scoring" below for results.
 - `devtools/` (see its README): `e2e_check.py` (five Ollama setups end to end), `ui_checks.py` (Playwright),
   `replay.py` (paste a reply from a screenshot and see what the app does with it), `exit_check.py`, template
   tools, `offline.sh`.

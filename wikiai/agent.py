@@ -38,6 +38,25 @@ briefly short write make get read reading one ones thanks thank compare comparis
 between versus vs define definition meaning mean means happened happen""".split())
 # A follow-up like "when was she born?" refers back to the conversation's subject
 PERSONAL_PRONOUNS = {"he", "she", "him", "her", "his", "hers", "they", "them", "their", "theirs"}
+# "there" as in "how many people live there?", not "is there" / "there are"
+BE_WORDS = {"is", "are", "was", "were", "be", "been", "has", "have", "had", "will", "would", "might", "may", "can",
+            "could", "must", "should", "isn't", "aren't", "wasn't", "weren't"}
+
+
+def refers_back(question):
+    """A follow-up that leans on the earlier questions: "when was she born?", "who designed it?", "who lives there?"."""
+    q = question.lower()
+    words = re.findall(r"[a-z']+", q)
+    if set(words) & PERSONAL_PRONOUNS:
+        return True
+    if len(keywords(question)) > 2 or proper_names(question):
+        return False  # "it" and "there" then point inside the question ("the tallest mountain ... how high is it?")
+    if {"it", "its"} & set(words):
+        return True
+    for i, w in enumerate(words):
+        if w == "there" and not (i and words[i - 1] in BE_WORDS) and not (i + 1 < len(words) and words[i + 1] in BE_WORDS):
+            return True
+    return False
 
 TOOLCALL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
 TOOLCALL_BLOCK_RE = re.compile(r"<tool_call>(.*?)(?:</tool_call>|$)", re.S)  # closed, or still open at the end
@@ -366,6 +385,109 @@ def link_titles(answer, titles):
     return "".join(parts)
 
 
+CITE_RE = re.compile(r"\[\[\s*([^\]|#]+?)\s*(#[^\]|]*)?(\|[^\]]*)?\]\]")
+CODE_SPLIT_RE = re.compile(r"(```[\s\S]*?```|`[^`\n]*`)")  # odd entries after a split are code
+
+
+def dedupe_links(answer):
+    """
+    Drop a citation that repeats a link made earlier in the same sentence: "[[Tokyo]]: 14 million (2025) [[Tokyo]]"
+    becomes "[[Tokyo]]: 14 million (2025)". Only a citation is dropped ([[X]] before punctuation, another link or the
+    end of the line), never a link that is part of the sentence's wording.
+    """
+    parts = CODE_SPLIT_RE.split(answer)
+    for i in range(0, len(parts), 2):
+        lines = parts[i].split("\n")
+        for k, line in enumerate(lines):
+            out, pos, seen = [], 0, set()
+            for m in CITE_RE.finditer(line):
+                between = line[pos:m.start()]
+                if re.search(r"[.!?](\s|$)", between):
+                    seen = set()  # a new sentence
+                key = (m.group(1).lower(), (m.group(2) or "").lower())
+                is_citation = re.match(r"\s*([.,;:!?)]|\[\[|$)", line[m.end():])
+                if key in seen and is_citation and not m.group(3):
+                    out.append(between.rstrip(" "))
+                else:
+                    out.append(between + m.group(0))
+                    seen.add(key)
+                pos = m.end()
+            out.append(line[pos:])
+            lines[k] = "".join(out)
+        parts[i] = "\n".join(lines)
+    return "".join(parts)
+
+
+NUMBER_RE = re.compile(r"\d[\d,.]*\d|\d")
+SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\[*\"(])")
+
+
+def _stems(text):
+    words = (re.sub(r"'s$", "", w) for w in re.findall(r"[\w'\-]+", text.lower()))
+    return {re.sub(r"(ies|es|s|ing|ed)$", "", w) if len(w) > 4 else w
+            for w in words if w not in STOPWORDS and len(w) > 2 and not w.isdigit()}
+
+
+def _numbers(text):
+    return {n.replace(",", "").rstrip(".") for n in NUMBER_RE.findall(text)}
+
+
+def _passages(text):
+    """What the model was given, cut into passages of a sentence or two (infobox rows on their own)."""
+    out = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line or line.startswith(("Article:", "Other sections", "Infobox:", "[", "No exact matches")) \
+                or re.match(r"^=+ .* =+$", line):
+            continue
+        line = re.sub(r"^\d+\. ", "", line)  # a numbered search result
+        sentences = SENTENCE_END_RE.split(line)
+        chunk = ""
+        for sent in sentences:
+            if chunk and len(chunk) + len(sent) > 320:
+                out.append(chunk)
+                chunk = ""
+            chunk = (chunk + " " + sent).strip()
+        if chunk:
+            out.append(chunk)
+    return out
+
+
+def source_passages(answer, texts):
+    """
+    For every [[Title]] in the answer, in order: [title, passage], where the passage is the part of what the model
+    was given about that article that best matches the sentence citing it, or None when nothing matches well.
+    Shown when the user hovers a citation, so a fact can be checked against the article at a glance.
+    """
+    out = []
+    cache = {}
+    for part in CODE_SPLIT_RE.split(answer)[::2]:
+        for line in part.split("\n"):
+            for m in CITE_RE.finditer(line):
+                title = m.group(1).strip()
+                # the sentence this link is in (and, for a link that opens a line like "[[Tokyo]]: 14 million", the
+                # rest of the line)
+                start = max([0] + [e.end() for e in SENTENCE_END_RE.finditer(line[:m.start()])])
+                nxt = SENTENCE_END_RE.search(line, m.end())
+                sentence = CITE_RE.sub(lambda x: x.group(3)[1:] if x.group(3) else x.group(1),
+                                       line[start:nxt.start() if nxt else len(line)])
+                key = next((t for t in texts if t.lower() == title.lower()), None)
+                if key is None:
+                    out.append([title, None])
+                    continue
+                if key not in cache:
+                    cache[key] = [(p, _stems(p), _numbers(p)) for p in _passages(texts[key])]
+                skip = _stems(title)
+                claim, nums = _stems(sentence) - skip, _numbers(sentence)
+                best, best_score = None, 0
+                for p, st, ns in cache[key]:
+                    score = len(claim & st) + 3 * len(nums & ns)
+                    if score > best_score:
+                        best, best_score = p, score
+                out.append([title, best if best_score >= 2 else None])
+    return out
+
+
 class Session:
     """One question: runs the tool loop and yields UI events."""
 
@@ -395,12 +517,17 @@ class Session:
         self.unmade_plan = None  # its whole reply was a plan to look something up, without the call: ask for it
         self.plan_retries = 0
         self.recreated = False   # the app's tool-enabled copy had been deleted and was made again
+        self.read_text = {}  # title -> everything the model was given from that article (for source passages)
+        self.snippets = {}   # title -> its search snippet
+        self.focus = keywords(norm_question(question), limit=8)  # what an article read is cut down to
+        self.usage = {}          # tokens read and written by the model, and the time each took, over all steps
         self._ids = set()
 
     @property
     def describe_tools(self):
-        """Ollama's stock DeepSeek templates don't tell the model about tools, so the system message must."""
-        return self.mode == "prompted" or not ollama.is_tool_variant(self.model)
+        """Ollama's stock DeepSeek templates don't tell the model about tools, so the system message must. Other
+        models with native tool calls (Qwen) have them described by their own template: saying it twice costs time."""
+        return self.mode == "prompted" or ollama.is_deepseek_r1(self.model)
 
     # -- tools --------------------------------------------------------------
     def search(self, query):
@@ -426,6 +553,8 @@ class Session:
                     break
         items = [{"title": h["title"], "path": h["path"]} for h in hits]
         self.searches.append({"query": query, "used_query": used, "results": items})
+        for h in hits:
+            self.snippets.setdefault(h["title"], h["snippet"])
         if not hits:
             return f'No articles matched "{query}". Try other keywords.', items
         lines = [f"{i}. {h['title']}: {h['snippet']}" for i, h in enumerate(hits, 1)]
@@ -438,10 +567,11 @@ class Session:
             title, _, section = title.partition("#")
         if not title:
             return "No title given. Pass the exact title of an article from the search results.", []
-        text, entry = self.wiki.read_for_model(title, section or "")
+        text, entry = self.wiki.read_for_model(title, section or "", focus=self.focus)
         items = []
         if entry is not None:
             self.read[entry.title] = entry.path
+            self.read_text[entry.title] = (self.read_text.get(entry.title, "") + "\n" + text).strip()
             items = [{"title": entry.title, "path": entry.path}]
         return text, items
 
@@ -470,6 +600,13 @@ class Session:
             cid += "_"
         self._ids.add(cid)
         return cid
+
+    def usage_summary(self, steps):
+        """Tokens and seconds over the whole question: reading the prompt, and writing (thinking included)."""
+        u = self.usage
+        return {"steps": steps, "prompt_tokens": u.get("prompt_eval_count", 0),
+                "prompt_secs": round(u.get("prompt_eval_duration", 0) / 1e9, 1),
+                "output_tokens": u.get("eval_count", 0), "output_secs": round(u.get("eval_duration", 0) / 1e9, 1)}
 
     # -- messages -------------------------------------------------------------
     def build_messages(self):
@@ -568,6 +705,10 @@ class Session:
                 return keywords(m.group(1))[:2]
         return []
 
+    def _disambiguation(self, hit):
+        e = self.wiki.entry(hit["path"])
+        return e is not None and self.wiki.is_disambiguation(e)
+
     def _auto_lookups(self):
         """
         Lookups the app makes before the model starts, so answers are grounded even when the model
@@ -581,8 +722,7 @@ class Session:
             return
         kw = keywords(self.question, limit=4)
         subject = []
-        words = set(re.findall(r"[a-z]+", self.question.lower()))
-        if self.history and (words & PERSONAL_PRONOUNS or len(kw) < 2):
+        if self.history and (refers_back(self.question) or len(kw) < 2):
             subject = [w for w in self._subject_words() if w not in kw]
         # the question's own words first, so that loosening a query with no matches drops the subject first
         query = kw[:4 - len(subject)] + subject
@@ -593,7 +733,7 @@ class Session:
         best = None
         for hit in self.searches[-1]["results"][:5] if self.searches else []:
             t = _norm_words(hit["title"])
-            if len(t.strip()) >= 3 and t in named and hit["title"] not in self.read:
+            if len(t.strip()) >= 3 and t in named and hit["title"] not in self.read and not self._disambiguation(hit):
                 if best is None or len(t.split()) > len(_norm_words(best["title"]).split()):
                     best = hit
         chosen = []
@@ -611,7 +751,7 @@ class Session:
             if any(_norm_words(name) in _norm_words(t) for t in chosen):
                 continue
             e = self.wiki.exact_title(name)
-            if e is None or e.title in self.read or e.title in chosen:
+            if e is None or e.title in self.read or e.title in chosen or self.wiki.is_disambiguation(e):
                 continue
             chosen.append(e.title)
             yield "read_article", {"title": e.title}, "an article named in your question", False
@@ -660,6 +800,8 @@ class Session:
                         thinking_field += chunk["thinking"]
                         raw += chunk["content"]
                         done_reason = chunk.get("done_reason") or done_reason
+                        for k, v in (chunk.get("usage") or {}).items():
+                            self.usage[k] = self.usage.get(k, 0) + v
                         for tc in chunk["tool_calls"]:
                             fn = tc.get("function") or {}
                             calls.append({"name": fn.get("name", ""), "arguments": _args(fn.get("arguments")),
@@ -784,7 +926,7 @@ class Session:
             if think_all != sent_think:
                 yield think_event(think_all, sent_think)
             if answer:  # the model's own answer (not a notice): link the articles it read but didn't cite as links
-                answer = link_titles(answer, self.read)
+                answer = dedupe_links(link_titles(answer, self.read))
             if cut_off and answer:
                 answer += "\n\n" + prompts.CUT_OFF_NOTE
             elif not answer:
@@ -798,10 +940,12 @@ class Session:
                 e, exact = self.wiki.find(t)
                 if e is not None and exact:
                     cited.append({"title": t, "path": e.path})
+            log.info("%s answered (%s mode): %s", self.model, self.mode, self.usage_summary(step))
             yield ev(t="final", text=answer, cited=cited, searches=self.searches,
                      read=[{"title": t, "path": p} for t, p in self.read.items()],
                      tool_calls=self.tool_calls, text_calls=self.text_calls, mode=self.mode, model=self.model,
-                     version=__version__)
+                     version=__version__, usage=self.usage_summary(step),
+                     sources=source_passages(answer, {**self.snippets, **self.read_text}))
             break
         yield ev(t="done")
 

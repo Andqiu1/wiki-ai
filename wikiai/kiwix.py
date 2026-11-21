@@ -59,6 +59,19 @@ OFFLINE_MESSAGE = ("No internet connection, so Wiki AI can't reach Kiwix right n
 
 DOWNLOAD_OFFLINE_MESSAGE = ("The download stopped because there's no internet connection. Click Resume when "
                             "you're connected again; it continues where it stopped.")
+DOWNLOAD_SLEPT_MESSAGE = ("The download stopped because the computer went to sleep (on a laptop, closing the lid "
+                          "does this) and the internet connection didn't come back after it woke. Click Resume when "
+                          "you're connected; it continues where it stopped. Keep the lid open until it finishes.")
+OFFLINE_AFTER = 30   # seconds of nothing but connection errors before a download counts as offline
+SLEEP_GRACE = 120    # after the computer wakes up, how long to wait for the Wi-Fi to come back
+
+
+def _asleep_since(wall, mono):
+    """
+    Seconds the computer slept since (time.time(), time.monotonic()) were taken. On a Mac the monotonic clock stops
+    while the computer sleeps and the wall clock doesn't; on Windows both keep going, so this is always 0 there.
+    """
+    return max(0.0, (time.time() - wall) - (time.monotonic() - mono))
 
 LOCKED_MESSAGE = ("This Wikipedia file is already being downloaded by another Wiki AI window. Close the other "
                   "window (or let it finish), then try again here.")
@@ -605,7 +618,8 @@ class Download:
         pending = deque(i for i in range(n) if not done[i])
         mirrors_ = [_Mirror(u) for u in mi["urls"]] or [_Mirror(info["url"])]
         shared = {"lock": threading.Lock(), "pending": pending, "fatal": None, "received": 0, "conn_fail": 0,
-                  "last_ok": time.time(), "active": {}, "tried": {}, "failures": {}, "name": info["name"]}
+                  "last_ok": time.time(), "last_ok_mono": time.monotonic(), "slept": 0.0, "grace_until": 0.0,
+                  "active": {}, "tried": {}, "failures": {}, "name": info["name"]}
         verified = [sum(piece_len(i) for i in range(n) if done[i])]
         file_lock = threading.Lock()
         f = None
@@ -755,9 +769,18 @@ class Download:
                         log.warning("benching %s for a while after repeated errors (%s)", m.host, m.last_error)
                     if offline:
                         shared["conn_fail"] += 1
-                        if shared["conn_fail"] >= max(12, 4 * len(mirrors_)) and \
-                                time.time() - shared["last_ok"] > 30:
-                            shared["fatal"] = Offline(DOWNLOAD_OFFLINE_MESSAGE)
+                        slept = _asleep_since(shared["last_ok"], shared["last_ok_mono"])
+                        if slept > 60:
+                            # The computer was asleep (a closed laptop lid): the connection usually comes back a
+                            # few seconds after it wakes, so wait for it instead of stopping the download.
+                            log.warning("the computer was asleep for about %d minutes; waiting for the connection "
+                                        "to come back", round(slept / 60))
+                            shared.update(slept=shared["slept"] + slept, conn_fail=0, last_ok=time.time(),
+                                          last_ok_mono=time.monotonic(), grace_until=time.time() + SLEEP_GRACE)
+                        elif shared["conn_fail"] >= max(12, 4 * len(mirrors_)) and \
+                                time.time() - shared["last_ok"] > OFFLINE_AFTER and time.time() > shared["grace_until"]:
+                            shared["fatal"] = Offline(DOWNLOAD_SLEPT_MESSAGE if shared["slept"]
+                                                      else DOWNLOAD_OFFLINE_MESSAGE)
                             return
                 log.info("piece %d from %s failed: %s", i, m.host, e)
                 if offline:
@@ -772,7 +795,7 @@ class Download:
                 m.seconds += time.time() - began
                 m.pieces += 1
                 shared["conn_fail"] = 0
-                shared["last_ok"] = time.time()
+                shared["last_ok"], shared["last_ok_mono"] = time.time(), time.monotonic()
                 shared["tried"].pop(i, None)
 
     def _fetch_piece(self, http, m, a, b, size, shared):

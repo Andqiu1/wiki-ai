@@ -565,6 +565,28 @@ def test_stock_model_is_told_how_to_write_tool_calls(wiki, fake_model):
     assert "<tool_call>" not in fm.requests[1]["messages"][0]["content"]
 
 
+def test_model_with_its_own_tool_template_is_not_told_twice(wiki, fake_model):
+    """Qwen's template describes the tools for native calls: the long text description would only cost time."""
+    fm = fake_model(stream(content="Answer."))
+    events(session(wiki, "Who was Ada?", model="qwen3.5:9b"))
+    system = fm.requests[0]["messages"][0]["content"]
+    assert "<tool_call>" not in system and "search_wikipedia" in system
+
+
+def test_app_does_not_read_a_disambiguation_page(wiki, fake_model):
+    fake_model(stream(content="Mercury is the first planet [[Mercury (planet)]]."))
+    evs = events(session(wiki, "Tell me about Mercury", auto=True))
+    reads = [c["args"]["title"] for c in of(evs, "tool_call") if c["name"] == "read_article"]
+    assert "Mercury" not in reads
+
+
+def test_articles_are_read_for_the_question(wiki, fake_model):
+    fm = fake_model(stream(calls=[("read_article", {"title": "Long Article"})]), stream(content="Answer."))
+    events(session(wiki, "What does the long article say about steam locomotives?"))
+    result = fm.requests[1]["messages"][-1]["content"]
+    assert "Steam locomotives pulled" in result and "== Topic 1 ==" not in result
+
+
 def test_history_is_limited_to_recent_turns(wiki, fake_model):
     fm = fake_model(stream(content="Answer."))
     history = [{"q": f"question {i}", "a": f"answer {i}"} for i in range(6)]
@@ -852,3 +874,73 @@ def test_ordinary_answers_are_not_taken_for_plans(text):
 def test_plan_only_reply_is_recognised():
     assert agent.is_unmade_plan(PLAN_ONLY_REPLY)
     assert agent.is_unmade_plan("I will search for the Emu War article. Let me search for it now.")
+
+
+# ----------------------------------------------------------------------------------------------
+# Repeated links and the source passage behind each citation
+# ----------------------------------------------------------------------------------------------
+from wikiai.agent import dedupe_links, source_passages  # noqa: E402
+
+
+@pytest.mark.parametrize("text,expected", [
+    # real Qwen 3.5 output (2026-11-20): the title was linked, then cited again at the end of the line
+    ("- [[Tokyo]]: 14,254,039 (May 2025) [[Tokyo]]", "- [[Tokyo]]: 14,254,039 (May 2025)"),
+    ("Delhi is large [[Delhi]] [[Delhi]].", "Delhi is large [[Delhi]]."),
+    ("City proper: Tokyo is larger. [[Tokyo]] [[Delhi]]", "City proper: Tokyo is larger. [[Tokyo]] [[Delhi]]"),
+    # a new sentence may cite the same article again
+    ("It is [[Mount Kilimanjaro]], in Tanzania. It is 5,895 m tall [[Mount Kilimanjaro]].",
+     "It is [[Mount Kilimanjaro]], in Tanzania. It is 5,895 m tall [[Mount Kilimanjaro]]."),
+    # a link that is part of the wording stays
+    ("[[Ada Lovelace]] worked with Babbage; [[Ada Lovelace]] wrote Note G.",
+     "[[Ada Lovelace]] worked with Babbage; [[Ada Lovelace]] wrote Note G."),
+    # different sections of one article are different citations
+    ("Born 1815 [[Ada Lovelace#Early life]] [[Ada Lovelace]].", "Born 1815 [[Ada Lovelace#Early life]] [[Ada Lovelace]]."),
+    ("`[[Emu]] [[Emu]]`", "`[[Emu]] [[Emu]]`"),
+])
+def test_repeated_citations_in_one_sentence_are_dropped(text, expected):
+    assert dedupe_links(text) == expected
+
+
+KILI = ("Article: Mount Kilimanjaro\n\nInfobox:\n[Highest point]\nElevation: 5,895 m (19,341 ft)\n\n"
+        "Mount Kilimanjaro is a large dormant volcano in Tanzania. It has three volcanic cones.\n\n"
+        "== Climbing ==\nThe first recorded ascent was in 1889 by Hans Meyer and Ludwig Purtscheller.")
+
+
+def test_each_citation_gets_the_passage_it_rests_on():
+    answer = ("The tallest mountain in Africa is [[Mount Kilimanjaro]], at 5,895 m. "
+              "It was first climbed in 1889 by Hans Meyer [[Mount Kilimanjaro]]. It has a café [[Mount Kilimanjaro]].")
+    got = source_passages(answer, {"Mount Kilimanjaro": KILI})
+    assert got[0] == ["Mount Kilimanjaro", "Elevation: 5,895 m (19,341 ft)"]
+    assert got[1] == ["Mount Kilimanjaro", "The first recorded ascent was in 1889 by Hans Meyer and Ludwig Purtscheller."]
+    assert got[2] == ["Mount Kilimanjaro", None]  # nothing in the article says so: no passage
+
+
+def test_citation_of_an_article_never_looked_up_has_no_passage():
+    assert source_passages("Emus are birds [[Emu]].", {"Mount Kilimanjaro": KILI}) == [["Emu", None]]
+
+
+def test_final_event_carries_source_passages(wiki, fake_model):
+    fake_model(stream(calls=[("read_article", {"title": "Ada Lovelace"})]),
+               stream(content="Ada Lovelace was born in London in 1815 [[Ada Lovelace]]."))
+    evs = events(session(wiki, "When was Ada Lovelace born?"))
+    [[title, passage]] = final(evs)["sources"]
+    assert title == "Ada Lovelace" and "1815" in passage
+
+
+@pytest.mark.parametrize("question,follow_up", [
+    ("When was she born?", True), ("Who designed it?", True), ("What is its population?", True),
+    ("How many people live there?", True), ("How tall is it in feet?", True),
+    ("What is the tallest mountain and how high is it?", False), ("Is Paris big, and who lives there?", False),
+    ("Is there a museum about emus?", False), ("Are there tigers in India?", False),
+    ("There are many emus; why?", False), ("Who designed the Eiffel Tower?", False),
+])
+def test_follow_ups_that_lean_on_earlier_questions(question, follow_up):
+    assert agent.refers_back(question) is follow_up
+
+
+def test_follow_up_with_it_searches_for_the_earlier_subject(wiki, fake_model):
+    fake_model(stream(content="It was designed by Babbage [[Analytical Engine]]."))
+    history = [{"q": "What was the Analytical Engine?", "a": "A mechanical computer [[Analytical Engine]]."}]
+    evs = events(session(wiki, "Who designed it?", history=history, auto=True))
+    query = of(evs, "tool_call")[0]["args"]["query"]
+    assert "analytical" in query and "engine" in query

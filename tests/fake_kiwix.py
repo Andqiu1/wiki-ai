@@ -33,7 +33,7 @@ class FakeKiwix:
     The .meta4 lists /badmirror/ (404) first, then one mirror per entry of `mirrors` (default ["good"]), each
     behaving as named: good, corrupt (wrong bytes, honest headers), short (half the body, headers claim all),
     wrongstart (ignores the requested start, says so in Content-Range), ignore_range (200 with the whole file),
-    missing (404). It includes a SHA-1 for every piece of `piece_length` bytes (default 256 KiB) unless
+    missing (404), unreachable (nothing answers: like no internet). It includes a SHA-1 for every piece of `piece_length` bytes (default 256 KiB) unless
     no_pieces. redirect_mode sends the redirector to /m/<mode>/ instead of /mirror/. `served` counts the file
     bytes each mirror behaviour sent, `ranges` the byte ranges asked of it.
     """
@@ -90,7 +90,8 @@ class FakeKiwix:
                 urls = [f'<url location="xx" priority="1">{self.base}/badmirror/{real}</url>']
                 if real not in missing:
                     for i, mode in enumerate(o.get("mirrors") or ["good"]):
-                        urls.append(f'<url location="yy" priority="{i + 2}">{self.base}/m/{mode}/{real}</url>')
+                        base = "http://127.0.0.1:9" if mode == "unreachable" else self.base  # nothing listens there
+                        urls.append(f'<url location="yy" priority="{i + 2}">{base}/m/{mode}/{real}</url>')
                 data = path.read_bytes()
                 sha = hashlib.sha256(data).hexdigest()
                 pieces = ""

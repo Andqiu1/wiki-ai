@@ -63,7 +63,10 @@ Before DeepSeek starts, the app looks things up for it. These lookups show as da
 
 - If **Include the page I'm reading** is ticked, it reads that article.
 - If **Search for me first** is ticked (the default), it searches Wikipedia for the meaningful words in your question. Filler words like "search", "summarize" or "page" are dropped. It also reads any article your question names, preferring the most specific title ("History of the Internet" over "Internet").
-- For a follow-up like "When was she born?", it adds the earlier question's subject to the search, so it looks up "born ada lovelace" rather than "she born".
+- For a follow-up like "When was she born?" or "Who designed it?", it adds the earlier question's subject to the search, so it looks up "born ada lovelace" rather than "she born".
+- It never reads a disambiguation page ("Capital may refer to...") for you, and it gives the AI the parts of an article that are about your question (the infobox, the introduction and the matching sections) rather than the whole thing, which makes answers quicker. The AI can still ask for any other section.
+
+**Checking an answer:** point at a link in the answer to see the passage from the article that the sentence rests on. If no passage appears, nothing the AI was given matched that sentence well, so it's worth checking.
 
 Search results start with the article the search names. A plain full-text search for "emu history Australia" ranks pages that repeat those words (Emu Plains, Emu War) above the Emu article itself, so the app puts the article named by the most specific word, or by a name inside the query such as "Ada Lovelace", at the top.
 

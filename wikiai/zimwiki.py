@@ -236,7 +236,37 @@ class Wiki:
         bar = "=" * max(2, level)
         return f"{bar} {name} {bar}" + (f"\n{text}" if text else "")
 
-    def read_for_model(self, title, section="", read_chars=6000):
+    def is_disambiguation(self, entry):
+        """A page listing the different meanings of a name ("Capital may refer to: ...")."""
+        entry = self.resolve(entry)
+        if entry.title.endswith("(disambiguation)"):
+            return True
+        secs, _ = self.sections(entry.path)
+        opening = secs[0][2][:400] if secs else ""
+        return bool(re.search(r"\b(may|can|might) (also )?refer to\b|\bis a list of\b", opening))
+
+    FOCUSED_CHARS = 4500   # an article read for a question: the infobox, the introduction and the sections it's about
+    INTRO_CHARS = 2000
+
+    @staticmethod
+    def _stem(word):
+        return re.sub(r"(ies|es|s|ing|ed)$", "", word) if len(word) > 4 else word
+
+    def _focus_score(self, name, text, stems):
+        """How much a section is about the question's words: a word in the heading counts most."""
+        name, text = name.lower(), text.lower()
+        score = 0
+        for st in stems:
+            pat = re.compile(r"\b" + re.escape(st))
+            score += 4 * bool(pat.search(name)) + min(len(pat.findall(text)), 5)
+        return score
+
+    def read_for_model(self, title, section="", read_chars=6000, focus=()):
+        """
+        An article as text for the model. With `focus` (the question's keywords) it's shorter: the infobox, the
+        introduction and the sections that mention those words, in article order, then the names of the rest.
+        Shorter prompts are read much faster (a few thousand tokens take DeepSeek 8B tens of seconds).
+        """
         entry, exact = self.find(title)
         if entry is None:
             hits = self.suggest(title, 5)
@@ -267,6 +297,11 @@ class Wiki:
                 body = body[:budget] + "\n[section truncated]"
             return f"{head}\n\n{body}", entry
 
+        title_words = {self._stem(w) for w in re.findall(r"\w+", entry.title.lower())}
+        stems = [st for st in dict.fromkeys(self._stem(w.lower()) for w in focus) if st not in title_words and len(st) > 2]
+        if stems:
+            return self._focused(head, entry, secs, infobox, stems), entry
+
         parts, used, rest = [head], len(head), []
         if infobox:
             box = "Infobox:\n" + infobox[:1500]
@@ -288,6 +323,50 @@ class Wiki:
             parts.append(f'Other sections (to read one, call read_article with title "{entry.title}" and the '
                          f"section name): " + ", ".join(rest))
         return "\n\n".join(parts), entry
+
+    def _focused(self, head, entry, secs, infobox, stems):
+        budget = self.FOCUSED_CHARS
+        parts, used = [head], len(head)
+        if infobox:
+            box = "Infobox:\n" + infobox[:1200]
+            parts.append(box)
+            used += len(box)
+        intro = secs[0][2] if secs and secs[0][1] == "Introduction" else ""
+        rest = []
+        if intro:
+            if len(intro) > self.INTRO_CHARS:
+                parts.append(intro[:self.INTRO_CHARS] + " [...]")
+                rest.append("Introduction (rest)")
+            else:
+                parts.append(intro)
+            used += min(len(intro), self.INTRO_CHARS)
+        others = [(i, s) for i, s in enumerate(secs) if s[1] != "Introduction"]
+        scored = sorted(((self._focus_score(s[1], s[2], stems), i) for i, s in others), key=lambda x: (-x[0], x[1]))
+        chosen = {}
+        for score, i in scored:
+            if score <= 0:
+                break
+            lvl, name, text = secs[i]
+            block = self.block(lvl, name, text)
+            room = budget - used
+            if room < 500:
+                break
+            if len(block) > room:
+                block = block[:room] + " [...]"
+            chosen[i] = block
+            used += len(block)
+        top = min((s[0] for _, s in others), default=2)
+        for i, s in others:
+            if i in chosen:
+                parts.append(chosen[i])
+                if chosen[i].endswith(" [...]"):
+                    rest.append(f"{s[1]} (rest)")
+            elif s[0] == top:  # only the main sections: the list is for finding one to read, and costs time
+                rest.append(s[1])
+        if rest:
+            parts.append(f'Other sections (to read one, call read_article with title "{entry.title}" and the '
+                         f"section name): " + ", ".join(rest))
+        return "\n\n".join(parts)
 
     def exact_title(self, title):
         """The article with exactly this title (ignoring case), or None."""

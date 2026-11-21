@@ -148,6 +148,29 @@ def test_resume_while_offline_keeps_every_verified_piece(tmp_path, kiwix_at, mon
     assert part.stat().st_size == 6 * PIECE and kiwix._state_path(part).exists()
 
 
+def test_sleep_is_noticed_by_the_clocks(monkeypatch):
+    monkeypatch.setattr(kiwix.time, "time", lambda: 1000.0 + 900)       # 15 minutes passed on the wall clock...
+    monkeypatch.setattr(kiwix.time, "monotonic", lambda: 50.0 + 60)     # ...but the computer was awake for one
+    assert kiwix._asleep_since(1000.0, 50.0) == 840
+
+
+def test_download_after_the_computer_slept_waits_then_says_why(source, tmp_path, kiwix_at, monkeypatch):
+    """Seen on a real Mac: a closed lid cut the connection, and the download stopped as if offline."""
+    sleeps = iter([1800.0])
+    monkeypatch.setattr(kiwix, "_asleep_since", lambda wall, mono: next(sleeps, 0.0))
+    monkeypatch.setattr(kiwix, "OFFLINE_AFTER", 0.2)
+    monkeypatch.setattr(kiwix, "SLEEP_GRACE", 0.5)
+    monkeypatch.setattr(kiwix, "BENCH_SECONDS", 0.01)
+    monkeypatch.setattr(kiwix.Download, "_sleep", lambda self, s: time.sleep(0.02))
+    with FakeKiwix(source, mirrors=["unreachable"]) as fk:
+        kiwix_at(fk)
+        t = time.time()
+        state = download(kiwix.file_info(NEWEST), tmp_path / "out")
+    assert state["status"] == "error" and state["offline"], state
+    assert state["error"] == kiwix.DOWNLOAD_SLEPT_MESSAGE
+    assert time.time() - t >= 0.5  # it waited for the connection to come back first
+
+
 def test_resume_without_the_piece_list_keeps_every_verified_piece(source, tmp_path, kiwix_at):
     with FakeKiwix(source, no_meta4=True) as fk:
         kiwix_at(fk)

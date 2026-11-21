@@ -96,6 +96,11 @@
   .sources .q { color: var(--muted); margin-right: 6px; }
   .sources .none { color: var(--muted); font-style: italic; }
   .sources a.cited { font-weight: 600; }
+  .answer a.wl.hassrc { text-decoration-style: dotted; }
+  #srcpop { position: fixed; z-index: 40; max-width: 380px; padding: 8px 10px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 12.5px;
+    line-height: 1.45; pointer-events: none; display: none; }
+  #srcpop .from { color: var(--muted); font-size: 11.5px; margin-bottom: 3px; }
   .err { color: var(--bad); margin: 6px 0; }
   .note { color: var(--muted); font-style: italic; margin: 4px 0; font-size: 12.5px; }
   .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--muted); border-right-color: transparent;
@@ -254,6 +259,10 @@
         <p id="t-wiki"></p>
         <div class="bar2" id="p-wiki" hidden><div></div></div>
         <p id="p-wiki-text" class="muted" hidden></p>
+        <p id="n-wiki-awake" class="note" hidden>Keep the computer plugged in and, on a laptop, keep the lid open
+          until this finishes: Wiki AI keeps the computer awake, but closing the lid still puts it to sleep, and the
+          download stops until it wakes. You can keep using the computer meanwhile, and Pause and Resume never lose
+          what's already downloaded.</p>
         <p id="e-wiki" class="err" hidden></p>
         <div class="sactions" id="a-wiki"></div>
       </div>
@@ -541,6 +550,7 @@ function renderWiki(s) {
   if (w.latest) $('#t-latest').textContent = `Newest on Kiwix: ${w.latest.name}` + (w.latest.size ? ` (${fmtGB(w.latest.size)})` : ' (size not known yet)');
   const active = ['starting', 'downloading', 'retrying', 'verifying'].includes(d.status);
   $('#p-wiki').hidden = $('#p-wiki-text').hidden = !(active || d.status === 'paused');
+  $('#n-wiki-awake').hidden = !['starting', 'downloading', 'retrying'].includes(d.status);
   const showErr = d.status === 'error' || d.status === 'retrying' ? d.error : wikiActionError;
   $('#e-wiki').hidden = !showErr;
   $('#e-wiki').textContent = showErr || '';
@@ -790,6 +800,15 @@ function handle(turn, ev) {
       { const ok = new Set((ev.cited || []).map(c => c.title));
         turn.answer.querySelectorAll('a.wl').forEach(a => {  // [[Title#Section]] links count as their article
           if (!ok.has(a.dataset.title.split('#')[0].trim())) { a.classList.add('missing'); a.title = 'Not in this snapshot'; } }); }
+      { // The passage of the article that each citation rests on, shown on hover (null: nothing in it matched well)
+        const srcs = {}, seen = {};
+        for (const [t, p] of ev.sources || []) (srcs[t.toLowerCase()] = srcs[t.toLowerCase()] || []).push(p);
+        turn.answer.querySelectorAll('a.wl').forEach(a => {
+          const t = a.dataset.title.split('#')[0].trim().toLowerCase();
+          seen[t] = (seen[t] || 0) + 1;
+          const p = (srcs[t] || [])[seen[t] - 1];
+          if (p && !a.classList.contains('missing')) { a.dataset.src = p; a.classList.add('hassrc'); }
+        }); }
       renderSources(turn, ev);
       break;
     case 'error': { const d = document.createElement('div'); d.className = 'err'; d.textContent = ev.d; turn.el.appendChild(d); break; }
@@ -797,6 +816,24 @@ function handle(turn, ev) {
   }
   scrollDown();
 }
+const srcPop = document.createElement('div');
+srcPop.id = 'srcpop';
+document.body.appendChild(srcPop);
+chat.addEventListener('mouseover', e => {
+  const a = e.target.closest && e.target.closest('a.hassrc');
+  if (!a) return;
+  srcPop.textContent = '';
+  const from = document.createElement('div');
+  from.className = 'from';
+  from.textContent = 'From the article ' + a.dataset.title.split('#')[0].trim() + ':';
+  srcPop.append(from, document.createTextNode('\u201c' + a.dataset.src + '\u201d'));
+  srcPop.style.display = 'block';
+  const r = a.getBoundingClientRect(), w = srcPop.offsetWidth, h = srcPop.offsetHeight;
+  srcPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  srcPop.style.top = (r.bottom + h + 8 < window.innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+});
+chat.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('a.hassrc')) srcPop.style.display = 'none'; });
+chat.addEventListener('scroll', () => { srcPop.style.display = 'none'; });
 chat.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
   e.preventDefault();

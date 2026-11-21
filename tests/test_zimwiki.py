@@ -72,6 +72,26 @@ def test_long_article_lists_other_sections_with_tool_instructions(wiki):
     assert "<read>" not in text and "<search>" not in text  # the old text-tag syntax must not leak back in
 
 
+def test_read_for_a_question_keeps_the_sections_it_is_about(wiki):
+    full, _ = wiki.read_for_model("Long Article")
+    text, _ = wiki.read_for_model("Long Article", focus=["steam", "locomotives", "article"])
+    assert len(text) < len(full) and len(text) <= wiki.FOCUSED_CHARS + 600
+    assert "== Topic 9 ==" in text and "Steam locomotives pulled" in text
+    assert "Lead paragraph of a very long article" in text  # the introduction always comes first
+    tail = text.rsplit("\n\n", 1)[-1]
+    assert "read_article" in tail and "Topic 1," in tail and "Topic 9" not in tail
+
+
+def test_read_for_a_question_about_nothing_in_the_article_reads_it_as_usual(wiki):
+    assert wiki.read_for_model("Long Article", focus=["long", "article"])[0] == wiki.read_for_model("Long Article")[0]
+
+
+def test_disambiguation_pages_are_recognised(wiki):
+    assert wiki.is_disambiguation(wiki.find("Mercury")[0])
+    assert not wiki.is_disambiguation(wiki.find("Mercury (planet)")[0])
+    assert not wiki.is_disambiguation(wiki.find("Ada Lovelace")[0])
+
+
 def test_missing_article_points_to_search(wiki):
     text, entry = wiki.read_for_model("Qwertyuiop Zxcvbnm")
     assert entry is None

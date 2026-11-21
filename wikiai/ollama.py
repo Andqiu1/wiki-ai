@@ -398,9 +398,13 @@ def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
             if obj.get("error"):
                 raise OllamaError(obj["error"])
             msg = obj.get("message") or {}
-            yield {"thinking": msg.get("thinking") or "", "content": msg.get("content") or "",
+            out = {"thinking": msg.get("thinking") or "", "content": msg.get("content") or "",
                    "tool_calls": msg.get("tool_calls") or [], "done": bool(obj.get("done")),
                    "done_reason": obj.get("done_reason") or ""}
+            if obj.get("done"):  # how much it read and wrote, and how long each took (nanoseconds)
+                out["usage"] = {k: obj.get(k) or 0 for k in ("prompt_eval_count", "prompt_eval_duration",
+                                                              "eval_count", "eval_duration")}
+            yield out
             if obj.get("done"):
                 break
     finally:

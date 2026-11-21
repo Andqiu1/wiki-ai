@@ -5,7 +5,8 @@ An offline English Wikipedia with a local AI next to it, as a desktop app for Ma
 - **Left:** read and search an offline copy of Wikipedia (a Kiwix ZIM file), starting from a Wikipedia-style
   Main Page.
 - **Right:** ask DeepSeek-R1, running on your own computer through [Ollama](https://ollama.com). It looks things
-  up in that Wikipedia with tool calls, shows every search and every article it read, and cites its sources.
+  up in that Wikipedia with tool calls, shows every search and every article it read, and cites its sources
+  (point at a citation to see the passage it rests on).
   Conversations are saved in History.
 
 After the one-time downloads (Ollama, a DeepSeek model, Wikipedia), everything works without internet.
