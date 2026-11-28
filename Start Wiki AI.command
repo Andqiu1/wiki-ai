@@ -11,6 +11,9 @@ if [ "$1" = "--install" ]; then INSTALL=1; shift; fi
 # Python. It needs no administrator password, no Homebrew and no Xcode tools, and deleting this folder removes it.
 UV_VERSION=0.13.9
 export UV_PYTHON_INSTALL_DIR="$PWD/.tools/python" UV_CACHE_DIR="$PWD/.tools/cache"
+# uv: only its own Pythons (never /usr/bin/python3, which pops up the Xcode tools dialog), and the Mac's own
+# certificates (a school or company network that inspects HTTPS adds its certificate there)
+export UV_PYTHON_PREFERENCE=only-managed UV_NATIVE_TLS=1
 
 pause_and_exit() {
   [ -t 0 ] && read -n 1 -s -r -p "Press any key to close."
@@ -43,7 +46,27 @@ get_uv() {
     rm -f .tools/uv.tar.gz && [ -x .tools/uv ]
 }
 
+if [ ! -f requirements.txt ] || [ ! -d wikiai ]; then
+  echo "This file must be run from the Wiki AI folder. If you opened it inside the zip, unzip the whole folder first."
+  pause_and_exit
+fi
+
 venv_ok() { .venv/bin/python -c 'import sys; sys.exit(0 if sys.version_info[:2] >= (3, 11) else 1)' 2>/dev/null; }
+
+if ! venv_ok && [ -d .venv ]; then
+  # The folder was moved (or its Python updated): repair the environment in place, keeping the packages, so the
+  # app still starts without internet.
+  echo "Repairing the Python setup after the folder moved..."
+  PY="$(find_python)"
+  if [ -x .tools/uv ]; then
+    .tools/uv venv --allow-existing --python 3.12 .venv >/dev/null 2>&1
+  elif [ -n "$PY" ]; then
+    "$PY" -m venv .venv >/dev/null 2>&1
+  fi
+  if venv_ok && ! .venv/bin/python -c "import flask, libzim, requests, bs4, lxml, webview" 2>/dev/null; then
+    rm -f .venv/requirements-installed.txt  # a different Python: install the packages again
+  fi
+fi
 
 if ! venv_ok; then
   echo "First run: setting things up (a few minutes)..."
@@ -74,7 +97,8 @@ if [ ! -f "$STAMP" ] || ! cmp -s requirements.txt "$STAMP"; then
   elif .venv/bin/python -c "import flask, libzim, requests, bs4, lxml, webview" 2>/dev/null; then
     echo "Couldn't update the Python packages (no internet?), so Wiki AI starts with the ones already installed."
   else
-    echo "Installing packages failed. The first start needs an internet connection: connect and try again."
+    echo "Installing the Python packages failed (the messages above say why). The first start needs an internet"
+    echo "connection: connect and try again."
     pause_and_exit
   fi
 fi

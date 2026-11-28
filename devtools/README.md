@@ -45,5 +45,10 @@ answered), and prints PASS/FAIL per question with the time, the model's own look
 included, is saved as JSON. About 20 questions take 30-40 minutes per model on a 16 GB Mac. Run it before and after
 any change to prompts, lookups or the question loop, and when choosing the default model.
 
+`retrieval_check.py` asks no model: it runs only the app's own lookups for every question in
+`eval_questions.json` against the real Wikipedia and says whether the answer's facts are in what the model would be
+given (anywhere, and in the first three search results). It takes about a minute, so use it while working on
+searching; `--show ID` prints everything the model would get for one question.
+
 With a real Ollama running (on the Mac), the app itself is the best check: `python -m wikiai --browser` and ask
 questions; the line under each answer says which model, how many tool calls, how they were made and the version.

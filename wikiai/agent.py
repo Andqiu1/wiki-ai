@@ -220,6 +220,34 @@ ANSWER_HEADING_RE = re.compile(
     r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?[*_]{0,2}(?:final[ \t]+)?answer[*_]{0,2}[ \t]*:?[*_]{0,2}[ \t]*$")
 
 
+LOOP_TAIL, LOOP_WINDOW, LOOP_TIMES = 120, 6000, 4  # see repeating()
+
+
+def repeating(text):
+    """
+    True when the end of a reply is a loop: its last LOOP_TAIL characters occur LOOP_TIMES times in its last
+    LOOP_WINDOW. Small models sometimes write the same sentence or paragraph over and over and never stop.
+    """
+    if len(text) < LOOP_TAIL * LOOP_TIMES:
+        return False
+    window = text[-LOOP_WINDOW:]
+    return window.count(window[-LOOP_TAIL:]) >= LOOP_TIMES
+
+
+def trim_loop(text):
+    """A reply that ended in a loop, cut after the first time the repeated part was written."""
+    tail = text[-LOOP_TAIL:]
+    first = text.find(tail)
+    second = text.find(tail, first + 1)
+    if first < 0 or second < 0:
+        return text
+    period = second - first  # the length of the part written over and over
+    start = first
+    while start > 0 and text[start - 1] == text[start - 1 + period]:
+        start -= 1  # back to where the repeating began
+    return text[:start + period].rstrip()
+
+
 DRAFT_AFTER = 120  # characters of a reply to see before showing it as the answer being written
 
 
@@ -348,6 +376,17 @@ def proper_names(text):
 LINK_QUOTES = "\"“”'‘’"
 
 
+def join_names(question, names, wiki):
+    """Names that belong together around "and" when that's a title: "Pride and Prejudice", not "Tokyo and Delhi"."""
+    names = list(dict.fromkeys(re.sub(r"['’]s$", "", n) for n in names))  # "Ada Lovelace's father"
+    out = list(names)
+    for a, b in zip(names, names[1:]):
+        joined = f"{a} and {b}"
+        if joined in question and wiki.exact_title(joined) is not None:
+            out = [x for x in out if x not in (a, b)] + [joined]
+    return out
+
+
 def link_titles(answer, titles):
     """
     Turn the articles the model read into links when it named them without [[ ]]: as **"Ada Lovelace"**, "Emu War",
@@ -387,6 +426,14 @@ def link_titles(answer, titles):
 
 CITE_RE = re.compile(r"\[\[\s*([^\]|#]+?)\s*(#[^\]|]*)?(\|[^\]]*)?\]\]")
 CODE_SPLIT_RE = re.compile(r"(```[\s\S]*?```|`[^`\n]*`)")  # odd entries after a split are code
+
+
+PLACEHOLDER_LINK_RE = re.compile(r"[ \t]*\[\[\s*(?:exact\s+)?(?:article\s+)?title\s*\]\]", re.I)
+
+
+def drop_placeholder_links(answer):
+    """The instructions' own example, "[[Exact Article Title]]", copied as a citation (seen with qwen3.5:4b)."""
+    return PLACEHOLDER_LINK_RE.sub("", answer)
 
 
 def dedupe_links(answer):
@@ -488,6 +535,19 @@ def source_passages(answer, texts):
     return out
 
 
+def numbers_not_given(answer, texts, question=""):
+    """
+    The numbers in the answer (years, sizes, counts; two digits or more) that appear nowhere in what the model was
+    given or in the question: a sign it stated a fact the articles don't contain. Rounded or converted figures
+    ("8,849 m" from "8,848.86") count too, so this is a measure to compare models, not proof.
+    """
+    given = _numbers(question)
+    for t in texts.values():
+        given |= _numbers(t)
+    text = "".join(CODE_SPLIT_RE.split(answer)[::2])
+    return sorted(n for n in _numbers(text) if len(n.replace(".", "")) >= 2 and n not in given)
+
+
 class Session:
     """One question: runs the tool loop and yields UI events."""
 
@@ -519,6 +579,12 @@ class Session:
         self.recreated = False   # the app's tool-enabled copy had been deleted and was made again
         self.read_text = {}  # title -> everything the model was given from that article (for source passages)
         self.snippets = {}   # title -> its search snippet
+        self.match = {}      # path -> how much of the search query its best passage covered (0-1)
+        # The names the question is about (for follow-ups like "when was she born?", the earlier question's too):
+        # their articles get a head start in searches.
+        self.entities = join_names(question, proper_names(question), wiki)
+        if self.history and refers_back(question):
+            self.entities += [n for n in proper_names(self.history[-1].get("q") or "") if n not in self.entities]
         self.focus = keywords(norm_question(question), limit=8)  # what an article read is cut down to
         self.usage = {}          # tokens read and written by the model, and the time each took, over all steps
         self._ids = set()
@@ -533,9 +599,9 @@ class Session:
     def search(self, query):
         query = (query or "").strip()[:200]
         tried = {query.lower()}
-        hits = self.wiki.lookup_for_model(query) if query else []
+        hits = self.wiki.lookup_for_model(query, names=self.question, entities=self.entities) if query else []
         used = query
-        if not any(h.get("via") != "name" for h in hits):  # nothing matched the query as a whole
+        if not any(h.get("via") in ("title", "text") for h in hits):  # nothing matched the query as a whole
             # libzim needs every word to match, so loosen the query step by step
             kw = keywords(query)
             candidates = [" ".join(kw[:n]) for n in range(len(kw), 1, -1)]
@@ -545,7 +611,7 @@ class Session:
                 if not q2 or q2.lower() in tried:
                     continue
                 tried.add(q2.lower())
-                looser = self.wiki.lookup_for_model(q2)
+                looser = self.wiki.lookup_for_model(q2, names=self.question, entities=self.entities)
                 if looser:
                     used = q2
                     paths = {h["path"] for h in named}
@@ -555,6 +621,7 @@ class Session:
         self.searches.append({"query": query, "used_query": used, "results": items})
         for h in hits:
             self.snippets.setdefault(h["title"], h["snippet"])
+            self.match.setdefault(h["path"], h.get("match", 1.0))
         if not hits:
             return f'No articles matched "{query}". Try other keywords.', items
         lines = [f"{i}. {h['title']}: {h['snippet']}" for i, h in enumerate(hits, 1)]
@@ -720,7 +787,10 @@ class Session:
                 yield "read_article", {"title": self.wiki.resolve(e).title}, "the page you're reading", True
         if not self.auto_lookup:
             return
-        kw = keywords(self.question, limit=4)
+        kw = keywords(self.question, limit=8)
+        if len(kw) > 4:  # the four most telling words, in the question's order ("civil war", not "during")
+            keep = set(sorted(kw, key=lambda w: -self.wiki.word_weight(w))[:4])
+            kw = [w for w in kw if w in keep]
         subject = []
         if self.history and (refers_back(self.question) or len(kw) < 2):
             subject = [w for w in self._subject_words() if w not in kw]
@@ -729,23 +799,25 @@ class Session:
         if not query:
             return
         yield "search_wikipedia", {"query": " ".join(query)}, "your question", False
-        named = _norm_words(self.question) + _norm_words(" ".join(subject))
-        best = None
-        for hit in self.searches[-1]["results"][:5] if self.searches else []:
-            t = _norm_words(hit["title"])
-            if len(t.strip()) >= 3 and t in named and hit["title"] not in self.read and not self._disambiguation(hit):
-                if best is None or len(t.split()) > len(_norm_words(best["title"]).split()):
-                    best = hit
+        # Read the best match: search results are ranked by how well their text answers the question (see
+        # Wiki.lookup_for_model), which beats picking a title made of the question's words ("Chemical symbol" for
+        # "What is the chemical symbol for gold?", "Sink" for "When did the Titanic sink?").
+        loosened = bool(self.searches) and self.searches[-1]["used_query"] != self.searches[-1]["query"]
+        best = next((hit for hit in (self.searches[-1]["results"][:3] if self.searches and not loosened else [])
+                     if hit["title"] not in self.read and not self._disambiguation(hit)
+                     and self.match.get(hit["path"], 1.0) >= 0.5), None)  # only a real match is worth reading
         chosen = []
         if best:
-            in_question = _norm_words(best["title"]) in _norm_words(self.question)
+            t = _norm_words(best["title"])
+            reason = ("an article named in your question" if t in _norm_words(self.question) else
+                      "what the conversation is about" if subject and t in _norm_words(" ".join(subject)) else
+                      "the best match for your question")
             chosen.append(best["title"])
-            yield "read_article", {"title": best["title"]}, (
-                "an article named in your question" if in_question else "what the conversation is about"), False
+            yield "read_article", {"title": best["title"]}, reason, False
         # A question about several things ("Compare Tokyo and Delhi") names several articles: read those too, so the
         # answer doesn't rest on one article and a guess. Names inside a title already read don't count again
         # ("Internet" after "History of the Internet").
-        for name in proper_names(self.question):
+        for name in self.entities:
             if len(chosen) >= MAX_APP_READS:
                 break
             if any(_norm_words(name) in _norm_words(t) for t in chosen):
@@ -754,7 +826,8 @@ class Session:
             if e is None or e.title in self.read or e.title in chosen or self.wiki.is_disambiguation(e):
                 continue
             chosen.append(e.title)
-            yield "read_article", {"title": e.title}, "an article named in your question", False
+            yield "read_article", {"title": e.title}, ("an article named in your question" if name in self.question
+                                                       else "what the conversation is about"), False
 
     # -- main loop ------------------------------------------------------------
     def _fall_back(self):
@@ -790,6 +863,7 @@ class Session:
             step += 1
             thinking_field, raw, calls, done_reason = "", "", [], None
             sent_think, last_draft, last_sent = "", None, 0.0
+            looped, checked_at, reply_tokens = False, 0, 0
             assume_open = None  # decided when the first answer text arrives
             narrating = False   # the reply is describing its lookups: that belongs in Thinking, not the answer
             try:
@@ -802,6 +876,16 @@ class Session:
                         done_reason = chunk.get("done_reason") or done_reason
                         for k, v in (chunk.get("usage") or {}).items():
                             self.usage[k] = self.usage.get(k, 0) + v
+                        reply_tokens += (chunk.get("usage") or {}).get("eval_count", 0)
+                        if len(thinking_field) + len(raw) - checked_at >= 400:
+                            checked_at = len(thinking_field) + len(raw)
+                            if repeating(raw) or repeating(thinking_field):
+                                looped = True
+                                log.warning("%s was repeating itself; stopped its reply", self.model)
+                                raw = trim_loop(raw) if repeating(raw) else raw
+                                thinking_field = trim_loop(thinking_field) if repeating(thinking_field) else \
+                                    thinking_field
+                                break
                         for tc in chunk["tool_calls"]:
                             fn = tc.get("function") or {}
                             calls.append({"name": fn.get("name", ""), "arguments": _args(fn.get("arguments")),
@@ -849,7 +933,9 @@ class Session:
                 self.reasoning = ollama.is_reasoning_model(self.model)
                 continue
 
-            cut_off = done_reason == "length"
+            # stopped by the app (a loop) or by the limit on one reply: it ran on, not out of room
+            ran_on = looped or (done_reason == "length" and reply_tokens >= ollama.MAX_REPLY_TOKENS)
+            cut_off = done_reason == "length" or looped
             tag_think, content, still_thinking = split_think(raw, bool(assume_open))
             if still_thinking and assume_open and "<think>" not in raw and not cut_off:
                 # It never closed its "thinking": it was the reply all along.
@@ -926,12 +1012,12 @@ class Session:
             if think_all != sent_think:
                 yield think_event(think_all, sent_think)
             if answer:  # the model's own answer (not a notice): link the articles it read but didn't cite as links
-                answer = dedupe_links(link_titles(answer, self.read))
+                answer = dedupe_links(link_titles(drop_placeholder_links(answer), self.read))
             if cut_off and answer:
-                answer += "\n\n" + prompts.CUT_OFF_NOTE
+                answer += "\n\n" + (prompts.RAN_ON_NOTE if ran_on else prompts.CUT_OFF_NOTE)
             elif not answer:
                 n = self.tool_calls
-                answer = (prompts.NO_ANSWER_CUT_OFF if cut_off else
+                answer = (prompts.NO_ANSWER_RAN_ON if ran_on else prompts.NO_ANSWER_CUT_OFF if cut_off else
                           prompts.NO_ANSWER_OUT_OF_LOOKUPS.format(n=n, s="" if n == 1 else "s") if final_only else
                           prompts.NO_ANSWER_WITH_RESULTS if self.searches or self.read else
                           prompts.NO_ANSWER)
@@ -945,7 +1031,9 @@ class Session:
                      read=[{"title": t, "path": p} for t, p in self.read.items()],
                      tool_calls=self.tool_calls, text_calls=self.text_calls, mode=self.mode, model=self.model,
                      version=__version__, usage=self.usage_summary(step),
-                     sources=source_passages(answer, {**self.snippets, **self.read_text}))
+                     sources=source_passages(answer, {**self.snippets, **self.read_text}),
+                     unsupported_numbers=numbers_not_given(answer, {**self.snippets, **self.read_text},
+                                                           self.question))
             break
         yield ev(t="done")
 

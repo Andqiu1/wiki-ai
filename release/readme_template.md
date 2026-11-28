@@ -64,6 +64,7 @@ Before DeepSeek starts, the app looks things up for it. These lookups show as da
 - If **Include the page I'm reading** is ticked, it reads that article.
 - If **Search for me first** is ticked (the default), it searches Wikipedia for the meaningful words in your question. Filler words like "search", "summarize" or "page" are dropped. It also reads any article your question names, preferring the most specific title ("History of the Internet" over "Internet").
 - For a follow-up like "When was she born?" or "Who designed it?", it adds the earlier question's subject to the search, so it looks up "born ada lovelace" rather than "she born".
+- Search results are ranked by how well each article's text answers your question, not just by its title, and each result shows the passage that matches best, like a web search. So "What is the chemical symbol for gold?" finds the Gold article (not "Chemical symbol"), and "Which planet is known as the Red Planet?" finds Mars. The app then reads the best result, if it really matches.
 - It never reads a disambiguation page ("Capital may refer to...") for you, and it gives the AI the parts of an article that are about your question (the infobox, the introduction and the matching sections) rather than the whole thing, which makes answers quicker. The AI can still ask for any other section.
 
 **Checking an answer:** point at a link in the answer to see the passage from the article that the sentence rests on. If no passage appears, nothing the AI was given matched that sentence well, so it's worth checking.
@@ -91,7 +92,9 @@ How the tool calls reach DeepSeek depends on your Ollama version:
 
 deepseek-r1:8b is the newer model (distilled from DeepSeek-R1-0528) and should be better at calling tools than the 14B, which rarely makes a clean tool call; with the 14B, the app's own lookups ("Search for me first") do much of the work.
 
-Qwen 3.5 9B (`qwen3.5:9b`, the suggested model on computers with 16 GB of memory or more) isn't a DeepSeek model. Ollama passes its tool calls through directly ("Ready, native tool calls"), and in the app's own tests it answered all 23 questions correctly, looked things up by itself far more often, and was faster (about 50 seconds an answer on a 16 GB Mac, against about 70 for deepseek-r1:8b, which got 21 right).
+Qwen 3.5 9B (`qwen3.5:9b`, the suggested model on computers with 16 GB of memory or more) isn't a DeepSeek model. Ollama passes its tool calls through directly ("Ready, native tool calls"), and in the app's own tests it answered all 43 questions correctly, looked things up by itself far more often, and was faster (about 50 seconds an answer on a 16 GB Mac, against about 70 for deepseek-r1:8b, which got 41 right).
+
+Qwen 3.5 4B (`qwen3.5:4b`, the suggested model on computers with 8 to 15 GB) is its smaller sibling: a 4 GB download that uses about 4 GB of memory. It also answered all 43 test questions correctly, in about 30 seconds each. On an 8 GB computer it is a much better choice than deepseek-r1:1.5b, which is fast but often misreads the articles it is given and states facts they don't contain.
 
 ## What the model is told
 
@@ -189,5 +192,6 @@ To remove Ollama too, use Settings > Apps > Installed apps > Ollama > Uninstall 
 - **"The model looked things up but then didn't write an answer":** DeepSeek sent back nothing, even after being asked again twice. Ask the question again; if it keeps happening, tick "Search for me first" or switch to deepseek-r1:8b in Setup.
 - **"Ollama is not running":** open Setup and click Start Ollama, or open the Ollama app. If Setup says Ollama is too old and you installed it with Homebrew, run `brew upgrade ollama`.
 - **Memory after closing:** while Wiki AI is open, Ollama keeps DeepSeek loaded (it shows as `llama-server`, about 10 GB for the 14B model) so answers start quickly. Closing Wiki AI frees it right away. If Wiki AI was stopped some other way, Ollama frees it 10 minutes after the last question, or run `ollama ps` to see what's loaded and `ollama stop <name>` to free it now.
-- **Slow answers:** deepseek-r1:8b is the fastest DeepSeek option. The 14B model needs 16 GB of memory or more.
+- **Slow answers:** Qwen 3.5 4B and 9B write much less hidden "thinking" than DeepSeek and answer faster; deepseek-r1:8b is the fastest DeepSeek option. The 14B model needs 16 GB of memory or more.
+- **"The model kept writing without finishing... so the app stopped it":** small models sometimes get stuck repeating themselves. The app now notices this and stops them (before 2.8.0 such an answer could run for an hour or more). Ask again, or pick a larger model in Setup.
 - **No app window opens:** run `.venv/bin/python -m wikiai --browser` (Mac) or `.venv\Scripts\python -m wikiai --browser` (Windows) to use your web browser instead.

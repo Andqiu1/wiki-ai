@@ -27,7 +27,7 @@ HOW TO USE YOUR TOOLS
 HOW TO SEARCH (search_wikipedia)
 - It is a keyword search over the full text of every article. An article only matches if it contains EVERY word in your query, so use 2 to 4 distinctive keywords: names, places, dates, technical terms. Never search with a whole question.
   Good: "Ada Lovelace Bernoulli"    Bad: "What did Ada Lovelace write about Bernoulli numbers?"
-- Articles whose titles match your words are listed first, each with a short snippet.
+- Results are ranked by how well their text matches your words. Each shows the passage of that article that matches best, so the answer is often already there.
 - If nothing matches, the app retries with fewer words and tells you what it actually searched.
 - If the results look wrong, search again with different words: a person's full name, the common name of a thing, a synonym, or the broader topic.
 - For questions about several things (comparisons, lists), search for each one separately.
@@ -36,7 +36,7 @@ HOW TO READ (read_article)
 - Pass a title exactly as it appears in the search results. You get the infobox, the start of the article and the names of its other sections.
 - For details further down a long article, call read_article again with the section argument, for example section "Early life".
 - If you land on a disambiguation page (a list of different meanings), read the specific article you need.
-- Snippets are short and can mislead: read the article before relying on a fact.
+- A passage is a short extract: read the article when you need more than it says, or to check a detail.
 - You can make at most {max_steps} tool calls per question, so choose them carefully.
 
 HOW TO ANSWER
@@ -61,7 +61,7 @@ PAGE_NOTE = """
 SEARCH_TOOL_DESCRIPTION = (
     "Keyword search over the full text of the offline English Wikipedia. An article matches only if it "
     "contains every word, so use 2-4 distinctive keywords (names, places, terms), never a whole question. "
-    "Returns up to 8 article titles with short snippets; title matches come first.")
+    "Returns up to 8 articles, best match first, each with the passage that matches your words best.")
 SEARCH_QUERY_DESCRIPTION = "2-4 keywords, e.g. 'Ada Lovelace Bernoulli'"
 READ_TOOL_DESCRIPTION = (
     "Read a Wikipedia article by its exact title as shown in search results. Returns the infobox, the "
@@ -98,6 +98,10 @@ CUT_OFF_NOTE = ("(The model ran out of space before it finished, so this answer 
                 "Starting a new chat gives it more room.)")
 NO_ANSWER_CUT_OFF = ("The model ran out of space while it was still thinking, so it never wrote an answer. "
                      "Start a new chat or ask a narrower question.")
+RAN_ON_NOTE = ("(The model kept writing without finishing, most likely repeating itself, so the app stopped it. "
+               "Asking again usually works; a larger model in Setup does this far less.)")
+NO_ANSWER_RAN_ON = ("The model got stuck while thinking (it kept writing without finishing, most likely repeating "
+                    "itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.")
 NO_ANSWER_OUT_OF_LOOKUPS = ("The model used up its {n} lookup{s} without writing an answer. The articles it found "
                             "are listed below; try asking again or rephrasing.")
 NO_ANSWER = "The model finished without writing an answer. Try asking again or rephrasing."
@@ -107,10 +111,10 @@ NO_ANSWER_WITH_RESULTS = ("The model looked things up but then didn't write an a
 
 def answer_for_history(text):
     """A saved answer as the model should see it in later questions: the app's own notices left out."""
-    notices = (NO_ANSWER_CUT_OFF, NO_ANSWER_OUT_OF_LOOKUPS, NO_ANSWER, NO_ANSWER_WITH_RESULTS)
+    notices = (NO_ANSWER_CUT_OFF, NO_ANSWER_RAN_ON, NO_ANSWER_OUT_OF_LOOKUPS, NO_ANSWER, NO_ANSWER_WITH_RESULTS)
     if any(text.startswith(m.split("{")[0]) for m in notices):
         return ""
-    return text.replace("\n\n" + CUT_OFF_NOTE, "").strip()
+    return text.replace("\n\n" + CUT_OFF_NOTE, "").replace("\n\n" + RAN_ON_NOTE, "").strip()
 
 
 # Added to the system message when the model's own chat template doesn't describe the tools (Ollama's stock

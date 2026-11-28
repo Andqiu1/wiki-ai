@@ -2,7 +2,7 @@
 
 Everything a new session needs to keep working on this project: what it is, how it's built, what has been
 learned about DeepSeek, Ollama and Kiwix the hard way, how to test and release, and what's still open.
-Last updated 2026-11-20, at version 2.7.0.
+Last updated 2026-11-26, at version 2.8.0.
 
 ## What it is
 
@@ -130,6 +130,19 @@ managed but admin): a fresh copy in a folder with a space in its name started in
 download/unpack (0.40.16, signature intact) and the shortcut bundle were tested into a scratch folder. The
 Windows launcher changes are untested.
 
+**2.8.0 fixes from a review of the installers** (Windows still untested): the launchers repair a moved folder's
+`.venv` in place (`uv venv --allow-existing`, or `python -m venv` over it), keeping the packages, so a moved folder
+still starts offline (tested on the Mac with a copy in "José's Wiki AI": 4 s, no downloads); `pushd "%~dp0"` so
+the .bat files work from a network share; a clear message when run from inside the zip; only 64-bit x64 Pythons on
+Windows, and `py` gets `<nul` so a Python install manager prompt can't hang it; uv uses only its own Pythons and the
+system's certificates (`UV_PYTHON_PREFERENCE=only-managed`, `UV_NATIVE_TLS=1`), and the app and installer use the
+system's certificates too (`truststore`, for school networks that inspect HTTPS). `install.py`: any running Ollama
+is quit before an update, an old Ollama.app is set aside and put back if the update fails (`_replace_app`),
+`ollama.start` opens the newest of /Applications and ~/Applications, an installed Ollama that's slow to start isn't
+reinstalled, the Windows temp folder's cleanup can't fail an install, the Setup button can't start two installs,
+shortcut paths go to PowerShell through environment variables (curly apostrophes), and the Mac shortcut shows an
+alert pointing to `launcher.log` when the start fails. Not done: warning about OneDrive/iCloud-synced folders.
+
 ## How a question is answered
 
 `POST /api/ask {question, chat_id?, page?, auto?}` streams NDJSON events from `agent.Session.run()`; the server
@@ -137,9 +150,12 @@ also saves the turn (with its events) to the chat when it finishes.
 
 1. **App lookups** (`_auto_lookups`, before the model runs; cards labelled "The app searched Wikipedia",
    dashed): if "Include the page I'm reading" is on, read that page; if "Search for me first" is on (the
-   default), search the question's keywords (filler words like search/summarize/page dropped; for a follow-up
-   with he/she/they, the earlier subject is added) and read an article the question names (the most specific
-   title wins).
+   default), search the question's four most telling keywords (by `word_weight`; filler words dropped; for a
+   follow-up, the earlier subject is added), then read the best-ranked result among the top three if its passage
+   covers at least half the query (`match` >= 0.5; nothing after a loosened search), and the articles of names in
+   the question (`entities`: capitalised names via `proper_names`, "X and Y" joined when that's a title, a
+   trailing 's dropped), up to `MAX_APP_READS` = 2. Until 2.7.0 it read the longest title made of the question's
+   words, which picked "Sink" for the Titanic and "Chemical symbol" for gold.
 2. **Model loop** (cards labelled "The AI searched Wikipedia", blue): up to `max_steps` calls. Each reply is
    streamed; thinking comes either in Ollama's `thinking` field or inside the content (see below). A complete
    tool call written as text stops the stream at once so it can run. When the budget is used up, the model is
@@ -151,7 +167,8 @@ also saves the turn (with its events) to the chat when it finishes.
 
 Event types: `chat` (new chat id), `step` (a new model reply), `think`, `think_reset` (replace this step's
 thinking), `draft` (answer so far; empty text takes it back), `tool_call` (`auto`/`reason` for app lookups),
-`tool_result`, `final` (text, cited, searches, read, tool_calls, text_calls, mode, model, version), `error`,
+`tool_result`, `final` (text, cited, searches, read, tool_calls, text_calls, mode, model, version, usage, sources,
+`unsupported_numbers`), `error`,
 `done`.
 
 **Two modes** (`(model, mode)` from `server.tool_model` / `ollama.ensure_tool_model`, cached per run):
@@ -182,12 +199,31 @@ ends with "Let's try searching...", cites nothing, isn't an offer like "if you l
 and the model gets its plan back plus `PLAN_NOT_MADE` ("make the call or answer"), at most twice; after that a
 notice replaces the answer. The owner agreed to this one nudge on 2026-11-19 because the model itself asked to
 search; answers that simply didn't search are still never retried. The tool-enabled copy was deleted → create it again. Context too long → older tool results are shortened
-first, the shared page last.
+first, the shared page last. **A reply that loops** (2.8.0): every reply is capped at `ollama.MAX_REPLY_TOKENS`
+(6,144; `num_predict`), and while streaming the app checks every 400 characters whether the last 120 characters
+of the content or thinking occur 4 times in its last 6,000 (`repeating`); if so it stops the reply, keeps one copy
+(`trim_loop`), and adds `RAN_ON_NOTE` (or `NO_ANSWER_RAN_ON` if there was no answer). Without this Ollama never
+stops a loop: it drops the oldest part of the context and goes on to 10x `num_ctx` (deepseek-r1:1.5b wrote 163,840
+tokens in 69 minutes for one question, and the per-chunk parsing, which is quadratic, took hours more). No false
+stop on 16,309 saved real answers and thinking texts.
 
-**Search** (`zimwiki.lookup_for_model`): title matches for the whole query, then articles named by part of it
-(`key_articles`: a 2-3 word name inside the query, or the article named by the rarest word), then full-text
-hits. libzim's full-text search needs every word to match, so `Session.search` loosens a query with no matches
-step by step.
+**Search** (`zimwiki.lookup_for_model`, rewritten in 2.8.0): libzim's own full-text ranking favours titles that
+repeat the words ("Red Planet Hotels" for "red planet", lists of mountains for "tallest mountain africa"), so the
+main article was often missing. Now a pool of candidates is gathered: title matches for the whole query, articles
+named by part of it (`key_articles`, also over the question itself), each keyword's own article ("Gold"), the
+question's names (`entities`), full-text hits for the query and for every pair of its four most telling words
+(via "part"), and one hop: the articles linked from the best passages of the top six. Each candidate is scored by
+its best paragraph (`_paragraphs`: a quick regex over the HTML, infobox rows included, footnotes skipped): the sum
+of `word_weight` (inverse document frequency from libzim's match counts, cached) of the query's words it contains,
+with `SYNONYMS` as alternatives (tallest/highest, moon/lunar...), half again for words found together in one
+sentence, the question's other words at half weight, title words at half weight, plus: title coverage (up to 3,
++1 per extra matched word, +3 if the title holds the whole query), article size (up to 4), +2 for a named article,
+the name head start (0.6 x the name's word weights, up to 8, also for titles containing the name), x0.8 for
+lists, x0.5 for disambiguation/name pages; "why" questions add "because/due to" as a term (`QUESTION_CUES`). The
+snippet is the best passage cut to about 320 characters (`excerpt`), so results read like a web search and the
+answer is often in them. A search takes 0.3-4 s (1.7 s on average for the app's own search). `Session.search`
+still loosens a query that matched nothing as a whole (no "title" or "text" hit).
+`devtools/retrieval_check.py` measures this without a model (see "Scoring").
 
 **Reading for the question** (`zimwiki.read_for_model(..., focus=)`, 2.7.0): every article read (the app's and the
 model's) gets the question's keywords as `focus`. The model then gets the infobox (1,200 characters), the
@@ -244,7 +280,9 @@ prompt tokens and seconds, output tokens and seconds) and the log has a line per
   owner chose (2026-11-19) to retry with a message: see `is_unmade_plan` under Recovery.
 - **Model choices (2.6.0, `ollama.MODEL_CHOICES`; Qwen suggested since 2.7.0, see "Scoring"):** deepseek-r1:8b, deepseek-r1:8b-0528-qwen3-q8_0
   (same model, 8-bit, 24 GB+), deepseek-r1:14b (older, 24 GB+), deepseek-r1:7b (older), deepseek-r1:1.5b (8 GB
-  computers), qwen3.5:9b (not DeepSeek; much better published tool-calling scores).
+  computers), qwen3.5:9b (not DeepSeek; much better published tool-calling scores), and since 2.8.0 qwen3.5:4b
+  (suggested on 8-15 GB; 4.0 GB MLX download on Apple silicon, 3.3 GB GGUF elsewhere, 4.1 GB in memory at 16k
+  context, reports tools, thinking and vision, runs native). The friend with the "too dumb" model was on the 1.5b.
   Sizes from the Ollama registry on 2026-11-20; on Apple silicon Ollama 0.40 downloads qwen3.5:9b's MLX build
   (7.6 GB, 8.6 GB in memory at 16k context, runner "mlx"), elsewhere the 6.6 GB GGUF. Setup marks what doesn't fit this computer's memory
   (`total_memory_gb`) and suggests one; picking a model that isn't downloaded downloads nothing until Download is
@@ -404,6 +442,16 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Downloads wait out a sleeping Mac and say so; Setup asks to keep the lid open.
   - Qwen 3.5 9B is the suggested model on 16 GB+ (23/23 in the scoring, against 21/23 for DeepSeek 8B), and a
     fresh install starts on it.
+- **2.8.0:** (a friend found the model "too dumb": mostly the app handed it the wrong articles)
+  - Search rewritten: candidates from several queries and one hop of links, ranked by their best passage, and
+    the passage is the snippet. The app reads the best match instead of a title made of the question's words.
+  - `devtools/retrieval_check.py` and 20 harder questions (43 in all).
+  - Installer and launcher fixes (see Installing).
+  - Qwen 3.5 4B added and suggested on 8-15 GB computers (instead of deepseek-r1:1.5b).
+  - A reply that repeats itself is stopped, and every reply has a length limit (see Recovery).
+  - A copied "[[Exact Article Title]]" (the instructions' example) is dropped from answers.
+  - `eval.py` reports made-up facts: numbers in the answer found in nothing the model was given (the final
+    event's `unsupported_numbers`), and citations with no matching passage (`sources` entries that are None).
 
 ## Scoring (devtools/eval.py)
 
@@ -431,13 +479,36 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
     nothing is chosen and the current base isn't installed, so existing setups keep their model). Below 16 GB the
     largest DeepSeek that fits is suggested. The app is still built around DeepSeek's quirks, and DeepSeek stays
     one click away; the owner's rules about DeepSeek (real tool calls, lists of articles) hold for every model.
+- **2.8.0 code (2026-11-26, 43 questions; the copy scored was taken just before the last two search tweaks:
+  a keyword's own article via "word", and a disambiguation name passing its bonus to its first meaning):**
+  - Retrieval (`retrieval_check.py`, no model): the answer is in the first three results for 27/42 questions
+    (2.7.0: 22/42) and anywhere in the app's lookups for 41/42 (2.7.0: 37/42). The only miss is "smallest
+    country" (Vatican City never reached; Qwen found it with its own searches). A search takes about 1.7 s
+    (0.4 s before).
+  - qwen3.5:9b: 43/43, no leaks or notices, median 48 s, 18 lookups of its own. On the 20 new questions 2.7.0
+    also passed 20/20 (median 42.5 s against 47.5 s), so for Qwen the rewrite shows in what it is handed, not
+    the score.
+  - deepseek-r1:8b: 41/43, no leaks or notices, median 67 s, 3 lookups of its own; all 20 new questions passed,
+    and "Why is the sky blue?" passes again (the app now reads the right article). Failures: the Emu War answer
+    still doesn't say how it ended, and "How many people live there?" wrote "122,950,000" without "million"
+    (a correct answer; the check now accepts the number).
+- **Small models for 8 GB computers (2026-11-27, 2.8.0 code, 43 questions, the same 16 GB Mac):**
+  - qwen3.5:4b: 43/43, no leaks or notices, median 27 s (14-74 s), 12 lookups of its own. Made-up facts: 7 of 43
+    answers had a number found in nothing it was given (mostly rounded or converted figures), 7 of 96 citations
+    had no matching passage, 3 of them the copied "[[Exact Article Title]]" (now dropped).
+  - deepseek-r1:1.5b: 30/43, median 21 s, 24 lookups of its own. 9 of 43 answers had numbers not in the articles
+    and 15 of 44 citations had no matching passage (e.g. "Tangurana Mountain" for Africa's tallest, Drakensberg for
+    the Nile). It looped in 3 of 86 answers over two runs: the first run's loop ran 69 minutes; with the loop stop
+    the other two ended after 12-14 s with `NO_ANSWER_RAN_ON`.
+  - **Decision:** qwen3.5:4b is suggested on 8-15 GB (listed second, `recommended`); the 1.5b stays a choice.
+    Untested on a real 8 GB computer: 4.1 GB in memory should fit, but speed there is unknown.
 - Ideas the numbers point to: thinking is most of the time, so a "think less" option (Ollama's `think: false`
   where the model supports it) would be the biggest speed-up, at some cost in accuracy; untested.
 
 
 ## Testing
 
-- `python -m pytest -q tests` (about 230 tests, 30 s; no Ollama, no internet). Must pass before any release.
+- `python -m pytest -q tests` (about 250 tests, 30 s; no Ollama, no internet). Must pass before any release.
   - `conftest.py`: `zim_path`/`wiki` fixtures (a small ZIM from `make_zim.py`), `fake_model` (scripted
     replies, records every request), `stream(content, thinking, calls, size, done_reason)` to script one
     streamed reply, and per-test settings folders.
@@ -451,7 +522,8 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
     screenshots), test_server, test_ollama (against a tiny fake Ollama HTTP server), test_zimwiki, test_kiwix,
     test_template, test_install (shortcut, launchers' line endings and executable bits).
 - `devtools/eval.py` scores real models on `devtools/eval_questions.json` (facts, links, leaks, notices, time,
-  tokens). See "Scoring" below for results.
+  tokens). `devtools/retrieval_check.py` runs only the app's lookups for the same questions (about a minute, no
+  model) and says whether the answer is in what the model would get. See "Scoring" below for results.
 - `devtools/` (see its README): `e2e_check.py` (five Ollama setups end to end), `ui_checks.py` (Playwright),
   `replay.py` (paste a reply from a screenshot and see what the app does with it), `exit_check.py`, template
   tools, `offline.sh`.

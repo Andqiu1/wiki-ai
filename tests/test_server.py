@@ -183,11 +183,12 @@ def test_model_options_say_what_fits_this_computer():
     assert opts["deepseek-r1:8b"]["installed"] and opts["qwen3.5:9b"]["suggested"]  # best in devtools/eval.py
     assert sum(o["suggested"] for o in opts.values()) == 1
     mid = {o["name"]: o for o in ollama.model_options([], 12)}
-    assert mid["deepseek-r1:7b"]["suggested"] and not mid["qwen3.5:9b"]["fits"]
+    assert mid["qwen3.5:4b"]["suggested"] and not mid["qwen3.5:9b"]["fits"] and mid["deepseek-r1:7b"]["fits"]
     assert not opts["deepseek-r1:14b"]["fits"] and opts["deepseek-r1:1.5b"]["fits"]
     assert "llama3:8b" in opts and "deepseek-r1-wiki:8b" not in opts  # the app's own copy isn't a choice
     small = {o["name"]: o for o in ollama.model_options([], 8)}
-    assert small["deepseek-r1:1.5b"]["suggested"] and not small["deepseek-r1:8b"]["fits"]
+    assert small["qwen3.5:4b"]["suggested"] and not small["deepseek-r1:8b"]["fits"]
+    assert not any(o["suggested"] for o in ollama.model_options([], 6))  # nothing fits: nothing suggested
     assert all(o["fits"] for o in ollama.model_options([], None))  # memory unknown: don't warn
 
 
@@ -204,7 +205,7 @@ def test_fresh_install_starts_on_the_model_suggested_for_this_computer(app, monk
     assert load_settings()["base_model"] == "qwen3.5:9b"
     _status_with(monkeypatch, [], 8)
     app.get("/api/setup/status")
-    assert load_settings()["base_model"] == "deepseek-r1:1.5b"
+    assert load_settings()["base_model"] == "qwen3.5:4b"
 
 
 def test_a_model_already_in_use_or_picked_is_kept(app, monkeypatch):

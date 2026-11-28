@@ -58,6 +58,7 @@ def mac_target_dir():
 
 
 def _quit_ollama_mac():
+    """Quit a running Ollama (any copy), so its files can be replaced."""
     subprocess.run(["osascript", "-e", 'quit app "Ollama"'], capture_output=True, timeout=20)
     for _ in range(20):
         if not ollama.version():
@@ -80,16 +81,35 @@ def _install_mac(progress, step):
         target = mac_target_dir()
         target.mkdir(parents=True, exist_ok=True)
         dest = target / "Ollama.app"
-        if dest.exists():  # an older Ollama: quit it and replace it
+        if ollama.version():  # an Ollama is running (maybe an older copy elsewhere): quit it first
             _quit_ollama_mac()
-            shutil.rmtree(dest)
-        shutil.move(str(app), str(dest))
+        _replace_app(app, dest)
         log.info("installed %s", dest)
         return dest
 
 
+def _replace_app(new, dest):
+    """Put the new app bundle at dest. An old one is set aside first and deleted last, and put back if anything
+    fails, so a failed update never leaves the computer without Ollama."""
+    old = dest.with_name(dest.name + ".old")
+    if old.exists():
+        shutil.rmtree(old, ignore_errors=True)
+    if dest.exists():
+        dest.rename(old)
+    try:
+        shutil.move(str(new), str(dest))
+    except Exception:
+        if dest.exists():
+            shutil.rmtree(dest, ignore_errors=True)
+        if old.exists():
+            old.rename(dest)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+
+
 def _install_windows(progress, step):
-    with tempfile.TemporaryDirectory(prefix="wikiai-ollama-") as tmp:
+    # ignore_cleanup_errors: antivirus may still be scanning the installer when it's deleted; that's no failure
+    with tempfile.TemporaryDirectory(prefix="wikiai-ollama-", ignore_cleanup_errors=True) as tmp:
         exe = Path(tmp) / "OllamaSetup.exe"
         step("downloading")
         _download(OLLAMA_WINDOWS_URL, exe, progress)
@@ -100,6 +120,16 @@ def _install_windows(progress, step):
         if r.returncode != 0:
             raise InstallError(f"Ollama's installer stopped with code {r.returncode}.")
         return Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama"
+
+
+def use_system_certificates():
+    """Trust the computer's own certificates for downloads (a school or company network that inspects HTTPS adds its
+    certificate there; Python's own list doesn't have it). Harmless when truststore isn't installed."""
+    try:
+        import truststore
+        truststore.inject_into_ssl()
+    except Exception:
+        pass
 
 
 def install_ollama(progress=lambda done, total: None, step=lambda name: None):
@@ -138,11 +168,12 @@ class OllamaInstall:
         return self.thread is not None and self.thread.is_alive()
 
     def start(self):
-        if self.running():
-            return
-        self._set(status="starting", done=0, total=0, error=None)
-        self.thread = threading.Thread(target=self._run, daemon=True, name="install-ollama")
-        self.thread.start()
+        with self.lock:  # two clicks at once start one install
+            if self.thread is not None and self.thread.is_alive():
+                return
+            self.state.update(status="starting", done=0, total=0, error=None)
+            self.thread = threading.Thread(target=self._run, daemon=True, name="install-ollama")
+            self.thread.start()
 
     def _run(self):
         try:
@@ -188,7 +219,9 @@ if [ ! -f {launcher} ]; then
   osascript -e 'display alert "Wiki AI" message "The Wiki AI folder was moved or deleted. Run Install Wiki AI again from its new place."'
   exit 1
 fi
-exec /bin/bash {launcher} >>"$LOG/launcher.log" 2>&1
+# No Terminal window here, so if starting fails (no internet on the first start, or macOS was refused access to
+# the folder), say so instead of doing nothing.
+/bin/bash {launcher} >>"$LOG/launcher.log" 2>&1 || osascript -e 'display alert "Wiki AI could not start" message "The details are in the file launcher.log in the folder Library/Application Support/WikiAI/logs in your home folder. Starting it by double-clicking Start Wiki AI.command in the Wiki AI folder shows them too. If macOS asked whether Wiki AI may use a folder, click Allow."'
 """
 
 
@@ -219,15 +252,17 @@ def make_mac_shortcut(app_dir=APP_DIR, apps=None):
 def make_windows_shortcuts(app_dir=APP_DIR):
     """Desktop and Start menu shortcuts to Start Wiki AI.bat."""
     target = Path(app_dir) / "Start Wiki AI.bat"
+    # The paths go in through environment variables, so no quoting can break: PowerShell treats curly quotes
+    # (O’Brien) as quotes too.
     ps = (
         "$s = New-Object -ComObject WScript.Shell;"
         "foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {"
         "  $l = $s.CreateShortcut((Join-Path $d 'Wiki AI.lnk'));"
-        f"  $l.TargetPath = '{str(target).replace(chr(39), chr(39) * 2)}';"
-        f"  $l.WorkingDirectory = '{str(app_dir).replace(chr(39), chr(39) * 2)}';"
+        "  $l.TargetPath = $env:WIKIAI_LNK_TARGET; $l.WorkingDirectory = $env:WIKIAI_LNK_DIR;"
         "  $l.WindowStyle = 7; $l.Description = 'Offline Wikipedia with a local AI'; $l.Save() }")
+    env = dict(os.environ, WIKIAI_LNK_TARGET=str(target), WIKIAI_LNK_DIR=str(app_dir))
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env=env)
     if r.returncode != 0:
         raise InstallError(r.stderr.strip() or "PowerShell couldn't create the shortcuts.")
 
@@ -243,14 +278,20 @@ def _bar(done, total, width=30):
 
 
 def main():
+    use_system_certificates()
     print(f"Installing Wiki AI {__version__}\n")
 
     print("1. Ollama (runs the AI model on this computer)")
     st = ollama.status()
+    started = st["installed"] and not st["running"] and ollama.start()
+    if started:
+        st = ollama.status()
     if st["running"] and st["version_ok"]:
-        print(f"   Ollama {st['version']} is already installed and running.")
-    elif st["installed"] and not st["running"] and ollama.start() and ollama.status()["version_ok"]:
-        print(f"   Ollama {ollama.version()} is installed; started it.")
+        print(f"   Ollama {st['version']} is " + ("installed; started it." if started else "already installed and running."))
+    elif st["installed"] and not st["running"]:
+        # installed but slow to start (or broken): don't download and install it all again
+        print("   Ollama is installed but didn't start. Open the Ollama app once; if it won't open, use the")
+        print("   Install Ollama button on Wiki AI's Setup screen to install it again.")
     elif st["homebrew"]:
         print("   Ollama was installed with Homebrew and is too old or won't start. In Terminal run:")
         print("     brew upgrade ollama && brew services start ollama")
@@ -288,7 +329,8 @@ def main():
         print(f"   Couldn't add a shortcut ({e}). Start Wiki AI with the Start Wiki AI file in {APP_DIR}.")
 
     print("\n3. Next, in the Wiki AI window that opens now:")
-    print("   - Setup step 2 downloads the DeepSeek model (deepseek-r1:8b, about 5 GB).")
+    print("   - Setup step 2 downloads the AI model it suggests for this computer (Qwen 3.5 9B, about 7 GB, with")
+    print("     16 GB of memory or more; a smaller DeepSeek model otherwise). You can pick another one there.")
     print("   - Setup step 3 downloads English Wikipedia. Pick a size first: maxi (with images, about 120 GB),")
     print("     nopic (about 50 GB) or mini (introductions only, about 14 GB). Keep the computer plugged in;")
     print("     the download pauses if it sleeps and picks up where it stopped.")

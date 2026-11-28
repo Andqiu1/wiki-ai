@@ -75,12 +75,28 @@ def parse_version(v):
     return tuple(nums + [0] * (3 - len(nums)))
 
 
+def _bundle_version(app):
+    try:
+        import plistlib
+        with open(Path(app) / "Contents" / "Info.plist", "rb") as f:
+            return parse_version(plistlib.load(f).get("CFBundleShortVersionString", ""))
+    except Exception:
+        return (0, 0, 0)
+
+
+def newest_mac_app(places=None):
+    """The newest Ollama.app in /Applications or ~/Applications (a user who can't update the one in /Applications
+    gets a newer copy in ~/Applications, and that's the one to open)."""
+    places = places or (Path("/Applications"), Path.home() / "Applications")
+    apps = [p / "Ollama.app" for p in places if (p / "Ollama.app").exists()]
+    return max(apps, key=_bundle_version, default=None)
+
+
 def start():
     """Start the Ollama server in the background. Returns True once it answers."""
     if version():
         return True
-    mac_app = next((p for p in (Path("/Applications/Ollama.app"), Path.home() / "Applications/Ollama.app")
-                    if p.exists()), None) if sys.platform == "darwin" else None
+    mac_app = newest_mac_app() if sys.platform == "darwin" else None
     try:
         if mac_app:
             # open the app by its path: one that was only just installed isn't known to Launch Services by name yet
@@ -203,11 +219,16 @@ MODEL_CHOICES = [
     # On Apple silicon Ollama downloads its MLX build of this one (7.6 GB, about 8.6 GB in memory).
     {"name": "qwen3.5:9b", "label": "Qwen 3.5 9B (not DeepSeek)", "recommended": True,
      "size": 7.6 if sys.platform == "darwin" and os.uname().machine == "arm64" else 6.6, "memory": 16,
-     "note": "The best model in the app's own tests (23 of 23 questions right, about 50 seconds an answer on a "
+     "note": "The best model in the app's own tests (43 of 43 questions right, about 50 seconds an answer on a "
              "16 GB Mac): it looks things up by itself far more than DeepSeek. Made by Alibaba's Qwen team."},
+    # Suggested below 16 GB. About 4.1 GB in memory at 16k context (MLX build, 4.0 GB download, on Apple silicon).
+    {"name": "qwen3.5:4b", "label": "Qwen 3.5 4B (not DeepSeek)", "recommended": True,
+     "size": 4.0 if sys.platform == "darwin" and os.uname().machine == "arm64" else 3.3, "memory": 8,
+     "note": "The best model for computers with 8 to 15 GB of memory: in the app's tests it got all 43 questions "
+             "right in about 30 seconds an answer (on a 16 GB Mac), and makes real tool calls like the 9B."},
     {"name": "deepseek-r1:8b", "label": "DeepSeek-R1 8B", "size": 5.2, "memory": 16,
      "note": "The best DeepSeek model for this app: DeepSeek-R1-0528 distilled onto Qwen3. In the app's tests it "
-             "got 21 of 23 right and took about 70 seconds an answer, mostly relying on the app's own lookups."},
+             "got 41 of 43 right and took about 70 seconds an answer, mostly relying on the app's own lookups."},
     {"name": "deepseek-r1:8b-0528-qwen3-q8_0", "label": "DeepSeek-R1 8B, higher precision", "size": 8.9, "memory": 24,
      "note": "The same model with more exact weights (8-bit instead of 4-bit): a little more accurate, a little slower."},
     {"name": "deepseek-r1:14b", "label": "DeepSeek-R1 14B (older)", "size": 9.0, "memory": 24,
@@ -215,7 +236,8 @@ MODEL_CHOICES = [
     {"name": "deepseek-r1:7b", "label": "DeepSeek-R1 7B (older)", "size": 4.7, "memory": 12,
      "note": "Older and weaker than the 8B, a little lighter."},
     {"name": "deepseek-r1:1.5b", "label": "DeepSeek-R1 1.5B (tiny)", "size": 1.1, "memory": 8,
-     "note": "For computers with 8 GB of memory. Fast, but often gets things wrong."},
+     "note": "Tiny and fast, but in the app's tests it got only 30 of 43 right, often stated facts the articles "
+             "don't contain, and sometimes got stuck repeating itself. Qwen 3.5 4B fits the same computers."},
 ]
 
 
@@ -256,7 +278,8 @@ def model_options(installed, memory=None):
         if _norm(m) not in known and not is_tool_variant(m):
             out.append({"name": m, "label": m, "size": None, "memory": None, "note": "", "installed": True,
                         "fits": True})
-    # The recommended model where it fits (scored best in devtools/eval.py), else the largest DeepSeek that fits.
+    # The first recommended model that fits (scored best in devtools/eval.py: Qwen 3.5 9B, else 4B), else the
+    # largest DeepSeek that fits.
     fitting = [o for o in out if o.get("memory") and o["fits"]]
     best = next((o for o in fitting if o.get("recommended")), None) or \
         max((o for o in fitting if o["name"].startswith("deepseek-r1")), key=lambda o: o["memory"], default=None)
@@ -364,12 +387,18 @@ def release_models(timeout=5):
     return released
 
 
+# The most a single reply may write (thinking included). Real answers in devtools/eval.py took at most about 2,300.
+# Without a limit, a model stuck repeating itself never stops: Ollama makes room by dropping the oldest part of the
+# conversation and goes on, up to ten times the context (163,840 tokens, 69 minutes, seen with deepseek-r1:1.5b).
+MAX_REPLY_TOKENS = 6144
+
+
 def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
     """Yield dicts with keys thinking, content, tool_calls (list), done, done_reason ("stop", "length"...)."""
     think = model not in _no_think
     _used.add(model)
     payload = {"model": model, "messages": messages, "stream": True, "keep_alive": KEEP_ALIVE,
-               "options": {"num_ctx": num_ctx, "temperature": temperature}}
+               "options": {"num_ctx": num_ctx, "temperature": temperature, "num_predict": MAX_REPLY_TOKENS}}
     if tools:
         payload["tools"] = tools
     if think:

@@ -24,7 +24,7 @@ def test_article_named_in_the_query_comes_first(wiki):
     """Full-text ranking alone puts "Emu" below pages that repeat the words more often."""
     assert [r["title"] for r in wiki.fulltext("emu history Australia", 8)[1]][-1] == "Emu"
     hits = wiki.lookup_for_model("emu history Australia")
-    assert [h["title"] for h in hits] == ["Emu", "Emu Plains", "Emu War"]
+    assert [h["title"] for h in hits][:3] == ["Emu", "Emu Plains", "Emu War"]
     assert hits[0]["via"] == "name" and "flightless bird" in hits[0]["snippet"]
 
 
@@ -140,3 +140,28 @@ def test_newest_zim_is_preferred(tmp_path):
     (tmp_path / "wikipedia_en_all_maxi_2026-10.zim").write_bytes(b"x")
     (tmp_path / "wikipedia_en_all_maxi_2026-10.zim.aria2").write_bytes(b"x")  # still downloading
     assert find_newest_zim(tmp_path).name == "wikipedia_en_all_maxi_2026-06.zim"
+
+
+def test_search_shows_the_passage_that_matches(wiki):
+    hits = wiki.lookup_for_model("steam locomotives")
+    long = next(h for h in hits if h["title"] == "Long Article")
+    assert "Steam locomotives pulled the first trains" in long["snippet"]
+    assert long["match"] == 1.0
+
+
+def test_question_words_match_what_articles_say_another_way(wiki):
+    terms = wiki.terms(["tallest", "mountain"])
+    assert wiki.score_text("It is the highest mountain in Africa", terms) == sum(w for _, w in terms)
+
+
+def test_sentence_holding_every_word_beats_words_far_apart(wiki):
+    terms = wiki.terms(["tallest", "building", "world"])
+    together = "It is the tallest building in the world. It opened in 2010."
+    apart = "The tallest tree is here. A building stands nearby. The world is big."
+    assert wiki.score_passage(together, terms) > wiki.score_passage(apart, terms)
+
+
+def test_a_name_in_the_question_gives_its_article_a_head_start(wiki):
+    hits = wiki.lookup_for_model("history internet", names="Tell me the history of the Internet",
+                                 entities=["Internet"])
+    assert hits[0]["title"] == "History of the Internet"

@@ -944,3 +944,88 @@ def test_follow_up_with_it_searches_for_the_earlier_subject(wiki, fake_model):
     evs = events(session(wiki, "Who designed it?", history=history, auto=True))
     query = of(evs, "tool_call")[0]["args"]["query"]
     assert "analytical" in query and "engine" in query
+
+
+
+def test_names_that_belong_together_stay_together(wiki):
+    q = "Who wrote Pride and Prejudice?"
+    assert agent.join_names(q, ["Pride", "Prejudice"], type("W", (), {"exact_title": staticmethod(
+        lambda t: object() if t == "Pride and Prejudice" else None)})()) == ["Pride and Prejudice"]
+    assert agent.join_names("Compare Tokyo and Delhi", ["Tokyo", "Delhi"], wiki) == ["Tokyo", "Delhi"]
+    assert agent.join_names("Who was Ada Lovelace's father?", ["Ada Lovelace's"], wiki) == ["Ada Lovelace"]
+
+
+def test_app_reads_only_a_result_that_really_matches(wiki, fake_model):
+    fake_model(stream(content="Answer."))
+    evs = events(session(wiki, "What is the tallest mountain on Venus?", auto=True))
+    assert not [c for c in of(evs, "tool_call") if c["name"] == "read_article"]
+
+
+def test_numbers_the_articles_dont_hold_are_reported():
+    texts = {"Eiffel Tower": "The tower is 330 metres (1,083 ft) tall and was finished in 1889."}
+    answer = "The [[Eiffel Tower]] is 330 m tall, finished in 1889 and visited by 7 million people in 2015.\n\n1. Paris"
+    assert agent.numbers_not_given(answer, texts, "How tall is it, 2 things?") == ["2015"]
+    assert agent.numbers_not_given("It is 1083 ft tall.", texts) == []  # commas don't matter
+    assert agent.numbers_not_given("```\nx = 12345\n```\nIn 1889.", texts) == []  # code is skipped
+
+
+# ----------------------------------------------------------------------------------------------
+# A reply stuck in a loop (deepseek-r1:1.5b once wrote 163,840 tokens for one answer)
+# ----------------------------------------------------------------------------------------------
+LOOP = "The Emu War was fought in Western Australia in 1932 against the emus that were eating the wheat crops. "
+
+
+def test_a_loop_is_recognised_and_trimmed_to_one_copy():
+    text = "Answer: the war began in November 1932. " + LOOP * 12
+    assert agent.repeating(text) and not agent.repeating("Answer: " + LOOP + "It ended in December.")
+    assert agent.trim_loop(text).startswith("Answer: the war began in November 1932. " + LOOP[:60])
+    assert agent.trim_loop(text).count("Western Australia") == 1
+
+
+def _endless(content="", thinking="", counter=None):
+    def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
+        while True:  # never says done: only the app can stop it
+            counter.append(1)
+            yield {"thinking": thinking, "content": content, "tool_calls": [], "done": False, "done_reason": ""}
+    return chat_stream
+
+
+def test_an_answer_that_repeats_itself_is_stopped_with_a_note(wiki, monkeypatch):
+    n = []
+    monkeypatch.setattr(ollama, "chat_stream", _endless(content=LOOP, counter=n))
+    f = final(events(session(wiki, "How did the Emu War end?", model="qwen3.5:9b")))
+    assert len(n) < 100  # stopped soon after the loop began
+    assert f["text"].count("Western Australia") == 1 and f["text"].endswith(prompts.RAN_ON_NOTE)
+    assert prompts.answer_for_history(f["text"]).count("Western Australia") == 1
+
+
+def test_thinking_that_repeats_itself_is_stopped_with_a_notice(wiki, monkeypatch):
+    n = []
+    monkeypatch.setattr(ollama, "chat_stream", _endless(thinking="Wait, let me check the date again. " * 3, counter=n))
+    f = final(events(session(wiki, "How did the Emu War end?", model="qwen3.5:9b")))
+    assert len(n) < 100 and f["text"] == prompts.NO_ANSWER_RAN_ON
+    assert prompts.answer_for_history(f["text"]) == ""
+
+
+def test_every_reply_has_a_length_limit(monkeypatch):
+    sent = {}
+
+    class R:
+        status_code = 200
+
+        def iter_lines(self):
+            yield json.dumps({"message": {"content": "hi"}, "done": True, "done_reason": "stop"}).encode()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(ollama.requests, "post", lambda url, json=None, **k: sent.update(json) or R())
+    list(ollama.chat_stream("m", []))
+    assert sent["options"]["num_predict"] == ollama.MAX_REPLY_TOKENS
+
+
+def test_the_example_citation_copied_from_the_instructions_is_dropped():
+    answer = ("- [[Jupiter]] is the **largest planet** in the Solar System [[Exact Article Title]]\n"
+              "His legacy lasted [[Exact Article Title]]. See [[Title]] and [[Lord Byron]].")
+    assert agent.drop_placeholder_links(answer) == ("- [[Jupiter]] is the **largest planet** in the Solar System\n"
+                                                    "His legacy lasted. See and [[Lord Byron]].")

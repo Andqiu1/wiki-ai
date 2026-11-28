@@ -64,6 +64,11 @@ def score(item, events, secs):
         "app_lookups": [f'{c["name"]} {json.dumps(c["args"], ensure_ascii=False)}' for c in calls if c.get("auto")],
         "model_lookups": [f'{c["name"]} {json.dumps(c["args"], ensure_ascii=False)}' for c in calls
                           if not c.get("auto")],
+        # facts the articles don't hold: numbers found in nothing the model was given, and citations with no
+        # passage in the cited article that matches their sentence (what hovering a link shows)
+        "unsupported_numbers": final.get("unsupported_numbers") or [],
+        "unbacked_cites": [t for t, passage in final.get("sources") or [] if passage is None],
+        "cites": len(final.get("sources") or []),
         "mode": final.get("mode"),
         "usage": final.get("usage") or {},
     }
@@ -94,6 +99,8 @@ def run_model(model, questions, zim_dir, port):
                   f"model lookups {len(res['model_lookups'])} steps {u.get('steps', '?')} "
                   f"prompt {u.get('prompt_tokens', '?')} tok/{u.get('prompt_secs', '?')}s "
                   f"output {u.get('output_tokens', '?')} tok/{u.get('output_secs', '?')}s"
+                  + (f" numbers not in the articles {res['unsupported_numbers']}" if res["unsupported_numbers"] else "")
+                  + (f" unbacked {res['unbacked_cites']}" if res["unbacked_cites"] else "")
                   + (" NOTICE" if res["notice"] else "") + (f" LEAK {res['leaks']}" if res["leaks"] else "")
                   + (f" ERROR {res['errors']}" if res["errors"] else ""), flush=True)
             if not res["pass"]:
@@ -116,6 +123,9 @@ def summary(model, results):
         "notices": sum(r["notice"] for r in results),
         "leaks": sum(bool(r["leaks"]) for r in results),
         "model_lookups": sum(len(r["model_lookups"]) for r in results),
+        "answers_with_unsupported_numbers": sum(bool(r["unsupported_numbers"]) for r in results),
+        "unbacked_cites": sum(len(r["unbacked_cites"]) for r in results),
+        "cites": sum(r["cites"] for r in results),
         "median_secs": statistics.median(secs) if secs else 0,
         "total_secs": sum(secs),
         "prompt_tokens": tot("prompt_tokens"), "prompt_secs": round(tot("prompt_secs")),
@@ -153,6 +163,12 @@ def main():
               f"{s['notices']:>7}  {s['leaks']:>5}  {s['model_lookups']:>13}  {s['median_secs']:>8}  "
               f"{s['total_secs']:>7}  {s['prompt_tokens']:>8} ({s['prompt_secs']})  "
               f"{s['output_tokens']:>8} ({s['output_secs']})")
+    print("\nmade-up facts: answers with numbers found in nothing the model was given; citations whose sentence "
+          "matches no passage of the cited article")
+    for run in report["runs"]:
+        s = run["summary"]
+        print(f"{s['model']:<30} {s['answers_with_unsupported_numbers']:>3}/{s['questions']} answers, "
+              f"{s['unbacked_cites']}/{s['cites']} citations")
     print(f"\nsaved {args.out}")
     return 0 if all(r["summary"]["leaks"] == 0 for r in report["runs"]) else 1
 

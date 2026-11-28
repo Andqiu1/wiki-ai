@@ -101,7 +101,8 @@ def main():
     args = ap.parse_args()
 
     setup_logging()
-    from wikiai import ollama, server  # imported after logging is configured
+    from wikiai import install, ollama, server  # imported after logging is configured
+    install.use_system_certificates()
 
     log.info("Wiki AI %s starting", __version__)
     print(f"Wiki AI {__version__}", flush=True)  # so the Terminal window shows which version this is
