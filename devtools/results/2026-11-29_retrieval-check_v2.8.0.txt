@@ -1,0 +1,45 @@
+FOUND      ada               2/2   6778 chars  search_wikipedia {query: ada lovelace known} | read_article {title: Ada Lovelace}
+FOUND      ada-born          1/1   6807 chars  search_wikipedia {query: born ada lovelace} | read_article {title: Ada Lovelace}
+FOUND      emu               2/2   5550 chars  search_wikipedia {query: emu war end} | read_article {title: Emu War}
+FOUND TOP3 africa            2/2  10285 chars  search_wikipedia {query: tallest mountain africa tall} | read_article {title: Lesotho} | read_article {title: Africa}
+FOUND TOP3 tokyo-delhi       3/3  11542 chars  search_wikipedia {query: populations tokyo delhi} | read_article {title: Delhi} | read_article {title: Tokyo}
+FOUND TOP3 canberra          1/1   6647 chars  search_wikipedia {query: capital australia} | read_article {title: Australia}
+FOUND TOP3 austen            2/2   6665 chars  search_wikipedia {query: wrote pride prejudice published} | read_article {title: Pride and Prejudice}
+FOUND TOP3 gold              2/2   6696 chars  search_wikipedia {query: chemical symbol gold atomic} | read_article {title: Gold}
+FOUND TOP3 moon              2/2  11916 chars  search_wikipedia {query: person walk moon year} | read_article {title: Charles Duke} | read_article {title: Moon}
+FOUND TOP3 versailles        1/1   7143 chars  search_wikipedia {query: treaty versailles signed} | read_article {title: Treaty of Versailles}
+FOUND      penicillin        2/2   7041 chars  search_wikipedia {query: discovered penicillin} | read_article {title: Alexander Fleming}
+FOUND TOP3 light             1/1   6605 chars  search_wikipedia {query: speed light vacuum} | read_article {title: Optical fiber}
+FOUND TOP3 eiffel            1/1   6660 chars  search_wikipedia {query: eiffel tower completed} | read_article {title: Eiffel Tower}
+FOUND TOP3 eiffel-who        1/1   6592 chars  search_wikipedia {query: designed eiffel tower} | read_article {title: Eiffel Tower}
+FOUND TOP3 japan             1/1   7018 chars  search_wikipedia {query: capital japan} | read_article {title: Japan}
+FOUND      japan-there       1/1   6864 chars  search_wikipedia {query: people live japan} | read_article {title: Japan}
+FOUND TOP3 planets           3/3  11891 chars  search_wikipedia {query: bigger jupiter saturn} | read_article {title: Natural satellite} | read_article {title: Jupiter}
+FOUND      byron             2/2   6441 chars  search_wikipedia {query: ada lovelace father famous} | read_article {title: Ada Lovelace}
+FOUND      everest           1/1   6845 chars  search_wikipedia {query: tall mount everest} | read_article {title: Mount Everest}
+FOUND TOP3 sky               1/1   6513 chars  search_wikipedia {query: sky blue} | read_article {title: Blue}
+FOUND      titanic           2/2   6690 chars  search_wikipedia {query: titanic sink roughly died} | read_article {title: Titanic}
+FOUND TOP3 nile              1/1  11248 chars  search_wikipedia {query: longest river africa} | read_article {title: Drakensberg} | read_article {title: Africa}
+FOUND      sun-light         1/1  12023 chars  search_wikipedia {query: sunlight take reach earth} | read_article {title: Sunlight} | read_article {title: Earth}
+FOUND TOP3 red-planet        1/1   6842 chars  search_wikipedia {query: planet known red} | read_article {title: Mars}
+FOUND      seasons           1/1   6747 chars  search_wikipedia {query: causes seasons earth} | read_article {title: Earth}
+FOUND TOP3 curie             1/1  11371 chars  search_wikipedia {query: woman win nobel prize} | read_article {title: Women in physics} | read_article {title: Nobel Prize}
+FOUND TOP3 nigeria           1/1   7131 chars  search_wikipedia {query: country africa largest population} | read_article {title: Africa}
+MISS       smallest          0/1   2261 chars  search_wikipedia {query: smallest country world}
+FOUND TOP3 tallest-building  1/1   2301 chars  search_wikipedia {query: tallest building world}
+FOUND TOP3 relativity        2/2   6662 chars  search_wikipedia {query: developed theory general published} | read_article {title: General relativity}
+FOUND TOP3 telephone         1/1   6750 chars  search_wikipedia {query: invented telephone} | read_article {title: Telephone}
+FOUND      mars-moons        3/3   6658 chars  search_wikipedia {query: moons mars called} | read_article {title: Mars}
+FOUND TOP3 sistine           1/1   6796 chars  search_wikipedia {query: painted ceiling sistine chapel} | read_article {title: Sistine Chapel}
+FOUND TOP3 machu             1/1   5230 chars  search_wikipedia {query: country machu picchu} | read_article {title: Machu Picchu}
+FOUND      dna               1/1   5267 chars  search_wikipedia {query: dna stand} | read_article {title: DNA}
+FOUND      lincoln           1/1  12041 chars  search_wikipedia {query: president american civil war} | read_article {title: American Civil War} | read_article {title: United States}
+FOUND      darwin            1/1  11866 chars  search_wikipedia {query: charles darwin propose species} | read_article {title: Charles Darwin} | read_article {title: On the Origin of Species}
+FOUND TOP3 hendrix           1/1   6752 chars  search_wikipedia {query: instrument jimi hendrix play} | read_article {title: Jimi Hendrix}
+FOUND TOP3 iphone            1/1  11458 chars  search_wikipedia {query: year first iphone released} | read_article {title: Apple Inc.} | read_article {title: Telephone}
+FOUND TOP3 photosynthesis    2/2   6626 chars  search_wikipedia {query: photosynthesis} | read_article {title: Cyanobacteria}
+FOUND TOP3 yen               1/1   6370 chars  search_wikipedia {query: currency japan} | read_article {title: Japan}
+FOUND TOP3 ww2               1/1   6593 chars  search_wikipedia {query: world war ii end} | read_article {title: World War II}
+
+answer in the first three search results: 27/42
+answer in the app's lookups: 41/42, 7,575 characters a question on average, 76 s (wikipedia_en_all_nopic_2026-06.zim)

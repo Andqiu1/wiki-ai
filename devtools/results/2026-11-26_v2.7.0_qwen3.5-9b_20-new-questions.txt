@@ -1,0 +1,27 @@
+
+== qwen3.5:9b: qwen3.5:9b (native mode), wikipedia_en_all_nopic_2026-06.zim
+PASS sun-light    facts 1/1 cited ok   70s model lookups 0 steps 1 prompt 4619 tok/39.0s output 188 tok/15.0s
+PASS red-planet   facts 1/1 cited no   35s model lookups 0 steps 1 prompt 3386 tok/27.9s output 75 tok/6.2s
+PASS seasons      facts 1/1 cited no   65s model lookups 0 steps 1 prompt 3533 tok/17.6s output 598 tok/47.3s
+PASS curie        facts 1/1 cited no   78s model lookups 1 steps 2 prompt 7670 tok/26.1s output 612 tok/51.7s
+PASS nigeria      facts 1/1 cited ok   39s model lookups 1 steps 2 prompt 7397 tok/22.3s output 195 tok/15.7s
+PASS smallest     facts 1/1 cited ok  154s model lookups 5 steps 6 prompt 40493 tok/71.7s output 988 tok/80.1s
+PASS tallest-building facts 1/1 cited no   33s model lookups 1 steps 2 prompt 5543 tok/16.4s output 222 tok/15.9s
+PASS relativity   facts 2/2 cited ok   26s model lookups 0 steps 1 prompt 3196 tok/14.8s output 106 tok/10.1s
+PASS telephone    facts 1/1 cited ok   47s model lookups 0 steps 1 prompt 3185 tok/14.4s output 382 tok/32.0s
+PASS mars-moons   facts 3/3 cited ok   34s model lookups 0 steps 1 prompt 3733 tok/19.4s output 177 tok/14.0s
+PASS sistine      facts 1/1 cited ok   27s model lookups 0 steps 1 prompt 3477 tok/17.0s output 111 tok/9.9s
+PASS machu        facts 1/1 cited ok   20s model lookups 0 steps 1 prompt 3210 tok/14.9s output 58 tok/4.5s
+PASS dna          facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3054 tok/13.2s output 121 tok/8.6s
+PASS lincoln      facts 1/1 cited ok   53s model lookups 0 steps 1 prompt 5320 tok/33.1s output 222 tok/18.2s
+PASS darwin       facts 1/1 cited ok   43s model lookups 0 steps 1 prompt 4282 tok/24.2s output 214 tok/17.9s
+PASS hendrix      facts 1/1 cited ok   64s model lookups 0 steps 2 prompt 7243 tok/36.9s output 333 tok/25.9s
+PASS iphone       facts 1/1 cited ok   38s model lookups 0 steps 1 prompt 4627 tok/27.0s output 141 tok/10.5s
+PASS photosynthesis facts 2/2 cited ok  104s model lookups 0 steps 2 prompt 7293 tok/37.5s output 852 tok/65.6s
+PASS yen          facts 1/1 cited ok   83s model lookups 0 steps 2 prompt 10163 tok/61.8s output 257 tok/20.6s
+PASS ww2          facts 1/1 cited ok   42s model lookups 0 steps 1 prompt 3403 tok/16.4s output 315 tok/25.0s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+qwen3.5:9b                      20/20    20     16        0      0              8      42.5     1077    134827 (552)      6167 (495)
+
+saved <scratch>

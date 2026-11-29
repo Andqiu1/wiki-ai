@@ -2,7 +2,7 @@
 
 Everything a new session needs to keep working on this project: what it is, how it's built, what has been
 learned about DeepSeek, Ollama and Kiwix the hard way, how to test and release, and what's still open.
-Last updated 2026-11-26, at version 2.8.0.
+Last updated 2026-11-29, at version 2.8.1.
 
 ## What it is
 
@@ -53,7 +53,7 @@ the whole UI.
   `deepseek-r1:8b`, nopic edition, clean-install edition, Wikipedia in the home folder's `Wikipedia`.
 - **A friend's Mac:** clean install; maxi took about 12 hours to download and "the installation keeps getting
   corrupted". See "The downloader" below (fixed in 2.6.0, not yet confirmed by the friend).
-- **A second Mac (seen 2026-11-18):** 16 GB, admin account on a school-managed Mac, started with no Python,
+- **A second Mac (seen 2026-11-18):** MacBook Pro (13-inch, M1, 2020, `MacBookPro17,1`), macOS 26.5.1, 16 GB, admin account on a school-managed Mac, started with no Python,
   Homebrew, Xcode tools, Ollama or Wikipedia. Used to test the installer from a fresh copy of the repo.
 
 ## Repository layout
@@ -236,8 +236,12 @@ as before (6,000 characters from the top). The app never reads a disambiguation 
 that repeats a link made earlier in the same sentence ("[[Tokyo]]: 14 million [[Tokyo]]"). `source_passages`
 finds, for every [[link]] in order, the passage of what the model was given (read text, else the search snippet)
 that best matches the sentence citing it (shared words, numbers count 3); the final event carries them as
-`sources` and the UI shows the passage when the user hovers the link (none when nothing matches: a hint that the
-sentence isn't in the article). Follow-ups: he/she/they always, and "it"/"its"/"there" (not "is there"/"there
+`sources` and the UI shows the passage when the user hovers the link. When nothing matches (None) the link is
+marked "not found in what the AI read" (dashed orange, a small "?", an explanation on hover, a note under the
+answer); a line of links only ("Sources: [[Gold]]") has nothing to check (""). Numbers in the answer found in
+nothing the model was given (`unsupported_numbers`; also checking "299 792 458", and leaving out link titles, the
+question and the snapshot date) get the same dashed underline. Limit: a number taken from the wrong article's
+snippet isn't caught (the 1.5b gave Kilimanjaro "3,107 feet" from Drakensberg's snippet). Follow-ups: he/she/they always, and "it"/"its"/"there" (not "is there"/"there
 are") when the question has at most two keywords of its own and no names (`refers_back`).
 
 **Timing:** `chat_stream` passes Ollama's token counts and durations on; the final event has `usage` (steps,
@@ -442,6 +446,11 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Downloads wait out a sleeping Mac and say so; Setup asks to keep the lid open.
   - Qwen 3.5 9B is the suggested model on 16 GB+ (23/23 in the scoring, against 21/23 for DeepSeek 8B), and a
     fresh install starts on it.
+- **2.8.1:** (committed 2026-11-29) "find the facts first" prompts and the native question reminder; citations
+  and numbers not found in what the AI read are marked in the answer; Ollama "EOF" tool-call errors retried; list
+  arguments run; placeholder citations cleaned up; scoring and test results saved in `devtools/results/`; the
+  root README covers models, using the app, checking answers and troubleshooting. The 2.8.0 entry below lists
+  some of these too, as they were made before the version was bumped.
 - **2.8.0:** (a friend found the model "too dumb": mostly the app handed it the wrong articles)
   - Search rewritten: candidates from several queries and one hop of links, ranked by their best passage, and
     the passage is the snippet. The app reads the best match instead of a title made of the question's words.
@@ -449,13 +458,25 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   - Installer and launcher fixes (see Installing).
   - Qwen 3.5 4B added and suggested on 8-15 GB computers (instead of deepseek-r1:1.5b).
   - A reply that repeats itself is stopped, and every reply has a length limit (see Recovery).
-  - A copied "[[Exact Article Title]]" (the instructions' example) is dropped from answers.
+  - A copied "[[Exact Article Title]]" (the instructions' example) is dropped from answers; "[[Exact Article
+    Title: Mars]]" becomes [[Mars]] and "[[Wiki AI: ...]]" is dropped.
+  - "Find the facts first": the system message and question note ask the model to find, in its thinking, the
+    sentence in the results that states each fact, and keep names, dates and numbers as written; native mode now
+    also gets a reminder of the question after the latest result (`NATIVE_AFTER_RESULTS`). See "Research".
+  - Ollama failing to parse a native tool call ("EOF", qwen3.5) is asked again twice, then falls back to prompted.
+  - A loose call with its arguments as a list (`"arguments": ["Japan"]`, deepseek-r1:1.5b) is run.
+  - Citations and numbers not found in what the AI read are marked in the answer (see "After the answer").
+  - Known miss: for "tallest mountain in Africa" the app reads Lesotho (its passage: "the highest peak in southern
+    Africa"), though Mount Kilimanjaro is second with the answer in its passage. A bonus for query words standing
+    close together fixed nothing and cut the retrieval check from 41/42 to 38/42, so it was taken out.
   - `eval.py` reports made-up facts: numbers in the answer found in nothing the model was given (the final
     event's `unsupported_numbers`), and citations with no matching passage (`sources` entries that are None).
 
 ## Scoring (devtools/eval.py)
 
-23 questions in `devtools/eval_questions.json`, on the second Mac (16 GB, Ollama 0.40.16, nopic 2026-06).
+23 questions in `devtools/eval_questions.json` (43 since 2.8.0). Every run below was on a Mac: the second Mac
+(MacBook Pro M1, 16 GB, Ollama 0.40.16, nopic 2026-06); none on Windows. Runs from 2026-11-26 on are saved, with
+every answer, in `devtools/results/` (its README has a table of them).
 
 - **deepseek-r1:8b, 2.6.0 code (2026-11-20):** 21/23 passed, no leaks or notices, about 85 s per answer
   (45-139 s). Prompts of 2,200-6,600 tokens took 7-55 s to read (about 150 tokens/s); writing ran at about
@@ -502,13 +523,58 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
     the other two ended after 12-14 s with `NO_ANSWER_RAN_ON`.
   - **Decision:** qwen3.5:4b is suggested on 8-15 GB (listed second, `recommended`); the 1.5b stays a choice.
     Untested on a real 8 GB computer: 4.1 GB in memory should fit, but speed there is unknown.
+- **"Find the facts first" (2026-11-28, same Mac, 43 questions; base = commit 6858f3e):**
+
+  | model | passed base / new | citations with no matching passage, base / new | median s |
+  |---|---|---|---|
+  | deepseek-r1:1.5b | 30, 28 / 30 | 15/44, 14/38 / 8/41 | 21, 19 / 18 |
+  | qwen3.5:4b | 43 / 41 (a correct refusal the check missed, an Ollama "EOF"; both fixed) | 4/93 / 8/90 (placeholders left out) | 27 / 26 |
+  | deepseek-r1:8b | 42 / 41 | 27/68 / 18/61 | 74 / 81 |
+
+  Answers with a number found in nothing the model was given: 8-9 / 8 (1.5b), 7 / 7 (4b), 7 / 7 (8b). One run per
+  setting (two for the 1.5b base), so pass counts differ by noise; the citation numbers are the signal. Kept.
 - Ideas the numbers point to: thinking is most of the time, so a "think less" option (Ollama's `think: false`
   where the model supports it) would be the biggest speed-up, at some cost in accuracy; untested.
 
 
+## Research: making the model better (2026-11-28)
+
+What the model makers and the literature say, against what the app does. Tested items are marked.
+
+- **Sampling.** The app sends `temperature` 0.6 to every model (`ollama.chat_stream`) and leaves the rest to the
+  model's own Ollama parameters. Qwen 3.5's card recommends, for thinking mode on general tasks, temperature 1.0,
+  top_p 0.95, top_k 20, presence_penalty 1.5 (Ollama's qwen3.5 models carry exactly these, so only the temperature
+  is overridden); 0.6 with presence_penalty 0 is its setting for precise coding. DeepSeek recommends 0.6 with
+  top_p 0.95 (Ollama's deepseek-r1 models have them). Untested: Qwen at its own 1.0.
+- **Context.** Qwen 3.5 advises at least 128K context "to preserve thinking capabilities"; the app uses 16K. Its
+  hybrid attention keeps the KV cache small, so 32K may cost little. Untested.
+- **No thinking in history** (Qwen's card): already so (`answer_for_history`).
+- **DeepSeek-R1-0528 (the 8b)** supports a system prompt, and its card gives the exact template it was trained on
+  for answering from web search: results as `[webpage X begin]...[webpage X end]`, citations as `[citation:X]`,
+  plus "not all results are relevant, filter them". Presenting the app's lookups that way in prompted mode and
+  mapping `[citation:X]` back to `[[Title]]` is the most promising untested idea for DeepSeek's grounding.
+- **The original R1 distills (1.5b, 7b, 14b)** are meant to get no system prompt, with every instruction in the
+  user message; the app sends a system message. Folding it into the question for those models is untested.
+- **Find the facts first** (Anthropic's long-context study: pulling the relevant quotes before answering cut
+  errors by about a third). Tested and kept, see "Scoring": fewer unbacked citations for both DeepSeeks.
+- **Few-shot tool calls.** Small models call tools far better with worked examples (Meta-Tool, ACL 2026 Findings:
+  +21.5% for a 3B model; LangChain: 16% to 52% with 3 examples). The app gives none. One short example exchange
+  in prompted mode is worth trying, but small models copy examples (they copied "[[Exact Article Title]]"), so its
+  facts should be obviously unrelated to any question. Untested.
+- **Check the answer in code.** Practitioners check quotes verbatim against the sources and drop unsupported
+  sentences rather than whole answers. The app already finds each citation's passage (`source_passages`) and the
+  numbers it can't find (`numbers_not_given`). Built in 2.8.0: the UI marks them "not found in what the AI read"
+  (see "After the answer"). Checked by hand in the browser pane with the 1.5b; `ui_checks.py` not run (no
+  Playwright in the .venv).
+- **Tool-tuned fine-tunes** of Qwen 3.5 4B on Hugging Face scored lower on BFCL than the base model: not worth it.
+- **Ollama quirks seen here:** qwen3.5 tool-call parsing fails now and then ("EOF"; now retried). On Apple silicon
+  the MLX runner's prefix cache grew the 4B from 3.8 GB to about 12 GB held over a 43-question run on the 16 GB Mac
+  (it levels off there); whether it stays inside 8 GB on an 8 GB Mac is unknown. The GGUF tag
+  `qwen3.5:4b-q4_K_M` (3.3 GB, llama.cpp runner, fixed KV cache) is the fallback if it doesn't. Untested.
+
 ## Testing
 
-- `python -m pytest -q tests` (about 250 tests, 30 s; no Ollama, no internet). Must pass before any release.
+- `python -m pytest -q tests` (256 tests, 30 s; no Ollama, no internet). Must pass before any release.
   - `conftest.py`: `zim_path`/`wiki` fixtures (a small ZIM from `make_zim.py`), `fake_model` (scripted
     replies, records every request), `stream(content, thinking, calls, size, done_reason)` to script one
     streamed reply, and per-test settings folders.
@@ -544,6 +610,17 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
 4. Tell users how to update. Mac: quit, move the old folder to the Trash, unzip, start. Unzipping next to the
    old folder makes "<name> 2" and the old version keeps running. Settings, chats, model and Wikipedia are
    outside the folder.
+5. Save scoring runs in `devtools/results/` (local paths removed, a row in its README) and a pytest and e2e log.
+6. Commit, then tag: `git tag -a vX.Y.Z -m "Wiki AI X.Y.Z: <one line>"` on the commit that sets `__version__`.
+   Annotated tags, so GitHub Desktop pushes them with the commits (if a tag doesn't show on GitHub, run
+   `git push --tags`). The terminal has no GitHub credentials; the owner pushes.
+
+**Versions and tags (from 2026-11-29, the owner's request):** every version gets a tag. A patch release
+(2.8.1, 2.8.2) every couple of small changes or fixes; a minor release (2.9.0) for bigger features. Bump
+`__version__` with each. Tags set retroactively on 2026-11-29: v2.5.1 (79eaf21, repository setup), v2.6.0
+(5dd4222), v2.7.0 (fe2ca53, 2.7.0 with its docs and the Qwen suggestion), v2.8.0 (6858f3e), v2.8.1. Nothing
+before 2.5.1 is in this repository. GitHub Releases (with the zips) need `gh` with credentials, which this
+machine's terminal doesn't have: the owner can make one from a tag on GitHub.
 
 ## Gotchas
 

@@ -1,0 +1,647 @@
+{
+ "questions": "<scratch>",
+ "runs": [
+  {
+   "summary": {
+    "model": "qwen3.5:9b",
+    "questions": 20,
+    "passed": 20,
+    "facts_ok": 20,
+    "cited_ok": 16,
+    "notices": 0,
+    "leaks": 0,
+    "model_lookups": 8,
+    "median_secs": 42.5,
+    "total_secs": 1077,
+    "prompt_tokens": 134827,
+    "prompt_secs": 552,
+    "output_tokens": 6167,
+    "output_secs": 495
+   },
+   "results": [
+    {
+     "id": "sun-light",
+     "kind": "number, not named",
+     "q": "How long does sunlight take to reach Earth?",
+     "answer": "Sunlight takes approximately **8.3 minutes** to travel from the Sun's surface to [[Earth]] [[Sunlight]]. \n\nThis time represents the duration for light (photons) to traverse the average distance between the Sun and Earth, which is about 93 million miles (150 million kilometers). However, it's worth noting that if a photon were to start at the center of the Sun, it would take between 10,000 and 170,000 years to reach the Sun's surface due to constant scattering and absorption within the solar interior before being emitted into space [[Sunlight]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Earth",
+      "Sunlight"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 70,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"long sunlight take reach\"}",
+      "read_article {\"title\": \"Sunlight\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4619,
+      "prompt_secs": 39.0,
+      "output_tokens": 188,
+      "output_secs": 15.0
+     },
+     "pass": true
+    },
+    {
+     "id": "red-planet",
+     "kind": "not named",
+     "q": "Which planet is known as the Red Planet?",
+     "answer": "Mars is known as the Red Planet [[Planet]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Planet"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"planet known red\"}",
+      "read_article {\"title\": \"Planet\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3386,
+      "prompt_secs": 27.9,
+      "output_tokens": 75,
+      "output_secs": 6.2
+     },
+     "pass": true
+    },
+    {
+     "id": "seasons",
+     "kind": "explanation",
+     "q": "What causes the seasons on Earth?",
+     "answer": "The seasons on Earth are caused by **Earth's axial tilt** of approximately 23.439281° relative to its orbital plane around the Sun [[Earth]]. \n\nHere's how it works:\n\n- **Axial tilt**: Earth's rotation axis is tilted at about 23.4 degrees and always points toward the same direction in space (the Celestial Poles) as Earth orbits the Sun [[Earth]].\n\n- **Varying sunlight**: This tilt means different parts of Earth receive varying amounts of sunlight throughout the year. When a hemisphere tilts toward the Sun, it receives more direct sunlight and experiences summer; when it tilts away, it receives less direct sunlight and experiences winter [[Earth]].\n\n- **Hemispheric seasons are opposite**: When the Northern Hemisphere is tilted toward the Sun (summer), the Southern Hemisphere is tilted away (winter), and vice versa [[Earth]].\n\n- **Day length changes**: During summer, days are longer and the Sun climbs higher in the sky; during winter, days are shorter [[Earth]].\n\n- **Polar extremes**: Above the Arctic Circle and below the Antarctic Circle, there are periods of complete darkness (polar night) or continuous daylight (midnight sun) [[Earth]].\n\n- **Seasonal markers**: Astronomically, seasons are defined by:\n  - **Solstices**: Points in Earth's orbit with maximum axial tilt toward or away from the Sun\n  - **Equinoxes**: When Earth's rotational axis is aligned with its orbital axis (equal day and night) [[Earth]]\n\nIt's important to note that Earth's distance from the Sun (which varies slightly due to its elliptical orbit) does not cause the seasons—Earth is actually closest to the Sun in January (perihelion), which is winter in the Northern Hemisphere [[Earth]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Earth"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 65,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"causes seasons earth\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3533,
+      "prompt_secs": 17.6,
+      "output_tokens": 598,
+      "output_secs": 47.3
+     },
+     "pass": true
+    },
+    {
+     "id": "curie",
+     "kind": "not named",
+     "q": "Who was the first woman to win a Nobel Prize?",
+     "answer": "The first woman to win a Nobel Prize was **Marie Skłodowska-Curie** (commonly known as Marie Curie). She received the Nobel Prize in Physics in 1903, shared with her husband Pierre Curie and Henri Becquerel, \"in recognition of the joint researches of M. and Mme. Curie and Professor Becquerel on the radiation phenomena discovered by Professor H.Becquerel\". \n\nShe later became the first person to win two Nobel Prizes, receiving the Nobel Prize in Chemistry in 1911 for her discovery of radium and polonium [[Nobel Prize]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Nobel Prize"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 78,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"first woman win nobel\"}",
+      "read_article {\"title\": \"Nobel Prize\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"Nobel Prize\", \"section\": \"Statistics\"}"
+     ],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 7670,
+      "prompt_secs": 26.1,
+      "output_tokens": 612,
+      "output_secs": 51.7
+     },
+     "pass": true
+    },
+    {
+     "id": "nigeria",
+     "kind": "not named",
+     "q": "Which country in Africa has the largest population?",
+     "answer": "Nigeria is the most populous country in [[Africa]], with approximately 242 million people as of 2026 [[Demographics of Nigeria]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Africa",
+      "Demographics of Nigeria"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 39,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country africa largest population\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Nigeria population Africa\"}"
+     ],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 7397,
+      "prompt_secs": 22.3,
+      "output_tokens": 195,
+      "output_secs": 15.7
+     },
+     "pass": true
+    },
+    {
+     "id": "smallest",
+     "kind": "not named",
+     "q": "What is the smallest country in the world?",
+     "answer": "The smallest country in the world is [[Vatican City]] (officially the Vatican City State), with a total area of **0.49 km² (0.19 sq mi)**. It is also the least populous sovereign state, with an estimated population of about 882 people as of 2024 [[Vatican City]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Vatican City"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 154,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"smallest country world\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"List of countries and dependencies by area\"}",
+      "read_article {\"title\": \"List of countries and dependencies by area\", \"section\": \"Countries and dependencies by area (rest)\"}",
+      "search_wikipedia {\"query\": \"Vatican City area\"}",
+      "read_article {\"title\": \"Vatican City\"}",
+      "search_wikipedia {\"query\": \"smallest sovereign state area\"}"
+     ],
+     "mode": "native",
+     "usage": {
+      "steps": 6,
+      "prompt_tokens": 40493,
+      "prompt_secs": 71.7,
+      "output_tokens": 988,
+      "output_secs": 80.1
+     },
+     "pass": true
+    },
+    {
+     "id": "tallest-building",
+     "kind": "not named",
+     "q": "What is the tallest building in the world?",
+     "answer": "As of 2026, the tallest building in the world is the **Burj Khalifa** in Dubai, United Arab Emirates. It stands at a height of **828 meters (2,717 feet)** and was completed in 2010 [[History of the world's tallest buildings]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "History of the world's tallest buildings"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 33,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"tallest building world\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"History of the world's tallest buildings\"}"
+     ],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 5543,
+      "prompt_secs": 16.4,
+      "output_tokens": 222,
+      "output_secs": 15.9
+     },
+     "pass": true
+    },
+    {
+     "id": "relativity",
+     "kind": "two facts",
+     "q": "Who developed the theory of general relativity, and in what year was it published?",
+     "answer": "The theory of general relativity was developed by **Albert Einstein**. It was first presented to the Prussian Academy of Science in November 1915, and published in its final form in **May 1916** [[General relativity]].",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "General relativity"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 26,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"developed theory general relativity\"}",
+      "read_article {\"title\": \"General relativity\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3196,
+      "prompt_secs": 14.8,
+      "output_tokens": 106,
+      "output_secs": 10.1
+     },
+     "pass": true
+    },
+    {
+     "id": "telephone",
+     "kind": "person",
+     "q": "Who invented the telephone?",
+     "answer": "The invention of the telephone is attributed to multiple inventors rather than a single person, as it was the culmination of work by many different individuals with conflicting patent claims [[Invention of the telephone]].\n\n**Alexander Graham Bell** was the first to be granted a United States patent for the electric telephone in March 1876 [[Telephone]], and his patent is considered the \"master patent\" from which other telephone patents flowed. However, several other inventors contributed to the development:\n\n- **Johann Philipp Reis** created a device around 1860 that converted sound into electrical impulses, appearing to be the first based on this principle [[Telephone]]\n- **Antonio Meucci** has been credited by Italian encyclopedias as the inventor of the telephone [[Invention of the telephone]]\n- **Elisha Gray**, **Charles Bourseul**, and others also pioneered experimental work on voice transmission over wires [[Telephone]]\n\nThe credit for the invention remains disputed, similar to other influential inventions like radio, television, the light bulb, and the computer [[Telephone]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Invention of the telephone",
+      "Telephone"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 47,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"invented telephone\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3185,
+      "prompt_secs": 14.4,
+      "output_tokens": 382,
+      "output_secs": 32.0
+     },
+     "pass": true
+    },
+    {
+     "id": "mars-moons",
+     "kind": "number",
+     "q": "How many moons does Mars have, and what are they called?",
+     "answer": "Mars has **two** natural moons. They are called:\n\n1. **Phobos** (about 22 km or 14 mi in diameter)\n2. **Deimos** (about 12 km or 7.5 mi in diameter)\n\nBoth were discovered in 1877 by astronomer Asaph Hall and were named after the Greek gods Phobos (panic and fear) and Deimos (terror and dread), who were sons of Ares, the Greek god of war. Mars is the Roman equivalent of Ares [[Mars]].",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 34,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"moons mars called\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3733,
+      "prompt_secs": 19.4,
+      "output_tokens": 177,
+      "output_secs": 14.0
+     },
+     "pass": true
+    },
+    {
+     "id": "sistine",
+     "kind": "person",
+     "q": "Who painted the ceiling of the Sistine Chapel?",
+     "answer": "The ceiling of the Sistine Chapel was painted by **Michelangelo** [[Sistine Chapel]]. He executed the work in fresco between 1508 and 1512, under the commission of Pope Julius II, creating one of the most renowned artworks of the High Renaissance.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Sistine Chapel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 27,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"painted ceiling sistine chapel\"}",
+      "read_article {\"title\": \"Sistine Chapel\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3477,
+      "prompt_secs": 17.0,
+      "output_tokens": 111,
+      "output_secs": 9.9
+     },
+     "pass": true
+    },
+    {
+     "id": "machu",
+     "kind": "place",
+     "q": "In which country is Machu Picchu?",
+     "answer": "Machu Picchu is located in **Peru**. Specifically, it is situated in the Machupicchu District of Urubamba Province within the Cusco Region of southern Peru [[Machu Picchu]]. It lies in the Eastern Cordillera of the Andes mountains.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Machu Picchu"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 20,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country machu picchu\"}",
+      "read_article {\"title\": \"Machu Picchu\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3210,
+      "prompt_secs": 14.9,
+      "output_tokens": 58,
+      "output_secs": 4.5
+     },
+     "pass": true
+    },
+    {
+     "id": "dna",
+     "kind": "definition",
+     "q": "What does DNA stand for?",
+     "answer": "DNA stands for **Deoxyribonucleic acid**. \n\nThis acronym refers to the polymer composed of two polynucleotide chains that coil around each other to form a double helix, which carries genetic instructions for the development, functioning, growth, and reproduction of all known organisms and many viruses [[DNA]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "DNA"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"dna stand\"}",
+      "read_article {\"title\": \"DNA\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3054,
+      "prompt_secs": 13.2,
+      "output_tokens": 121,
+      "output_secs": 8.6
+     },
+     "pass": true
+    },
+    {
+     "id": "lincoln",
+     "kind": "not named",
+     "q": "Who was president of the United States during the American Civil War?",
+     "answer": "Abraham Lincoln was president of the [[United States]] during the American Civil War (April 12, 1861 – May 26, 1865). He served as commander-in-chief for the Union forces throughout the conflict [[American Civil War]]. Lincoln was assassinated on April 14, 1865, and died early the next morning. His vice president, Andrew Johnson, succeeded him as president for the final days of the war until May 26, 1865, when it officially ended with the surrender of Confederate forces [[American Civil War]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "United States",
+      "American Civil War"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 53,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"president united states during\"}",
+      "read_article {\"title\": \"United States\"}",
+      "read_article {\"title\": \"American Civil War\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5320,
+      "prompt_secs": 33.1,
+      "output_tokens": 222,
+      "output_secs": 18.2
+     },
+     "pass": true
+    },
+    {
+     "id": "darwin",
+     "kind": "explanation",
+     "q": "What did Charles Darwin propose in On the Origin of Species?",
+     "answer": "In his 1859 book [[On the Origin of Species]], Charles Darwin proposed that all species of life have descended from a common ancestor through a process he called **natural selection**. He argued that within populations, there is variation in traits; individuals with traits better suited to their environment tend to survive and reproduce more successfully than others. Over time, these advantageous traits accumulate in the population, leading to evolutionary change and the formation of new species [[On the Origin of Species]].\n\nDarwin supported this theory with extensive evidence drawn from his own observations during the voyage of the HMS Beagle, as well as from the fields of biogeography (the distribution of species), comparative anatomy, embryology, and paleontology. He explicitly addressed the mechanism of evolution by natural selection in the \"Summary of Darwin's theory\" section of the book [[On the Origin of Species]].\n\nWhile he did not discuss human origins explicitly in this work, he included hints about the animal ancestry of humans, which was a significant point of controversy at the time [[Charles Darwin]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "On the Origin of Species",
+      "Charles Darwin"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 43,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"charles darwin propose origin\"}",
+      "read_article {\"title\": \"Charles Darwin\"}",
+      "read_article {\"title\": \"On the Origin of Species\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4282,
+      "prompt_secs": 24.2,
+      "output_tokens": 214,
+      "output_secs": 17.9
+     },
+     "pass": true
+    },
+    {
+     "id": "hendrix",
+     "kind": "person",
+     "q": "What instrument did Jimi Hendrix play?",
+     "answer": "Jimi Hendrix played the **guitar**. He is widely regarded as one of the greatest and most influential guitarists of all time [[Jimi Hendrix]].\n\nIn addition to playing guitar, he was also a singer and songwriter. His first instrument was actually a ukulele with only one string that he found in 1957, but his first proper guitar was an acoustic guitar he acquired at age 15 for $5 in mid-1958 [[Jimi Hendrix]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jimi Hendrix"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 64,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"instrument jimi hendrix play\"}",
+      "read_article {\"title\": \"Jimi Hendrix\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 7243,
+      "prompt_secs": 36.9,
+      "output_tokens": 333,
+      "output_secs": 25.9
+     },
+     "pass": true
+    },
+    {
+     "id": "iphone",
+     "kind": "date",
+     "q": "In what year was the first iPhone released?",
+     "answer": "The first iPhone was released in **2007**. It was announced by Steve Jobs on January 9, 2007, at Macworld 2007, and launched commercially on June 29, 2007 [[IPhone]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "IPhone"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 38,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"year first iphone released\"}",
+      "read_article {\"title\": \"IPhone\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4627,
+      "prompt_secs": 27.0,
+      "output_tokens": 141,
+      "output_secs": 10.5
+     },
+     "pass": true
+    },
+    {
+     "id": "photosynthesis",
+     "kind": "explanation",
+     "q": "What is photosynthesis?",
+     "answer": "Photosynthesis is a system of biological processes by which photopigment-bearing autotrophic organisms—such as most plants, algae and cyanobacteria—convert light energy (typically from sunlight) into the chemical energy necessary to fuel their metabolism [[Photosynthesis]]. \n\nThe term photosynthesis usually refers to **oxygenic photosynthesis**, a process that releases oxygen as a byproduct of water splitting. Photosynthetic organisms store the converted chemical energy within the bonds of intracellular organic compounds, typically carbohydrates like sugars (mainly glucose, fructose and sucrose), starches, phytoglycogen and cellulose [[Photosynthesis]].\n\n**Key aspects:**\n\n- **Light-dependent reactions**: Light energy is absorbed by pigments (chlorophylls in plants, embedded in chloroplasts) and used to strip electrons from water, producing oxygen gas. This process creates two important molecules: reduced nicotinamide adenine dinucleotide phosphate (NADPH) and ATP [[Photosynthesis]].\n\n- **Light-independent reactions (Calvin cycle)**: In plants, algae, and cyanobacteria, atmospheric carbon dioxide is incorporated into organic compounds to form carbohydrates like glucose [[Photosynthesis]].\n\n**Types of photosynthesis:**\n- **Oxygenic photosynthesis**: Produces oxygen as a byproduct; performed by plants, algae, and cyanobacteria\n- **Anoxygenic photosynthesis**: Does not produce oxygen; some bacteria use hydrogen sulfide instead of water, releasing sulfur [[Photosynthesis]]\n\n**Importance:** Photosynthesis plays a critical role in producing and maintaining the oxygen content of Earth's atmosphere and supplies most of the biological energy necessary for complex life. The average rate of energy captured by global photosynthesis is approximately 130 terawatts, about eight times the total power consumption of human civilization [[Photosynthesis]].\n\n**History:** Photosynthesis was discovered in 1779 by Jan Ingenhousz, who showed that plants need light, not just soil and water [[Photosynthesis]].",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Photosynthesis"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 104,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"photosynthesis\"}",
+      "read_article {\"title\": \"Photosynthesis\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 7293,
+      "prompt_secs": 37.5,
+      "output_tokens": 852,
+      "output_secs": 65.6
+     },
+     "pass": true
+    },
+    {
+     "id": "yen",
+     "kind": "fact",
+     "q": "What is the currency of Japan?",
+     "answer": "The currency of [[Japan]] is the **Japanese yen** (円; symbol: ¥; ISO code: JPY). It is the official currency of Japan and is the third-most traded currency in the foreign exchange market, after the United States dollar (USD) and the euro [[Japanese yen]]. The Japanese yen is also widely used as a reserve currency [[Currency]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan",
+      "Japanese yen",
+      "Currency"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 83,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"currency japan\"}",
+      "read_article {\"title\": \"Currency\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 10163,
+      "prompt_secs": 61.8,
+      "output_tokens": 257,
+      "output_secs": 20.6
+     },
+     "pass": true
+    },
+    {
+     "id": "ww2",
+     "kind": "date",
+     "q": "When did World War II end?",
+     "answer": "World War II officially ended on **2 September 1945**, with the formal surrender of Japan on the USS Missouri [[World War II]]. However, at the time, it was generally accepted that the war had effectively ended with the armistice of **15 August 1945** (V-J Day), rather than with the formal surrender. \n\nThe conflict lasted from 1 September 1939 to 2 September 1945, spanning approximately 6 years and 1 day [[World War II]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "World War II"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 42,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"world war ii end\"}",
+      "read_article {\"title\": \"World War II\"}"
+     ],
+     "model_lookups": [],
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3403,
+      "prompt_secs": 16.4,
+      "output_tokens": 315,
+      "output_secs": 25.0
+     },
+     "pass": true
+    }
+   ]
+  }
+ ]
+}

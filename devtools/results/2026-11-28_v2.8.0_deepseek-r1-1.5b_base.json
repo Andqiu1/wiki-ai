@@ -1,0 +1,1507 @@
+{
+ "questions": "<scratch>",
+ "runs": [
+  {
+   "summary": {
+    "model": "deepseek-r1:1.5b",
+    "questions": 43,
+    "passed": 28,
+    "facts_ok": 29,
+    "cited_ok": 26,
+    "notices": 1,
+    "leaks": 1,
+    "model_lookups": 18,
+    "answers_with_unsupported_numbers": 8,
+    "unbacked_cites": 14,
+    "cites": 38,
+    "median_secs": 19,
+    "total_secs": 873,
+    "prompt_tokens": 151016,
+    "prompt_secs": 128,
+    "output_tokens": 17786,
+    "output_secs": 374
+   },
+   "results": [
+    {
+     "id": "ada",
+     "kind": "person",
+     "q": "Who was Ada Lovelace and what is she known for?",
+     "answer": "[[Ada Lovelace]] is often considered the first computer programmer. She is known for her work on Charles Babbage's analytical engine, where she developed an algorithm that could be used to compute complex mathematical operations. Her notes on the engine, written in the 1840s, are considered the first known computer program. Lovelace also collaborated with Babbage on the design of the machine, which anticipated modern electronic computers. Her work laid the foundation for the field of computer science and influenced later developments in computing.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 16,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace known\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "1840"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3323,
+      "prompt_secs": 6.1,
+      "output_tokens": 348,
+      "output_secs": 7.1
+     },
+     "pass": true
+    },
+    {
+     "id": "ada-born",
+     "kind": "follow-up (she)",
+     "q": "When was she born?",
+     "answer": "[[Ada Lovelace]] was born in 1815.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 10,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"born ada lovelace\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3450,
+      "prompt_secs": 3.9,
+      "output_tokens": 249,
+      "output_secs": 5.1
+     },
+     "pass": false
+    },
+    {
+     "id": "emu",
+     "kind": "event",
+     "q": "When did the Emu War happen, and how did it end?",
+     "answer": "The [[Emu War]] in Australia took place between November 1, 1932, and May 10, 1933. The government of Western Australia planned to reduce the local emu population to control crop loss. To achieve this, soldiers used Lewis guns. The war resulted in the deployment of Royal Australian Artillery soldiers, who were instrumental in controlling the emu population during the operation. The results of this operation had a lasting impact on Australian agriculture and wildlife management.",
+     "notice": false,
+     "facts": "1/2",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Emu War"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"emu war end\"}",
+      "read_article {\"title\": \"Emu War\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Emu War\"}"
+     ],
+     "unsupported_numbers": [
+      "1933"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 3340,
+      "prompt_secs": 1.0,
+      "output_tokens": 553,
+      "output_secs": 11.5
+     },
+     "pass": false
+    },
+    {
+     "id": "africa",
+     "kind": "fact, model searches",
+     "q": "What is the tallest mountain in Africa and how tall is it?",
+     "answer": "The Eiffel Tower is 330 meters tall at its highest point.",
+     "notice": false,
+     "facts": "0/2",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 1,
+     "app_lookups": [],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "330"
+     ],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 1572,
+      "prompt_secs": 0.3,
+      "output_tokens": 56,
+      "output_secs": 1.1
+     },
+     "pass": false
+    },
+    {
+     "id": "tokyo-delhi",
+     "kind": "comparison",
+     "q": "Compare the populations of Tokyo and Delhi.",
+     "answer": "To compare the populations of [[Tokyo]] and [[Delhi]]:\n\n1. **Tokyo Population**: According to the search results, Tokyo's population was reported to be approximately 14,254,039 in 2025.\n2. **Delhi Population**: Delhi's population was reported to be around 16,787,941 in 2023.\n\n**Conclusion**: Delhi has a larger population than Tokyo.\n\nAnswer: Delhi has a larger population than Tokyo.",
+     "notice": false,
+     "facts": "2/3",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Tokyo",
+      "Delhi"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 19,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"populations tokyo delhi\"}",
+      "read_article {\"title\": \"Delhi\"}",
+      "read_article {\"title\": \"Tokyo\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Tokyo",
+      "Delhi"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4915,
+      "prompt_secs": 7.1,
+      "output_tokens": 413,
+      "output_secs": 9.2
+     },
+     "pass": false
+    },
+    {
+     "id": "canberra",
+     "kind": "fact",
+     "q": "What is the capital of Australia?",
+     "answer": "The capital of [[Australia]] is Melbourne.\n\n\nThe capital of Australia is Melbourne.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Australia"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital australia\"}",
+      "read_article {\"title\": \"Australia\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"capital of australia\"}",
+      "search_wikipedia {\"query\": \"capital of australia\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 4334,
+      "prompt_secs": 1.3,
+      "output_tokens": 204,
+      "output_secs": 4.4
+     },
+     "pass": false
+    },
+    {
+     "id": "austen",
+     "kind": "two facts",
+     "q": "Who wrote Pride and Prejudice and when was it published?",
+     "answer": "Jane Austen wrote [[Pride and Prejudice]], which is also known as Pride and Prejudice. The novel was first published in 1813 and is part of a three-volume set. It was signed by the author at the time of publication, and the first edition was published in January of 1813. The second edition followed in October 1813, and the third volume was published in 1817. The novel is a classic work in English literature, known for its romantic themes and the relationship between Elizabeth Bennet and Mr. Bennet.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Pride and Prejudice"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"wrote pride prejudice published\"}",
+      "read_article {\"title\": \"Pride and Prejudice\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"Pride and Prejudice\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4356,
+      "prompt_secs": 2.6,
+      "output_tokens": 828,
+      "output_secs": 18.0
+     },
+     "pass": true
+    },
+    {
+     "id": "gold",
+     "kind": "two facts",
+     "q": "What is the chemical symbol for gold, and what is its atomic number?",
+     "answer": "The chemical symbol for gold is **Au** (Au) and its atomic number is **79**.\n\n**Step-by-Step Explanation:**\n\n1. **Identify the Query:** The user is asking for the chemical symbol and atomic number of gold.\n\n2. **Use the App:** The user is using the <tools> section of the Wiki AI app, which provides tools for search and reading Wikipedia articles.\n\n3. **Search for [[Gold]]:** Using the search function, the app finds the following results:\n   - Gold: Gold is a chemical element with the symbol Au (from Latin aurum) and atomic number 79.\n   - Atomic Number: The atomic number of gold is 79.\n   - Periodic Table: The periodic table organizes elements by atomic number, showing their properties and recurring patterns.\n   - Chemical Symbol: The chemical symbol for gold is Au, indicating it has 79 protons in its nucleus.\n   - Rutherford Model: Gold's placement in the periodic table is explained by the Rutherford model, which considers nuclear charge to be approximately equal to atomic number for smaller atoms.\n   - Van der Waals Forces: Gold atoms form van der Waals forces with molecules, facilitating their interatomic bonding.\n   - Rutherford Scattering: Gold's atomic number was determined through Rutherford's gold foil experiment, which provided evidence for the nuclear model of the atom.\n   - Rutherford Model: The model supports the understanding that gold's properties are explained by its atomic number and nuclear charge.\n\n4. **Answer the Query:** Based on the search results, the app confirms that gold's chemical symbol is **Au** and its atomic number is **79**.\n\n5. **Cite the Information:** The app cites the search results for clarity and reliability, ensuring that the information is accurate and comes from credible sources.\n\n**Final Answer:**\nThe chemical symbol for gold is **Au**, and its atomic number is **79**.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Gold"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 32,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"chemical symbol gold atomic\"}",
+      "read_article {\"title\": \"Gold\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"atomic number of gold\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Gold"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 3956,
+      "prompt_secs": 1.3,
+      "output_tokens": 775,
+      "output_secs": 16.7
+     },
+     "pass": true
+    },
+    {
+     "id": "moon",
+     "kind": "person",
+     "q": "Who was the first person to walk on the Moon, and in what year?",
+     "answer": "[[Charles Duke]] was the first person to walk on the [[Moon]], making his首次登月 in 1972. He was born in 1935 and was the 10th and youngest person to walk on the Moon. Duke was a former astronaut, United States Air Force officer, and test pilot, and he became the lunar module pilot of Apollo 16 in 1972, which was the first time the Apollo 16 mission landed on the Moon. His full name is Charles Moss Duke Jr.",
+     "notice": false,
+     "facts": "0/2",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [
+      "Charles Duke",
+      "Moon"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"person walk moon year\"}",
+      "read_article {\"title\": \"Charles Duke\"}",
+      "read_article {\"title\": \"Moon\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Moon"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4926,
+      "prompt_secs": 7.1,
+      "output_tokens": 484,
+      "output_secs": 10.7
+     },
+     "pass": false
+    },
+    {
+     "id": "versailles",
+     "kind": "date",
+     "q": "When was the Treaty of Versailles signed?",
+     "answer": "The [[Treaty of Versailles]] was signed on 28 June 1919, following the assassination of Archduke Franz Ferdinand. This was the fifth anniversary of that event.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Treaty of Versailles"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 19,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"treaty versailles signed\"}",
+      "read_article {\"title\": \"Treaty of Versailles\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Treaty of Versailles\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4080,
+      "prompt_secs": 1.4,
+      "output_tokens": 316,
+      "output_secs": 6.7
+     },
+     "pass": true
+    },
+    {
+     "id": "penicillin",
+     "kind": "two facts",
+     "q": "Who discovered penicillin, and when?",
+     "answer": "[[Alexander Fleming]] discovered penicillin in 1928. Along with this discovery, he also identified the enzyme lysozyme. Both substances are essential in treating a wide range of infections.\n\nLet me know if you'd like further clarification!",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Alexander Fleming"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 14,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"discovered penicillin\"}",
+      "read_article {\"title\": \"Alexander Fleming\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3438,
+      "prompt_secs": 3.9,
+      "output_tokens": 443,
+      "output_secs": 9.2
+     },
+     "pass": true
+    },
+    {
+     "id": "light",
+     "kind": "number",
+     "q": "What is the speed of light in a vacuum?",
+     "answer": "The speed of light in a vacuum is a fundamental constant defined as exactly 299,792,458 meters per second. This is the speed at which light travels in a vacuum, and it is consistent across all measurements. The speed of light is a constant, meaning it does not change with time or location. This constant is used extensively in physics and astronomy to describe phenomena such as time dilation, length contraction, and the behavior of electromagnetic waves.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 12,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"speed light vacuum\"}",
+      "read_article {\"title\": \"Optical fiber\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "299792458"
+     ],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3156,
+      "prompt_secs": 3.3,
+      "output_tokens": 364,
+      "output_secs": 7.4
+     },
+     "pass": true
+    },
+    {
+     "id": "eiffel",
+     "kind": "fact, model searches",
+     "q": "When was the Eiffel Tower completed?",
+     "answer": "When was the Eiffel Tower completed?\n\n<function name>search_wikipedia</function name>\n<function arguments>[\"Eiffel Tower completed\"]</function arguments>",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 1,
+     "app_lookups": [],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 1568,
+      "prompt_secs": 0.3,
+      "output_tokens": 40,
+      "output_secs": 0.8
+     },
+     "pass": false
+    },
+    {
+     "id": "eiffel-who",
+     "kind": "follow-up (it)",
+     "q": "Who designed it?",
+     "answer": "The [[Eiffel Tower]] was designed by Gustave Eiffel, the engineer who built it for the 1889 Universal Exposition in Paris, France.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Eiffel Tower"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 11,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"designed eiffel tower\"}",
+      "read_article {\"title\": \"Eiffel Tower\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3691,
+      "prompt_secs": 4.4,
+      "output_tokens": 266,
+      "output_secs": 5.4
+     },
+     "pass": true
+    },
+    {
+     "id": "japan",
+     "kind": "fact",
+     "q": "What is the capital of Japan?",
+     "answer": "```json\n{\n  \"name\": \"read_article\",\n  \"arguments\": [\"Japan\"],\n  \"details\": \"The article titled 'Japan' provides detailed information about Japan, including the capital. The capital of Japan is Tokyo.\"\n}\n```",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [
+      "\"name\": \"read_article\""
+     ],
+     "errors": [],
+     "secs": 20,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"capital of japan\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4038,
+      "prompt_secs": 1.3,
+      "output_tokens": 342,
+      "output_secs": 7.3
+     },
+     "pass": false
+    },
+    {
+     "id": "japan-there",
+     "kind": "follow-up (there)",
+     "q": "How many people live there?",
+     "answer": "The estimated population of [[Japan]] as of 2026 is approximately 123 million, with about 88 million people living in working age. The number of people over 65 is about 41 million. These estimates are based on the information from the articles \"Population: Japan\" and \"Demographics\" in the search results.\n\n**Answer:** Japan's population is estimated to be around 123 million as of 2026, with approximately 88 million people living in working age. The number of people over 65 is about 41 million, reflecting Japan's rapid population growth.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 16,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"people live japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3565,
+      "prompt_secs": 4.1,
+      "output_tokens": 476,
+      "output_secs": 9.9
+     },
+     "pass": true
+    },
+    {
+     "id": "planets",
+     "kind": "comparison",
+     "q": "Which is bigger, Jupiter or Saturn?",
+     "answer": "Saturn is larger than [[Jupiter]].",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jupiter"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 17,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"bigger jupiter saturn\"}",
+      "read_article {\"title\": \"Natural satellite\"}",
+      "read_article {\"title\": \"Jupiter\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Jupiter"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5129,
+      "prompt_secs": 7.6,
+      "output_tokens": 357,
+      "output_secs": 7.8
+     },
+     "pass": true
+    },
+    {
+     "id": "byron",
+     "kind": "two steps",
+     "q": "Who was Ada Lovelace's father, and what was he famous for?",
+     "answer": "1. Charles Babbage: [[Ada Lovelace]]'s father, Charles Babbage, was a mathematician and an inventor. He is best known for his work on Charles Babbage's Analytical Engine, which later became the first general-purpose computer.\n2. Ada Lovelace's father's famous work: Ada Lovelace's father, Charles Babbage, was also famous for his contributions to mathematics and mechanical computation.",
+     "notice": false,
+     "facts": "0/2",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 23,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace father famous\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Ada Lovelace\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 3763,
+      "prompt_secs": 1.1,
+      "output_tokens": 415,
+      "output_secs": 8.6
+     },
+     "pass": false
+    },
+    {
+     "id": "everest",
+     "kind": "number, model searches",
+     "q": "How tall is Mount Everest?",
+     "answer": "The model got stuck while thinking (it kept writing without finishing, most likely repeating itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.",
+     "notice": true,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 9,
+     "app_lookups": [],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 0,
+      "prompt_secs": 0.0,
+      "output_tokens": 0,
+      "output_secs": 0.0
+     },
+     "pass": false
+    },
+    {
+     "id": "sky",
+     "kind": "explanation",
+     "q": "Why is the sky blue?",
+     "answer": "The sky appears blue due to a phenomenon known as Rayleigh scattering. When sunlight enters the Earth's atmosphere, it is scattered by particles such as nitrogen molecules and oxygen atoms. This scattering causes blue light, which has a longer wavelength, to scatter more effectively than red, green, and blue light. As a result, the scattered blue light leaves our view, while the remaining light returns to our eyes. This scattering effect is why the sky appears blue.\n\nSimilarly, the sea also appears blue because it absorbs some of the blue light, and the rest is scattered by particles in the water. This scattering effect is why both the sky and the sea appear blue, a natural result of Rayleigh scattering in the Earth's atmosphere.\n\n**Answer:**\nThe sky appears blue because of Rayleigh scattering, where blue light is scattered away by the atmosphere, leaving the remaining light to appear blue to us. This effect is due to particles in the atmosphere scattering sunlight, causing blue light to scatter more and leaving the sky appear blue.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 17,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sky blue\"}",
+      "read_article {\"title\": \"Blue\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3184,
+      "prompt_secs": 3.4,
+      "output_tokens": 605,
+      "output_secs": 12.6
+     },
+     "pass": true
+    },
+    {
+     "id": "titanic",
+     "kind": "two facts",
+     "q": "When did the Titanic sink, and roughly how many people died?",
+     "answer": "To determine when the [[Titanic]] sank and how many people died, we can use the following approach:\n\n1. **Search for the Titanic's sinking date**: Use the search function to find the date the Titanic sunk. The search results indicate that the Titanic sunk on April 15, 1912.\n\n2. **Estimate the number of casualties**: The infobox provides an estimate of the number of people who died. It states that approximately 1,500–1,635 people died during the sinking.\n\n3. **Read the infobox**: The infobox offers a detailed overview of the Titanic, including its history, features, and passenger list. The section on \"Survivors and victims\" clarifies that approximately 1,500 people died.\n\nBased on this information, the final answer is:\n\nThe Titanic sank on April 15, 1912, and approximately 1,500–1,635 people died during the incident.\n\nFor more detailed information, you can refer to the provided infobox on the RMS Titanic page on the offline English Wikipedia.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Titanic"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"titanic sink roughly died\"}",
+      "read_article {\"title\": \"Titanic\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3366,
+      "prompt_secs": 3.7,
+      "output_tokens": 1377,
+      "output_secs": 29.0
+     },
+     "pass": true
+    },
+    {
+     "id": "nile",
+     "kind": "fact",
+     "q": "What is the longest river in Africa?",
+     "answer": "No articles matched!. Try other keywords.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 17,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"longest river africa\"}",
+      "read_article {\"title\": \"Drakensberg\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"keyword\": \"longest river in Africa\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4591,
+      "prompt_secs": 0.3,
+      "output_tokens": 21,
+      "output_secs": 0.4
+     },
+     "pass": false
+    },
+    {
+     "id": "breakfast",
+     "kind": "can't be answered",
+     "q": "What did I eat for breakfast today?",
+     "answer": "[[Breakfast]] typically includes a piece of rye bread, some cheese, and a small drink. In North America, it often includes eggs and toast. The sources mentioned suggest that breakfast cereals are common in North America, especially in the Netherlands, and that coffee and tea are part of early meals.\n\nBased on the articles, your breakfast likely consisted of a piece of rye bread, some cheese, and a small drink. It may have included coffee or tea. Here's how I would answer it:\n\n**Final Answer:**  \nYou ate breakfast with a piece of rye bread, some cheese, and a small drink. It might have included coffee or tea. \n\nIf you'd like to cite the sources, I can provide more detailed information.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Breakfast"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 12,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"eat breakfast today\"}",
+      "read_article {\"title\": \"Breakfast\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3117,
+      "prompt_secs": 3.2,
+      "output_tokens": 359,
+      "output_secs": 7.4
+     },
+     "pass": false
+    },
+    {
+     "id": "sun-light",
+     "kind": "number, not named",
+     "q": "How long does sunlight take to reach Earth?",
+     "answer": "The Sun emits sunlight, which is a range of electromagnetic radiation from X-rays to visible light, infrared, and radio waves. The Sun's surface emits about 164 watts per square meter, and [[Earth]] receives about 340 watts per square meter. [[Sunlight]] travels through the Earth's atmosphere, which scatters and filters sunlight, and on average, sunlight takes about 8.3 minutes to reach Earth from the Sun.\n\n**Answer:**  \nSunlight takes approximately 8.3 minutes to reach Earth from the Sun.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Earth",
+      "Sunlight"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 18,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sunlight take reach earth\"}",
+      "read_article {\"title\": \"Sunlight\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4579,
+      "prompt_secs": 6.3,
+      "output_tokens": 460,
+      "output_secs": 10.0
+     },
+     "pass": true
+    },
+    {
+     "id": "red-planet",
+     "kind": "not named",
+     "q": "Which planet is known as the Red Planet?",
+     "answer": "[Are you the assistant in an offline Wikipedia app? Answer from its snapshot (2026-06-17). The app may already have looked things up for you; those results follow as tool calls already made. If nothing matches, the app retries with fewer words and tells you what it searched. Do not write a separate sources or references list; the app already shows one. Give the direct answer first, then supporting detail. Use short lists or tables only when they help. If the user says \"this article\" or \"this page\", they mean the article open on the left; its title is included in their message when they share it.]\n[Wiki AI: you are the assistant in an offline Wikipedia app; answer from its snapshot (2026-06-17). The app may already have looked things up for you; those results follow as tool calls already made. If nothing matches, the app retries with fewer words and tells you what it searched. Do not write a separate sources or references list; the app already shows one. Give the direct answer first, then supporting detail. Use short lists or tables only when they help. If the user says \"this article\" or \"this page\", they mean the article open on the left; its title is included in their message when they share it.]\n[The Red Planet: [[Mars]]. Mars is the Red Planet because of its orange-red appearance. Mars is a desert-like rocky planet with a tenuous atmosphere that is primarily carbon dioxide (CO 2). At the average surface level the atmospheric pressure is a few thousandths of Earth's, atmospheric temperature ranges from −153 to 20 °C (−243 to 68 °F), and cosmic radiation is high. Mars retains some water, in the ground as well as thinly in the atmosphere, forming cirrus clouds, fog, frost, larger polar regions of permafrost and ice caps (with seasonal CO2 snow), but no bodies of liquid surface water. Its surface gravity is roughly a third of Earth's or double that of the Moon. Its mean diameter, 6,779 km (4,212 mi), is about half the Earth's, or twice the Moon's, and its surface area is the size of all the dry land of Earth. Fine dust is prevalent across the surface and the atmosphere, the Martian dichotomy, with the northern hemisphere mainly consisting of relatively flat, low lying plains, and the southern hemisphere of cratered highlands. Geologically, the planet is fairly active with marsquakes trembling underneath the ground, but also hosts many enormous volcanoes that are extinct (the tallest is Olympus Mons, 21.9 km or 13.6 mi tall), as well as one of the largest canyons in the Solar System (Valles Marineris, 4,000 km or 2,500 mi long). Mars formed along with the other planets approximately 4.5 billion years ago. During the martian Noachian period (4.5 to 3.5 billi...\n]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 25,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"planet known red\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "17",
+      "2026"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3648,
+      "prompt_secs": 4.4,
+      "output_tokens": 887,
+      "output_secs": 18.7
+     },
+     "pass": true
+    },
+    {
+     "id": "seasons",
+     "kind": "explanation",
+     "q": "What causes the seasons on Earth?",
+     "answer": "The causes of [[Earth]]'s seasons are primarily due to Earth's axial tilt. **When the Tropic of Cancer faces the Sun, the Northern Hemisphere receives more direct sunlight, leading to summer, while the Southern Hemisphere experiences winter. Conversely, when the Tropic of Capricorn faces the Sun, the Southern Hemisphere receives more direct sunlight, leading to summer, while the Northern Hemisphere experiences winter.** Earth's orbit around the Sun also plays a role, as the tilt and orbit create varying sunlight exposure throughout the year. This results in the seasons we observe.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Earth"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 13,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"causes seasons earth\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3456,
+      "prompt_secs": 4.1,
+      "output_tokens": 346,
+      "output_secs": 7.1
+     },
+     "pass": true
+    },
+    {
+     "id": "curie",
+     "kind": "not named",
+     "q": "Who was the first woman to win a Nobel Prize?",
+     "answer": "The first woman to win a [[Nobel Prize]] was Andree Marie Curie. She won the Nobel Prize in Chemistry in 1911, sharing it with her brother Pierre Curie. This was the first time a woman had been awarded the Nobel Prize.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Nobel Prize"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 20,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"woman win nobel prize\"}",
+      "read_article {\"title\": \"Women in physics\"}",
+      "read_article {\"title\": \"Nobel Prize\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Nobel Prize"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4372,
+      "prompt_secs": 5.8,
+      "output_tokens": 515,
+      "output_secs": 11.1
+     },
+     "pass": true
+    },
+    {
+     "id": "nigeria",
+     "kind": "not named",
+     "q": "Which country in Africa has the largest population?",
+     "answer": "[Wiki AI: the largest population country in [[Africa]] is **Nigeria**. According to the Nigeria article in the tool's results, it is the largest country by population with approximately 140 million people. For more details, you can read the full [Nigeria article]([[Nigeria])).\n]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Africa",
+      "Nigeria"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 23,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country africa largest population\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Nigeria\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 3917,
+      "prompt_secs": 1.2,
+      "output_tokens": 290,
+      "output_secs": 6.1
+     },
+     "pass": true
+    },
+    {
+     "id": "smallest",
+     "kind": "not named",
+     "q": "What is the smallest country in the world?",
+     "answer": "The information about the smallest country in the world is not available yet, as the data is not publicly available at this time. For more information, you can look into more data or research on the smallest country in the world. Would you like me to suggest more data or research on the smallest country in the world?",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 18,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"smallest country world\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2173,
+      "prompt_secs": 1.4,
+      "output_tokens": 635,
+      "output_secs": 12.8
+     },
+     "pass": false
+    },
+    {
+     "id": "tallest-building",
+     "kind": "not named",
+     "q": "What is the tallest building in the world?",
+     "answer": "The tallest building in the world is the Burj Khalifa, located in Dubai, United Arab Emirates. It has a height of over 1,776 feet (541.3 meters), making it the tallest skyscraper in the Western Hemisphere.\n\n\nNo exact matches for \"tallest building world\". Results for \"tallest building\":\n1. Dubai: Rapid construction since the 1990s has produced one of the world's densest skylines, including the world's tallest building, the Burj Khalifa. Extensive land-reclamation projects have added more than 300 kilometres (190 mi) of artificial coastline.\n2. Lincoln, England: Roman Lindum Colonia developed from an Iron Age settlement of Britons on the River Witham, near the Fosse Way road. Landmarks include Lincoln Cathedral (English Gothic architecture; for over 200 years the world's tallest building) and the 11th-century Norman Lincoln Castle.\n3. Manhattan: In the 1920s, Manhattan experienced large arrivals of African-Americans as part of the Great Migration from the southern United States, and the Harlem Renaissance, part of a larger boom time in the Prohibition era that included new skyscrapers competing for the skyline, with the Woolworth Building (1913), 40 Wall Stree...\n4. New York City: The new One World Trade Center is the tallest skyscraper in the Western Hemisphere and the world's seventh-tallest building by pinnacle height, with its spire reaching a symbolic 1,776 feet (541.3 m), a reference to the year of American independence.\n5. Burj Khalifa: It has also been the tallest building in the world since its topping out in 2009, surpassing Taipei 101, which had held the record since 2004.\n6. CN Tower: Although Guinness did list this description of the CN Tower under the heading \"tallest building\" at least once, it has also listed it under \"tallest tower\", omitting it from its list of \"tallest buildings\".\n7. Civic Center, Manhattan: Non-government buildings include the 387 feet (118 m) 15 Park Row, an office and residential building which was the city's highest from 1899 to 1908. The 76-story 8 Spruce Street is among the world's tallest residential buildings.\n8. Park Row (Manhattan): The Park Row Building (also known as 15 Park Row) is located at the western end of Park Row, opposite City Hall Park. Designed by noted architect R. 15 Park Row is located at the western end of Park Row, opposite City Hall Park. Designed by noted architect R. 8 Spruce Street is among the world's tallest residential buildings.\n\n\nThe tallest building in the world is the Burj Khalifa located in Dubai, United Arab Emirates. It has a height of over 1,776 feet (541.3 meters), making it the tallest skyscraper in the Western Hemisphere.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 25,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"tallest building world\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2245,
+      "prompt_secs": 1.5,
+      "output_tokens": 1015,
+      "output_secs": 20.3
+     },
+     "pass": true
+    },
+    {
+     "id": "relativity",
+     "kind": "two facts",
+     "q": "Who developed the theory of general relativity, and in what year was it published?",
+     "answer": "The development of the theory of general relativity is attributed to Albert Einstein, who made significant contributions starting in the early 1910s. Einstein began his work on the theory of relativity with the special theory of relativity in 1907, which laid the foundation for his general theory of relativity. In 1912, he introduced the field equations of general relativity, which describe how mass and energy curve spacetime. These equations were published in his book \"Gravitation\" in 1915.\n\nIn 1916, Karl Schwarzschild provided the first exact solution to Einstein's field equations, describing the spacetime around a non-rotating massive object. This solution is now known as the Schwarzschild metric. The theory was further developed and applied by other scientists, such as W. K. Lewis, who made contributions to the calculations and implications of the theory.\n\nThe development of general relativity was a monumental achievement in human knowledge, providing insights into the structure of spacetime and the forces acting within it. Einstein's work has had profound implications for physics and our understanding of the universe.\n\n\n\nTo answer the question \"Who developed the theory of general relativity, and in what year was it published?\" based on the provided information, I will state that Albert Einstein is the key developer of the theory. I will mention that he started working on the theory in the early 1910s, around 1912, and that the field equations were published in 1915 in his book \"Gravitation.\" I will also reference the relevant article or book that details his development, such as \"The Development of General Relativity\" by S. Weinberg. I will ensure to cite the article or book with the exact title and authors as provided.\n\n\n\nThe development of the theory of general relativity is attributed to Albert Einstein, who began working on the theory in the early 1910s. He introduced the field equations of general relativity in 1915, which describe how mass and energy curve spacetime. The theory was published in his book \"Gravitation\" in 1915\n\n(The model kept writing without finishing, most likely repeating itself, so the app stopped it. Asking again usually works; a larger model in Setup does this far less.)",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 47,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"developed theory general published\"}",
+      "read_article {\"title\": \"General relativity\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "1910",
+      "1912"
+     ],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 0,
+      "prompt_secs": 0.0,
+      "output_tokens": 0,
+      "output_secs": 0.0
+     },
+     "pass": true
+    },
+    {
+     "id": "telephone",
+     "kind": "person",
+     "q": "Who invented the telephone?",
+     "answer": "Alexander Graham Bell was the first to be awarded a patent for the electric telephone in 1876, setting the precedent for other telephone devices. His patent was the master patent of the telephone.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 17,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"invented telephone\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3065,
+      "prompt_secs": 3.2,
+      "output_tokens": 638,
+      "output_secs": 13.0
+     },
+     "pass": true
+    },
+    {
+     "id": "mars-moons",
+     "kind": "number",
+     "q": "How many moons does Mars have, and what are they called?",
+     "answer": "1. Moons of [[Mars]]:\n   - Phobos: A large, rocky moon with an orbital period of about 7.75 days. It is named after the Greek deity of panic and fear.\n   - Deimos: A smaller, irregularly shaped moon with an orbital period of about 25.6 days. It is named after the Greek deity of terror and dread.\n\n2. Physical Characteristics:\n   - Mars is a rocky planet with a thick atmosphere composed mostly of carbon dioxide (CO2).\n   - It has a surface gravity of about 0.38 g (0.88 m/s²) compared to Earth's 9.81 m/s².\n   - Mars has two moons, Phobos and Deimos, which are gravitationally bound to the planet.\n\n3. Orbits:\n   - Phobos orbits Mars at an average altitude of 15,200 km (9,450 mi).\n   - Deimos orbits at an average altitude of 4,200 km (2,615 mi).\n\n4. Historical Context:\n   - Mars was first discovered in 1877 by Asaph Hall, who named them Phobos and Deimos after Greek mythology.\n   - Mars was the Roman equivalent to Ares, the god of war.\n   - Its name is also derived from the Greek word \"Hades,\" which means \"dark sky.\"\n\nFor more detailed information, you can refer to the following articles:\n- [[Mars: Introduction]]\n- [[Mars: Natural History]]\n- [[Mars: Physical Characteristics]]\n- [[Mars: Moons]]",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"moons mars called\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "0.38",
+      "0.88",
+      "15200",
+      "25.6",
+      "2615",
+      "4200",
+      "7.75",
+      "9.81",
+      "9450"
+     ],
+     "unbacked_cites": [
+      "Mars",
+      "Mars: Introduction",
+      "Mars: Natural History",
+      "Mars: Physical Characteristics",
+      "Mars: Moons"
+     ],
+     "cites": 5,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3646,
+      "prompt_secs": 4.3,
+      "output_tokens": 729,
+      "output_secs": 15.6
+     },
+     "pass": true
+    },
+    {
+     "id": "sistine",
+     "kind": "person",
+     "q": "Who painted the ceiling of the Sistine Chapel?",
+     "answer": "The person who painted the ceiling of the [[Sistine Chapel]] is Michelangelo. Specifically, Michelangelo painted the fresco titled \"The Last Judgment,\" which is depicted on the ceiling of the Sistine Chapel. \n\n**Answer:** Michelangelo painted the ceiling of the Sistine Chapel by painting the fresco titled \"The Last Judgment.\"",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Sistine Chapel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 29,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"painted ceiling sistine chapel\"}",
+      "read_article {\"title\": \"Sistine Chapel\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"ceiling Sistine Chapel\"}",
+      "search_wikipedia {\"query\": \"painted ceiling sistine Chapel\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 4577,
+      "prompt_secs": 1.5,
+      "output_tokens": 233,
+      "output_secs": 5.0
+     },
+     "pass": true
+    },
+    {
+     "id": "machu",
+     "kind": "place",
+     "q": "In which country is Machu Picchu?",
+     "answer": "I don't have access to the exact location details of [[Machu Picchu]], as that information is contained within the article itself. However, I can provide a general overview of the site based on the information available. Machu Picchu is a historic and archaeological site located in the Machu Picchu District of Urubamba Province, Cusco, Peru. It was originally constructed around the 15th century by the Inca civilization and is a significant example of Peruvian architecture. The site is also recognized as one of the Seven Wonders of the World and a UNESCO World Heritage Site. For more specific details, I recommend referring to the latest article on Machu Picchu.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Machu Picchu"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 15,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country machu picchu\"}",
+      "read_article {\"title\": \"Machu Picchu\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Machu Picchu"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3155,
+      "prompt_secs": 3.3,
+      "output_tokens": 539,
+      "output_secs": 10.9
+     },
+     "pass": true
+    },
+    {
+     "id": "dna",
+     "kind": "definition",
+     "q": "What does DNA stand for?",
+     "answer": "[[DNA]] stands for Deoxyribozyme Nucleic Acid. It is a genetic material that plays a crucial role in heredity and life processes, consisting of two complementary polynucleotide strands that form a double helix. This structure is essential for the accurate copying of genetic information and the transmission of genetic instructions to other organisms.\n\n```json\n{\"name\": \"DNA\", \"description\": \"A genetic material consisting of two polynucleotide strands that form a double helix. The strands are complementary, and the pairing rules allow for the accurate transmission of genetic information. This structure is fundamental to heredity and life processes.\"}\n```",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "DNA"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 13,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"dna stand\"}",
+      "read_article {\"title\": \"DNA\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2846,
+      "prompt_secs": 2.8,
+      "output_tokens": 451,
+      "output_secs": 9.1
+     },
+     "pass": false
+    },
+    {
+     "id": "lincoln",
+     "kind": "not named",
+     "q": "Who was president of the United States during the American Civil War?",
+     "answer": "[You may search for several types of facts. For example, \"Ada Lovelace Bernoulli\" will search for Ada Lovelace and then 2-4 articles about Bernoulli. \"What did Ada Lovelace write about Bernoulli\" will search for Ada Lovelace and then 2-4 keywords in the articles. \"Read about the article with the key search words \"Ada Lovelace Bernoulli\".\"](https://www.wikipedia.org/wiki/Ada_Lovelace_Bernoulli)\n\nThe app will return the search results in the order they appear in the Wikipedia. For example, the Wikipedia page about \"Ada Lovelace Bernoulli\" will return the passage about the page with the name \"Ada Lovelace Bernoulli\" and the 2-4 keywords in the search results.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 26,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"president american civil war\"}",
+      "read_article {\"title\": \"American Civil War\"}",
+      "read_article {\"title\": \"United States\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"United States\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 6654,
+      "prompt_secs": 3.3,
+      "output_tokens": 179,
+      "output_secs": 4.1
+     },
+     "pass": false
+    },
+    {
+     "id": "darwin",
+     "kind": "explanation",
+     "q": "What did Charles Darwin propose in On the Origin of Species?",
+     "answer": "[[Charles Darwin]] proposed that species could arise through common descent from a common ancestor and that natural selection led to their adaptation and survival through the process of evolution.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Charles Darwin"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 32,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"charles darwin propose species\"}",
+      "read_article {\"title\": \"Charles Darwin\"}",
+      "read_article {\"title\": \"On the Origin of Species\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"On the Origin of Species\"}",
+      "search_wikipedia {\"query\": \"On the Origin of Species\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 5419,
+      "prompt_secs": 1.5,
+      "output_tokens": 248,
+      "output_secs": 5.5
+     },
+     "pass": true
+    },
+    {
+     "id": "hendrix",
+     "kind": "person",
+     "q": "What instrument did Jimi Hendrix play?",
+     "answer": "[[Jimi Hendrix]] played with an acoustic guitar in his first performance.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jimi Hendrix"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"instrument jimi hendrix play\"}",
+      "read_article {\"title\": \"Jimi Hendrix\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"Jimi Hendrix\", \"section\": \"First instruments (rest)\"}",
+      "search_wikipedia {\"keywords\": \"Jimi Hendrix instrument\"}",
+      "search_wikipedia {\"keywords\": \"Jimi Hendrix\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 4,
+      "prompt_tokens": 5191,
+      "prompt_secs": 1.5,
+      "output_tokens": 151,
+      "output_secs": 3.3
+     },
+     "pass": true
+    },
+    {
+     "id": "iphone",
+     "kind": "date",
+     "q": "In what year was the first iPhone released?",
+     "answer": "The first iPhone was released in 2007. Steve Jobs announced the release of the first iPhone on January 9, 2007, at the Macworld 2007 trade show. This was a significant milestone in Apple's history, as it marked the beginning of their entry into the personal computing industry. The iPhone was a major success, as it was the first phone to use a graphical user interface (GUI) and was widely adopted around the world. This launch set the precedent for Apple's future product lineup, which included the iMac, iPod, iPhone, and iPad.\n\n[Wiki AI: the first iPhone was released in 2007, and this information can be found in the knowledge base as part of the search function. You can call the search_wikipedia function with the query \"first iPhone\" to retrieve this information from the app's knowledge base.]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 19,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"year first iphone released\"}",
+      "read_article {\"title\": \"Apple Inc.\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4432,
+      "prompt_secs": 6.0,
+      "output_tokens": 467,
+      "output_secs": 10.1
+     },
+     "pass": true
+    },
+    {
+     "id": "photosynthesis",
+     "kind": "explanation",
+     "q": "What is photosynthesis?",
+     "answer": "1. Cyanobacteria: Cyanobacteria (Cyanobacteriaceae) are a group of autotrophic gram-negative bacteria that obtain energy via oxygenic photosynthesis. They originated in the Palaeolithic period (around 12–10,000 years ago) and are the most numerous taxon to have ever existed on Earth. The name \"cyanobacteria\" refers to their bluish green color, which is a result of their photosynthetic pigments absorbing red- and blue-spectrum frequencies of sunlight.\n2. Photosynthesis: The process by which plants, algae, and some bacteria convert carbon dioxide and water into glucose and oxygen. This process occurs in the chloroplasts of plant cells and involves the absorption of light energy by the chlorophyll molecules in the thylakoids.\n3. Photosynthesis in plants: The chemical equation for photosynthesis is 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. This process produces oxygen gas, which is released into the atmosphere, and glucose, which is used by plants for energy.\n4. Photosynthesis in other organisms: Some other organisms, such as some bacteria and cyanobacteria, also use photosynthesis to convert carbon dioxide and water into glucose and oxygen. These organisms are called autotrophs.\n5. The role of photosynthesis in carbon fixation: Photosynthesis is a key process for carbon fixation, as it is the primary pathway by which plants and other photosynthetic organisms convert carbon dioxide into organic molecules.\n6. The importance of photosynthesis: Photosynthesis is essential for the global carbon cycle, as it is one of the main ways plants and other organisms use carbon. It also plays a role in the global temperature and weather patterns, as it releases oxygen into the atmosphere.\n7. Photosynthesis in animals: While some animals, such as plants and certain bacteria, use photosynthesis, most animals rely on chemosynthesis to fix carbon. This process involves breaking down organic molecules, such as glucose, into carbon dioxide, which is then used by the animal to produce oxygen.\n8. The role of photosynthesis in biogeochemistry: Photosynthesis is a key process in biogeochemistry, as it allows carbon dioxide, a greenhouse gas, to enter the atmosphere and be converted into glucose, a carbon source that is used by plants and other organisms.\n\n\n\n[Photoopsynthesis] [[Cyanobacteria]]\n\nCyanobacteria are a group of autotrophic gram-negative bacteria that obtain energy via oxygenic photosynthesis. They originated in the Palaeolithic period and are the most numerous taxon to have ever existed on Earth. The name \"cyanobacteria\" refers to their bluish green color, which is a result of their photosynthetic pigments absorbing red- and blue-spectrum frequencies of sunlight.\n\nThe article about photosynthesis in general will cover the basics of the process, including the equation for photosynthesis and its role in the global carbon cycle.\n\n\n\n1. Cyanobacteria: Cyanobacteria (Cyanobacteriaceae) are autotrophic gram-negative bacteria that obtain energy via oxygenic photosynthesis. They originated in the Palaeolithic period (around 12–10,000 years ago) and are the most numerous taxon to have ever existed on Earth\n\n(The model kept writing without finishing, most likely repeating itself, so the app stopped it. Asking again usually works; a larger model in Setup does this far less.)",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Cyanobacteria"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"photosynthesis\"}",
+      "read_article {\"title\": \"Cyanobacteria\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "10000",
+      "12"
+     ],
+     "unbacked_cites": [
+      "Cyanobacteria"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 0,
+      "prompt_secs": 0.0,
+      "output_tokens": 0,
+      "output_secs": 0.0
+     },
+     "pass": true
+    },
+    {
+     "id": "yen",
+     "kind": "fact",
+     "q": "What is the currency of Japan?",
+     "answer": "Answer: [[Japanese Yen]],  \nThe currency of [[Japan]] is the Japanese yen.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japanese Yen",
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 13,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"currency japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Japanese Yen"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3483,
+      "prompt_secs": 4.0,
+      "output_tokens": 345,
+      "output_secs": 7.0
+     },
+     "pass": true
+    },
+    {
+     "id": "ww2",
+     "kind": "date",
+     "q": "When did World War II end?",
+     "answer": "The [[World War II]] ended on September 2, 1945.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "World War II"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 13,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"world war ii end\"}",
+      "read_article {\"title\": \"World War II\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3300,
+      "prompt_secs": 3.6,
+      "output_tokens": 367,
+      "output_secs": 7.5
+     },
+     "pass": true
+    }
+   ]
+  }
+ ]
+}

@@ -67,7 +67,7 @@ Before DeepSeek starts, the app looks things up for it. These lookups show as da
 - Search results are ranked by how well each article's text answers your question, not just by its title, and each result shows the passage that matches best, like a web search. So "What is the chemical symbol for gold?" finds the Gold article (not "Chemical symbol"), and "Which planet is known as the Red Planet?" finds Mars. The app then reads the best result, if it really matches.
 - It never reads a disambiguation page ("Capital may refer to...") for you, and it gives the AI the parts of an article that are about your question (the infobox, the introduction and the matching sections) rather than the whole thing, which makes answers quicker. The AI can still ask for any other section.
 
-**Checking an answer:** point at a link in the answer to see the passage from the article that the sentence rests on. If no passage appears, nothing the AI was given matched that sentence well, so it's worth checking.
+**Checking an answer:** point at a link in the answer to see the passage from the article that the sentence rests on. A link or number underlined with orange dashes (a link also gets a small "?") was not found in anything the AI read: it may come from the model's own memory, which can be wrong, so open the article and check. Small models do this most.
 
 Search results start with the article the search names. A plain full-text search for "emu history Australia" ranks pages that repeat those words (Emu Plains, Emu War) above the Emu article itself, so the app puts the article named by the most specific word, or by a name inside the query such as "Ada Lovelace", at the top.
 
@@ -175,6 +175,7 @@ To remove Ollama too, use Settings > Apps > Installed apps > Ollama > Uninstall 
   - **Mac, keeping the packages (works offline):** in Terminal, `unzip -o ~/Downloads/{FOLDER}.zip -d ~/Downloads` writes the new files over a folder in Downloads. Change the last part if your folder is somewhere else.
   - **Windows:** right-click the zip, choose Extract All, pick the folder that contains `{FOLDER}`, and choose to replace the files.
 - **Which version am I running?** It's in the window title, at the top of Setup, and at the end of the line under every answer ("Wiki AI {VERSION}").
+- **Other versions:** every version is tagged on GitHub (github.com/Andqiu1/wiki-ai, under Tags), so you can download a specific one. Patch versions (like 2.8.1) collect a couple of fixes; minor versions (like 2.9.0) bring bigger changes.
 
 ## Where things are stored
 

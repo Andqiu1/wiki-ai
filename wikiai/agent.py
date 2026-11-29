@@ -130,12 +130,18 @@ def _as_call(obj):
     """A {"name": ..., "arguments": ...} object as a tool call, or None."""
     if not isinstance(obj, dict) or not isinstance(obj.get("name"), str) or not obj["name"]:
         return None
-    return {"name": obj["name"], "arguments": _args(obj.get("arguments", obj.get("parameters")))}
+    raw = obj.get("arguments", obj.get("parameters"))
+    if isinstance(raw, list):  # {"name": "read_article", "arguments": ["Japan"]} (seen with deepseek-r1:1.5b)
+        values = [str(v) for v in raw if isinstance(v, (str, int, float))]
+        if normalize_call(obj["name"], {})[0] == "search_wikipedia":
+            return {"name": obj["name"], "arguments": {"query": " ".join(values)}}
+        return {"name": obj["name"], "arguments": dict(zip(("title", "section"), values))}
+    return {"name": obj["name"], "arguments": _args(raw)}
 
 
 def _is_loose_call(obj):
     return (_as_call(obj) is not None and normalize_call(obj["name"], {})[0] in TOOL_NAMES
-            and isinstance(obj.get("arguments", obj.get("parameters")), (dict, str)))
+            and isinstance(obj.get("arguments", obj.get("parameters")), (dict, str, list)))
 
 
 # A line that only labels the call under it, like "1. **search_wikipedia**:" or "Step 1: Search for articles"
@@ -219,6 +225,8 @@ PLAN_PHRASE_RE = re.compile(
 ANSWER_HEADING_RE = re.compile(
     r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?[*_]{0,2}(?:final[ \t]+)?answer[*_]{0,2}[ \t]*:?[*_]{0,2}[ \t]*$")
 
+
+TOOL_PARSE_ERROR_RE = re.compile(r"(?:^|:)\s*(?:unexpected\s+)?EOF\s*$|tool call pars|parse tool call", re.I)
 
 LOOP_TAIL, LOOP_WINDOW, LOOP_TIMES = 120, 6000, 4  # see repeating()
 
@@ -429,11 +437,17 @@ CODE_SPLIT_RE = re.compile(r"(```[\s\S]*?```|`[^`\n]*`)")  # odd entries after a
 
 
 PLACEHOLDER_LINK_RE = re.compile(r"[ \t]*\[\[\s*(?:exact\s+)?(?:article\s+)?title\s*\]\]", re.I)
+PLACEHOLDER_PREFIX_RE = re.compile(r"\[\[\s*(?:exact\s+)?(?:article\s+)?title\s*:\s*([^\]]+?)\s*\]\]", re.I)
+APP_LINK_RE = re.compile(r"[ \t]*\[\[\s*wiki ai\b[^\]]*\]\]", re.I)
 
 
 def drop_placeholder_links(answer):
-    """The instructions' own example, "[[Exact Article Title]]", copied as a citation (seen with qwen3.5:4b)."""
-    return PLACEHOLDER_LINK_RE.sub("", answer)
+    """
+    The instructions' own example copied as a citation (seen with qwen3.5:4b): "[[Exact Article Title]]" is dropped,
+    "[[Exact Article Title: Mars]]" becomes [[Mars]], and "[[Wiki AI: search result]]" (the app's notes) is dropped.
+    """
+    answer = PLACEHOLDER_PREFIX_RE.sub(lambda m: f"[[{m.group(1)}]]", answer)
+    return APP_LINK_RE.sub("", PLACEHOLDER_LINK_RE.sub("", answer))
 
 
 def dedupe_links(answer):
@@ -500,10 +514,15 @@ def _passages(text):
     return out
 
 
+LABEL_WORDS_RE = re.compile(r"(?i)\b(?:sources?|see(?: also)?|references?|read more|more|articles?|from|wikipedia|"
+                            r"and|cited|citations?)\b")
+
+
 def source_passages(answer, texts):
     """
     For every [[Title]] in the answer, in order: [title, passage], where the passage is the part of what the model
-    was given about that article that best matches the sentence citing it, or None when nothing matches well.
+    was given about that article that best matches the sentence citing it, None when nothing matches well (the UI
+    marks it "not found in what the AI read"), or "" when there is no claim to check (a line of links only).
     Shown when the user hovers a citation, so a fact can be checked against the article at a glance.
     """
     out = []
@@ -518,6 +537,10 @@ def source_passages(answer, texts):
                 nxt = SENTENCE_END_RE.search(line, m.end())
                 sentence = CITE_RE.sub(lambda x: x.group(3)[1:] if x.group(3) else x.group(1),
                                        line[start:nxt.start() if nxt else len(line)])
+                if not LABEL_WORDS_RE.sub("", CITE_RE.sub("", line[start:nxt.start() if nxt else len(line)])).strip(
+                        " \t*_-|,;:.()[]•"):
+                    out.append([title, ""])  # only links ("Source: [[Gold]]", a list of articles): nothing to check
+                    continue
                 key = next((t for t in texts if t.lower() == title.lower()), None)
                 if key is None:
                     out.append([title, None])
@@ -535,6 +558,9 @@ def source_passages(answer, texts):
     return out
 
 
+SPACED_DIGITS_RE = re.compile(r"(?<=\d)[ \u00a0\u2009\u202f](?=\d{3}(?!\d))")
+
+
 def numbers_not_given(answer, texts, question=""):
     """
     The numbers in the answer (years, sizes, counts; two digits or more) that appear nowhere in what the model was
@@ -543,8 +569,8 @@ def numbers_not_given(answer, texts, question=""):
     """
     given = _numbers(question)
     for t in texts.values():
-        given |= _numbers(t)
-    text = "".join(CODE_SPLIT_RE.split(answer)[::2])
+        given |= _numbers(t) | _numbers(SPACED_DIGITS_RE.sub("", t))  # "299 792 458" in an article
+    text = CITE_RE.sub(" ", "".join(CODE_SPLIT_RE.split(answer)[::2]))  # not the numbers in titles: [[Apollo 11]]
     return sorted(n for n in _numbers(text) if len(n.replace(".", "")) >= 2 and n not in given)
 
 
@@ -576,6 +602,7 @@ class Session:
         self.empty_replies = 0
         self.unmade_plan = None  # its whole reply was a plan to look something up, without the call: ask for it
         self.plan_retries = 0
+        self.parse_errors = 0  # Ollama couldn't parse a tool call the model wrote
         self.recreated = False   # the app's tool-enabled copy had been deleted and was made again
         self.read_text = {}  # title -> everything the model was given from that article (for source passages)
         self.snippets = {}   # title -> its search snippet
@@ -734,9 +761,10 @@ class Session:
         elif self.nudge:
             msgs.append({"role": "user", "content": prompts.CONTINUE})
         msgs = self.trim(msgs)
-        if self.mode == "prompted" and last_result is not None and not final_only:
+        if last_result is not None and not final_only:
             # after trimming, so the reminder itself is never cut
-            last_result["content"] += "\n\n" + prompts.AFTER_RESULTS.format(question=norm_question(self.question))
+            after = prompts.AFTER_RESULTS if self.mode == "prompted" else prompts.NATIVE_AFTER_RESULTS
+            last_result["content"] += "\n\n" + after.format(question=norm_question(self.question))
         return msgs
 
     SHORTENED = "\n[older result shortened to save space]"
@@ -932,6 +960,17 @@ class Session:
                 self.model, self.mode = ollama.ensure_tool_model(self.fallback_model)
                 self.reasoning = ollama.is_reasoning_model(self.model)
                 continue
+            except ollama.OllamaError as e:
+                # Ollama couldn't parse a tool call the model wrote and ended the reply with an error like "EOF"
+                # (seen with qwen3.5:4b and 9b): ask again, then switch to tool calls written as text.
+                if self.mode != "native" or not TOOL_PARSE_ERROR_RE.search(str(e)) or calls:
+                    raise
+                self.parse_errors += 1
+                log.warning("Ollama couldn't parse %s's tool call (%s); %s", self.model, e,
+                            "asking again" if self.parse_errors <= 2 else "switching to plain-text lookups")
+                if self.parse_errors > 2:
+                    self._fall_back()
+                continue
 
             # stopped by the app (a loop) or by the limit on one reply: it ran on, not out of room
             ran_on = looped or (done_reason == "length" and reply_tokens >= ollama.MAX_REPLY_TOKENS)
@@ -1033,7 +1072,7 @@ class Session:
                      version=__version__, usage=self.usage_summary(step),
                      sources=source_passages(answer, {**self.snippets, **self.read_text}),
                      unsupported_numbers=numbers_not_given(answer, {**self.snippets, **self.read_text},
-                                                           self.question))
+                                                           f"{self.question} {self.wiki.date}"))
             break
         yield ev(t="done")
 

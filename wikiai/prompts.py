@@ -40,6 +40,7 @@ HOW TO READ (read_article)
 - You can make at most {max_steps} tool calls per question, so choose them carefully.
 
 HOW TO ANSWER
+- Before you write the answer, find in your thinking the sentence in the results that states each fact you will use, and keep its names, dates and numbers exactly as written. A fact that no result states is not something you know from Wikipedia: look it up, or leave it out.
 - Use only facts from what your tools returned. If Wikipedia does not cover something, or the snapshot may be out of date, say so plainly instead of guessing.
 - Never say you searched or read something unless its results are in this conversation. If you answer without looking anything up, say that you're answering from memory.
 - Cite each article you used inline as [[Exact Article Title]], with the title exactly as the tools gave it. The app turns these into links that open the article on the left.
@@ -52,7 +53,7 @@ HOW TO ANSWER
 QUESTION_NOTE = """
 
 ---
-[Wiki AI: you are the assistant in an offline Wikipedia app; answer from its snapshot ({date}). The app may already have looked things up for you; those results follow as tool results. If you need more, call search_wikipedia with 2-4 keywords (every word must appear in the article, so never paste the whole question) and read_article with an exact title. Plan in your thinking: reply with only a tool call, or only the final answer, never a description of your plan. Cite articles inline as [[Exact Article Title]]; the app lists your sources automatically.]"""
+[Wiki AI: you are the assistant in an offline Wikipedia app; answer from its snapshot ({date}). The app may already have looked things up for you; those results follow as tool results. If you need more, call search_wikipedia with 2-4 keywords (every word must appear in the article, so never paste the whole question) and read_article with an exact title. Plan in your thinking: reply with only a tool call, or only the final answer, never a description of your plan. Take every fact from the results, with names, dates and numbers exactly as they are written there. Cite articles inline as [[Exact Article Title]]; the app lists your sources automatically.]"""
 
 PAGE_NOTE = """
 [The user is reading the article [[{page}]] in the left pane; the app has read it for you below. "This article" or "this page" means that article.]"""
@@ -77,6 +78,10 @@ REPEATED_CALL = ("[You already made this exact call. Its result is repeated belo
 AFTER_RESULTS = ("[Wiki AI: those are the real results of the lookups so far. Now do one of two things. If you need "
                  "more, reply with one tool call and nothing else. Otherwise write the final answer to the question "
                  "\"{question}\" from these results, citing articles as [[Exact Article Title]].]")
+
+# In native mode, added to the latest tool result for the same reason (a tool message can't be followed by text).
+NATIVE_AFTER_RESULTS = ("[Wiki AI: the question is \"{question}\". Answer it from these results, with their facts and "
+                        "numbers exactly as written, or make another call if they don't answer it.]")
 
 # Sent when the model replied with nothing at all.
 CONTINUE = "You sent an empty reply. Make a tool call, or write your answer to the question now."

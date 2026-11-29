@@ -473,7 +473,9 @@ def test_repeated_call_is_answered_with_a_reminder_not_run_again(wiki, fake_mode
     f = final(evs)
     assert f["tool_calls"] == 2 and len(f["searches"]) == 1  # listed once under "Articles searched"
     first, second = [m["content"] for m in fm.requests[2]["messages"] if m["role"] == "tool"]
-    assert not first.startswith("[You already") and second == prompts.REPEATED_CALL + first
+    reminder = "\n\n" + prompts.NATIVE_AFTER_RESULTS.format(question="Who was Ada?")
+    assert not first.startswith("[You already") and second == prompts.REPEATED_CALL + first + reminder
+    assert reminder not in first  # only the latest result carries the question
 
 
 def test_final_event_says_how_the_calls_were_made(wiki, fake_model):
@@ -1029,3 +1031,69 @@ def test_the_example_citation_copied_from_the_instructions_is_dropped():
               "His legacy lasted [[Exact Article Title]]. See [[Title]] and [[Lord Byron]].")
     assert agent.drop_placeholder_links(answer) == ("- [[Jupiter]] is the **largest planet** in the Solar System\n"
                                                     "His legacy lasted. See and [[Lord Byron]].")
+
+
+def test_a_call_with_its_arguments_as_a_list_is_run(wiki, fake_model):
+    # deepseek-r1:1.5b, shown as the answer before
+    reply = ('```json\n{\n  "name": "read_article",\n  "arguments": ["Japan"],\n  "details": "The article titled '
+             '\'Japan\' provides detailed information about Japan, including the capital. The capital of Japan is '
+             'Tokyo."\n}\n```')
+    assert agent.parse_text_tool_calls(reply) == [{"name": "read_article", "arguments": {"title": "Japan"}}]
+    assert agent.parse_text_tool_calls('{"name": "search_wikipedia", "arguments": ["Ada", "Lovelace"]}') == \
+        [{"name": "search_wikipedia", "arguments": {"query": "Ada Lovelace"}}]
+    fake_model(stream(content=reply), stream(content="Its capital is Tokyo [[Japan]]."))
+    f = final(events(session(wiki, "What is the capital of Japan?", model="deepseek-r1:1.5b", mode="prompted")))
+    assert f["tool_calls"] == 1 and "read_article" not in f["text"]
+
+
+def test_other_copies_of_the_example_citation_are_cleaned_up():
+    assert agent.drop_placeholder_links("It is red [[Exact Article Title: Mars]]. Found by [[Wiki AI: search result]].") \
+        == "It is red [[Mars]]. Found by."
+
+
+def _failing_then(replies, error="EOF", times=1):
+    state = {"n": 0}
+    requests = []
+
+    def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
+        requests.append({"model": model, "tools": tools})
+        state["n"] += 1
+        if state["n"] <= times:
+            yield {"thinking": "Let me search.", "content": "", "tool_calls": [], "done": False, "done_reason": ""}
+            raise ollama.OllamaError(error)
+        yield from replies[state["n"] - times - 1]
+    return chat_stream, requests
+
+
+def test_ollama_failing_to_parse_a_tool_call_is_asked_again(wiki, monkeypatch):
+    fn, reqs = _failing_then([stream(content="Ada Lovelace was a mathematician [[Ada Lovelace]].")])
+    monkeypatch.setattr(ollama, "chat_stream", fn)
+    evs = events(session(wiki, "Who was Ada Lovelace?", model="qwen3.5:4b"))
+    assert not of(evs, "error") and "mathematician" in final(evs)["text"] and len(reqs) == 2
+
+
+def test_repeated_parse_failures_switch_to_text_calls(wiki, monkeypatch):
+    fn, reqs = _failing_then([stream(content="Ada Lovelace was a mathematician [[Ada Lovelace]].")],
+                             error="Ollama error 500: EOF", times=3)
+    monkeypatch.setattr(ollama, "chat_stream", fn)
+    f = final(events(session(wiki, "Who was Ada Lovelace?", model="qwen3.5:4b")))
+    assert f["mode"] == "prompted" and reqs[-1]["tools"] is None and "mathematician" in f["text"]
+
+
+def test_other_ollama_errors_still_show(wiki, monkeypatch):
+    fn, _ = _failing_then([], error="model runner has unexpectedly stopped")
+    monkeypatch.setattr(ollama, "chat_stream", fn)
+    with pytest.raises(ollama.OllamaError):
+        events(session(wiki, "Who was Ada Lovelace?", model="qwen3.5:4b"))
+
+
+def test_a_line_of_links_has_nothing_to_check():
+    answer = "It is 5,895 m tall [[Mount Kilimanjaro]].\n\nSources: [[Mount Kilimanjaro]], [[Tanzania]]\n\n[[Africa]] | [[Mount Kilimanjaro]]"
+    got = source_passages(answer, {"Mount Kilimanjaro": KILI})
+    assert got[0][1].startswith("Elevation") and [p for _, p in got[1:]] == ["", "", "", ""]
+
+
+def test_numbers_written_with_spaces_or_in_titles_or_the_snapshot_date_count_as_given():
+    texts = {"Speed of light": "It is exactly 299 792 458 metres per second."}
+    answer = "Light travels at 299,792,458 m/s, as of 2026-06-17 [[Speed of light]] (see [[Apollo 11]])."
+    assert agent.numbers_not_given(answer, texts, "How fast is light? 2026-06-17") == []

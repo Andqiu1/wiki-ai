@@ -1,0 +1,51 @@
+
+== qwen3.5:4b: qwen3.5:4b (native mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   42s model lookups 0 steps 1 prompt 3354 tok/14.4s output 380 tok/24.9s
+PASS ada-born     facts 1/1 cited ok   23s model lookups 0 steps 1 prompt 3716 tok/16.0s output 93 tok/5.9s
+PASS emu          facts 2/2 cited ok   30s model lookups 0 steps 1 prompt 2975 tok/12.5s output 243 tok/15.0s
+PASS africa       facts 2/2 cited no   28s model lookups 1 steps 2 prompt 4013 tok/4.0s output 335 tok/20.6s
+PASS tokyo-delhi  facts 3/3 cited ok   54s model lookups 0 steps 1 prompt 4977 tok/15.2s output 581 tok/36.4s numbers not in the articles ['14.3', '16.3', '39.1', '41.0']
+PASS canberra     facts 1/1 cited ok   16s model lookups 0 steps 1 prompt 3355 tok/8.1s output 83 tok/5.3s
+PASS austen       facts 2/2 cited ok   19s model lookups 0 steps 1 prompt 3268 tok/7.6s output 152 tok/9.4s
+PASS gold         facts 2/2 cited ok   17s model lookups 0 steps 1 prompt 3456 tok/8.5s output 83 tok/5.2s
+PASS moon         facts 2/2 cited ok   34s model lookups 0 steps 1 prompt 4988 tok/15.1s output 227 tok/14.3s unbacked ['Moon']
+PASS versailles   facts 1/1 cited ok   18s model lookups 0 steps 1 prompt 3510 tok/8.7s output 115 tok/7.2s
+PASS penicillin   facts 2/2 cited ok   27s model lookups 0 steps 1 prompt 3463 tok/8.4s output 291 tok/18.1s
+PASS light        facts 1/1 cited no   19s model lookups 0 steps 1 prompt 3191 tok/7.3s output 148 tok/9.2s numbers not in the articles ['299792458']
+PASS eiffel       facts 1/1 cited no   27s model lookups 1 steps 2 prompt 3786 tok/3.2s output 374 tok/22.8s
+PASS eiffel-who   facts 1/1 cited ok   28s model lookups 0 steps 1 prompt 3740 tok/9.8s output 278 tok/17.5s
+PASS japan        facts 1/1 cited ok   14s model lookups 0 steps 1 prompt 3572 tok/9.0s output 55 tok/3.5s unbacked ['Capital of Japan']
+PASS japan-there  facts 1/1 cited ok   45s model lookups 1 steps 2 prompt 7815 tok/11.8s output 475 tok/29.7s numbers not in the articles ['13.9', '2022', '2024', '37.4']
+PASS planets      facts 3/3 cited ok   74s model lookups 1 steps 3 prompt 18409 tok/45.2s output 412 tok/26.2s numbers not in the articles ['11.2', '60268', '71488', '9.4'] unbacked ['Exact Article Title', 'Exact Article Title']
+PASS byron        facts 2/2 cited ok   38s model lookups 1 steps 2 prompt 7241 tok/10.5s output 367 tok/23.4s numbers not in the articles ['19'] unbacked ['Exact Article Title']
+PASS everest      facts 1/1 cited ok   41s model lookups 2 steps 3 prompt 7485 tok/9.7s output 487 tok/30.1s numbers not in the articles ['1952']
+PASS sky          facts 1/1 cited no   19s model lookups 0 steps 1 prompt 3221 tok/7.6s output 146 tok/9.2s
+PASS titanic      facts 2/2 cited ok   29s model lookups 0 steps 1 prompt 3402 tok/8.2s output 288 tok/17.8s
+PASS nile         facts 1/1 cited ok   40s model lookups 1 steps 2 prompt 10319 tok/18.4s output 308 tok/19.3s
+PASS breakfast    facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3142 tok/7.0s output 221 tok/13.7s
+PASS sun-light    facts 1/1 cited ok   29s model lookups 0 steps 1 prompt 4633 tok/13.8s output 206 tok/13.4s
+PASS red-planet   facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3687 tok/9.6s output 171 tok/10.6s unbacked ['The Red Planet']
+PASS seasons      facts 1/1 cited no   38s model lookups 0 steps 1 prompt 3490 tok/8.7s output 438 tok/27.3s
+PASS curie        facts 1/1 cited no   29s model lookups 0 steps 1 prompt 4423 tok/12.7s output 202 tok/12.5s
+PASS nigeria      facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3447 tok/8.4s output 148 tok/9.2s
+PASS smallest     facts 1/1 cited ok   24s model lookups 1 steps 2 prompt 4933 tok/5.4s output 204 tok/12.8s
+PASS tallest-building facts 1/1 cited ok   36s model lookups 1 steps 2 prompt 6046 tok/10.1s output 369 tok/23.2s
+PASS relativity   facts 2/2 cited ok   21s model lookups 0 steps 1 prompt 3171 tok/7.4s output 148 tok/9.3s
+PASS telephone    facts 1/1 cited ok   39s model lookups 0 steps 1 prompt 3099 tok/7.0s output 491 tok/30.7s
+PASS mars-moons   facts 3/3 cited ok   25s model lookups 0 steps 1 prompt 3686 tok/9.5s output 205 tok/12.9s
+PASS sistine      facts 1/1 cited ok   19s model lookups 0 steps 1 prompt 3458 tok/8.5s output 131 tok/8.3s
+PASS machu        facts 1/1 cited ok   17s model lookups 0 steps 1 prompt 3184 tok/7.3s output 125 tok/7.9s
+PASS dna          facts 1/1 cited ok   14s model lookups 0 steps 1 prompt 2877 tok/5.9s output 104 tok/6.5s
+PASS lincoln      facts 1/1 cited ok   49s model lookups 0 steps 1 prompt 5415 tok/17.3s output 400 tok/25.5s numbers not in the articles ['15', '1863', '1869']
+PASS darwin       facts 1/1 cited ok   41s model lookups 0 steps 1 prompt 4322 tok/12.3s output 381 tok/24.1s
+PASS hendrix      facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3424 tok/8.4s output 161 tok/10.2s
+PASS iphone       facts 1/1 cited ok   27s model lookups 0 steps 1 prompt 4481 tok/12.9s output 167 tok/10.7s unbacked ['iPhone (1st generation)']
+PASS photosynthesis facts 2/2 cited ok   53s model lookups 2 steps 3 prompt 12515 tok/16.8s output 530 tok/34.1s
+PASS yen          facts 1/1 cited ok   15s model lookups 0 steps 1 prompt 3523 tok/9.0s output 63 tok/4.0s
+PASS ww2          facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3336 tok/7.9s output 176 tok/11.0s
+
+== deepseek-r1:1.5b: deepseek-r1:1.5b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   26s model lookups 0 steps 1 prompt 3323 tok/6.2s output 715 tok/14.7s
+PASS ada-born     facts 1/1 cited ok   25s model lookups 2 steps 3 prompt 4518 tok/1.3s output 302 tok/6.5s
+FAIL emu          facts 1/2 cited ok   26s model lookups 0 steps 1 prompt 2947 tok/2.9s output 1067 tok/21.9s unbacked ['Emu War']
+     [Emu War](https://en.wikipedia.org/wiki/Emu_War_(Australia))   **When did the [[Emu War]] happen, and how did it end?**  The Emu War, also known as the Great Emu War, was a significant wildlife management military operation in Australia, initiated in 1932. The war was part of the broader efforts by 

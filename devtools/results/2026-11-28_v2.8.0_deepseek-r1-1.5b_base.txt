@@ -1,0 +1,68 @@
+
+== deepseek-r1:1.5b: deepseek-r1:1.5b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   16s model lookups 0 steps 1 prompt 3323 tok/6.1s output 348 tok/7.1s numbers not in the articles ['1840']
+FAIL ada-born     facts 0/1 cited ok   10s model lookups 0 steps 1 prompt 3450 tok/3.9s output 249 tok/5.1s
+     [[Ada Lovelace]] was born in 1815.
+FAIL emu          facts 1/2 cited ok   22s model lookups 1 steps 2 prompt 3340 tok/1.0s output 553 tok/11.5s numbers not in the articles ['1933']
+     The [[Emu War]] in Australia took place between November 1, 1932, and May 10, 1933. The government of Western Australia planned to reduce the local emu population to control crop loss. To achieve this, soldiers used Lewis guns. The war resulted in the deployment of Royal Australian Artillery soldier
+FAIL africa       facts 0/2 cited no    1s model lookups 0 steps 1 prompt 1572 tok/0.3s output 56 tok/1.1s numbers not in the articles ['330']
+     The Eiffel Tower is 330 meters tall at its highest point.
+FAIL tokyo-delhi  facts 2/3 cited ok   19s model lookups 0 steps 1 prompt 4915 tok/7.1s output 413 tok/9.2s unbacked ['Tokyo', 'Delhi']
+     To compare the populations of [[Tokyo]] and [[Delhi]]:  1. **Tokyo Population**: According to the search results, Tokyo's population was reported to be approximately 14,254,039 in 2025. 2. **Delhi Population**: Delhi's population was reported to be around 16,787,941 in 2023.  **Conclusion**: Delhi h
+FAIL canberra     facts 0/1 cited ok   35s model lookups 2 steps 3 prompt 4334 tok/1.3s output 204 tok/4.4s
+     The capital of [[Australia]] is Melbourne.   The capital of Australia is Melbourne.
+PASS austen       facts 2/2 cited ok   35s model lookups 1 steps 2 prompt 4356 tok/2.6s output 828 tok/18.0s
+PASS gold         facts 2/2 cited ok   32s model lookups 1 steps 2 prompt 3956 tok/1.3s output 775 tok/16.7s unbacked ['Gold']
+FAIL moon         facts 0/2 cited no   22s model lookups 0 steps 1 prompt 4926 tok/7.1s output 484 tok/10.7s unbacked ['Moon']
+     [[Charles Duke]] was the first person to walk on the [[Moon]], making his首次登月 in 1972. He was born in 1935 and was the 10th and youngest person to walk on the Moon. Duke was a former astronaut, United States Air Force officer, and test pilot, and he became the lunar module pilot of Apollo 16 in 1972
+PASS versailles   facts 1/1 cited ok   19s model lookups 1 steps 2 prompt 4080 tok/1.4s output 316 tok/6.7s
+PASS penicillin   facts 2/2 cited ok   14s model lookups 0 steps 1 prompt 3438 tok/3.9s output 443 tok/9.2s
+PASS light        facts 1/1 cited no   12s model lookups 0 steps 1 prompt 3156 tok/3.3s output 364 tok/7.4s numbers not in the articles ['299792458']
+FAIL eiffel       facts 0/1 cited no    1s model lookups 0 steps 1 prompt 1568 tok/0.3s output 40 tok/0.8s
+     When was the Eiffel Tower completed?  <function name>search_wikipedia</function name> <function arguments>["Eiffel Tower completed"]</function arguments>
+PASS eiffel-who   facts 1/1 cited ok   11s model lookups 0 steps 1 prompt 3691 tok/4.4s output 266 tok/5.4s
+FAIL japan        facts 1/1 cited no   20s model lookups 1 steps 2 prompt 4038 tok/1.3s output 342 tok/7.3s LEAK ['"name": "read_article"']
+     ```json {   "name": "read_article",   "arguments": ["Japan"],   "details": "The article titled 'Japan' provides detailed information about Japan, including the capital. The capital of Japan is Tokyo." } ```
+PASS japan-there  facts 1/1 cited ok   16s model lookups 0 steps 1 prompt 3565 tok/4.1s output 476 tok/9.9s
+PASS planets      facts 3/3 cited ok   17s model lookups 0 steps 1 prompt 5129 tok/7.6s output 357 tok/7.8s unbacked ['Jupiter']
+FAIL byron        facts 0/2 cited ok   23s model lookups 1 steps 2 prompt 3763 tok/1.1s output 415 tok/8.6s
+     1. Charles Babbage: [[Ada Lovelace]]'s father, Charles Babbage, was a mathematician and an inventor. He is best known for his work on Charles Babbage's Analytical Engine, which later became the first general-purpose computer. 2. Ada Lovelace's father's famous work: Ada Lovelace's father, Charles Bab
+FAIL everest      facts 0/1 cited no    9s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s NOTICE
+     The model got stuck while thinking (it kept writing without finishing, most likely repeating itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.
+PASS sky          facts 1/1 cited no   17s model lookups 0 steps 1 prompt 3184 tok/3.4s output 605 tok/12.6s
+PASS titanic      facts 2/2 cited ok   35s model lookups 0 steps 1 prompt 3366 tok/3.7s output 1377 tok/29.0s
+FAIL nile         facts 0/1 cited no   17s model lookups 1 steps 2 prompt 4591 tok/0.3s output 21 tok/0.4s
+     No articles matched!. Try other keywords.
+FAIL breakfast    facts 0/1 cited ok   12s model lookups 0 steps 1 prompt 3117 tok/3.2s output 359 tok/7.4s
+     [[Breakfast]] typically includes a piece of rye bread, some cheese, and a small drink. In North America, it often includes eggs and toast. The sources mentioned suggest that breakfast cereals are common in North America, especially in the Netherlands, and that coffee and tea are part of early meals.
+PASS sun-light    facts 1/1 cited ok   18s model lookups 0 steps 1 prompt 4579 tok/6.3s output 460 tok/10.0s
+PASS red-planet   facts 1/1 cited ok   25s model lookups 0 steps 1 prompt 3648 tok/4.4s output 887 tok/18.7s numbers not in the articles ['17', '2026']
+PASS seasons      facts 1/1 cited no   13s model lookups 0 steps 1 prompt 3456 tok/4.1s output 346 tok/7.1s
+PASS curie        facts 1/1 cited no   20s model lookups 0 steps 1 prompt 4372 tok/5.8s output 515 tok/11.1s unbacked ['Nobel Prize']
+PASS nigeria      facts 1/1 cited ok   23s model lookups 1 steps 2 prompt 3917 tok/1.2s output 290 tok/6.1s
+FAIL smallest     facts 0/1 cited no   18s model lookups 0 steps 1 prompt 2173 tok/1.4s output 635 tok/12.8s
+     The information about the smallest country in the world is not available yet, as the data is not publicly available at this time. For more information, you can look into more data or research on the smallest country in the world. Would you like me to suggest more data or research on the smallest cou
+PASS tallest-building facts 1/1 cited no   25s model lookups 0 steps 1 prompt 2245 tok/1.5s output 1015 tok/20.3s
+PASS relativity   facts 2/2 cited no   47s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s numbers not in the articles ['1910', '1912']
+PASS telephone    facts 1/1 cited no   17s model lookups 0 steps 1 prompt 3065 tok/3.2s output 638 tok/13.0s
+PASS mars-moons   facts 3/3 cited ok   22s model lookups 0 steps 1 prompt 3646 tok/4.3s output 729 tok/15.6s numbers not in the articles ['0.38', '0.88', '15200', '25.6', '2615', '4200', '7.75', '9.81', '9450'] unbacked ['Mars', 'Mars: Introduction', 'Mars: Natural History', 'Mars: Physical Characteristics', 'Mars: Moons']
+PASS sistine      facts 1/1 cited ok   29s model lookups 2 steps 3 prompt 4577 tok/1.5s output 233 tok/5.0s
+PASS machu        facts 1/1 cited ok   15s model lookups 0 steps 1 prompt 3155 tok/3.3s output 539 tok/10.9s unbacked ['Machu Picchu']
+FAIL dna          facts 0/1 cited ok   13s model lookups 0 steps 1 prompt 2846 tok/2.8s output 451 tok/9.1s
+     [[DNA]] stands for Deoxyribozyme Nucleic Acid. It is a genetic material that plays a crucial role in heredity and life processes, consisting of two complementary polynucleotide strands that form a double helix. This structure is essential for the accurate copying of genetic information and the trans
+FAIL lincoln      facts 0/1 cited no   26s model lookups 1 steps 2 prompt 6654 tok/3.3s output 179 tok/4.1s
+     [You may search for several types of facts. For example, "Ada Lovelace Bernoulli" will search for Ada Lovelace and then 2-4 articles about Bernoulli. "What did Ada Lovelace write about Bernoulli" will search for Ada Lovelace and then 2-4 keywords in the articles. "Read about the article with the key
+PASS darwin       facts 1/1 cited ok   32s model lookups 2 steps 3 prompt 5419 tok/1.5s output 248 tok/5.5s
+PASS hendrix      facts 1/1 cited ok   35s model lookups 3 steps 4 prompt 5191 tok/1.5s output 151 tok/3.3s
+PASS iphone       facts 1/1 cited no   19s model lookups 0 steps 1 prompt 4432 tok/6.0s output 467 tok/10.1s
+PASS photosynthesis facts 2/2 cited no   35s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s numbers not in the articles ['10000', '12'] unbacked ['Cyanobacteria']
+PASS yen          facts 1/1 cited ok   13s model lookups 0 steps 1 prompt 3483 tok/4.0s output 345 tok/7.0s unbacked ['Japanese Yen']
+PASS ww2          facts 1/1 cited ok   13s model lookups 0 steps 1 prompt 3300 tok/3.6s output 367 tok/7.5s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+deepseek-r1:1.5b                28/43    29     26        1      1             18        19      873    151016 (128)     17786 (374)
+
+made-up facts: answers with numbers found in nothing the model was given; citations whose sentence matches no passage of the cited article
+deepseek-r1:1.5b                 8/43 answers, 14/38 citations
+
+saved <scratch>

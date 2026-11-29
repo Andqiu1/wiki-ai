@@ -1,0 +1,66 @@
+
+== deepseek-r1:1.5b: deepseek-r1:1.5b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+FAIL ada          facts 1/2 cited ok   27s model lookups 0 steps 1 prompt 3402 tok/6.5s output 787 tok/16.8s unbacked ['Ada Lovelace']
+     To explore Ada Lovelace and her contributions, follow these steps:  1. **Use the `search_wikipedia` function** with the keyword [[Ada Lovelace]] to find articles related to her. 2. **Interpret the results**:    - Each article will be returned in the form of API response, including a passage and supp
+FAIL ada-born     facts 0/1 cited ok   11s model lookups 0 steps 1 prompt 3645 tok/4.2s output 253 tok/5.4s
+     When she was eight, [[Ada Lovelace]] was born on **August 27, 1815**.  <final_answer> When she was eight, Ada Lovelace was born on **August 27, 1815**. </final_answer>
+FAIL emu          facts 1/2 cited ok   37s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s numbers not in the articles ['1933']
+     The [[Emu War]], also known as the Great Emu War, was a significant wildlife management operation in Western Australia, Australia, from November 1932 to May 1933. The war was triggered by a large number of emus, which were found in Campion district, Western Australia. The emus were observed to be fi
+PASS africa       facts 2/2 cited no   18s model lookups 1 steps 2 prompt 2343 tok/1.3s output 257 tok/5.1s
+PASS tokyo-delhi  facts 3/3 cited ok   20s model lookups 0 steps 1 prompt 4994 tok/7.2s output 459 tok/10.3s numbers not in the articles ['14.2', '2021']
+FAIL canberra     facts 0/1 cited ok   39s model lookups 1 steps 2 prompt 4396 tok/2.3s output 890 tok/19.4s
+     The capital of [[Australia]] is the ACT (Australian Capital Territory).  [Wiki AI: the capital of Australia is the ACT, as per the search_wikipedia result. I'll write that as the final answer.]
+PASS austen       facts 2/2 cited ok    9s model lookups 0 steps 1 prompt 3321 tok/3.6s output 175 tok/3.5s
+PASS gold         facts 2/2 cited ok   29s model lookups 0 steps 1 prompt 3519 tok/4.2s output 1024 tok/21.7s
+FAIL moon         facts 0/2 cited no   43s model lookups 0 steps 1 prompt 5005 tok/7.3s output 1371 tok/30.6s unbacked ['Moon']
+     The first person to walk on the [[Moon]] was [[Charles Duke]]. He became the 10th and youngest person to walk on the Moon in 1972.
+PASS versailles   facts 1/1 cited ok   17s model lookups 0 steps 1 prompt 3596 tok/4.1s output 557 tok/11.5s
+PASS penicillin   facts 2/2 cited ok   11s model lookups 0 steps 1 prompt 3517 tok/4.0s output 302 tok/6.2s
+PASS light        facts 1/1 cited no   12s model lookups 0 steps 1 prompt 3235 tok/3.4s output 327 tok/6.7s numbers not in the articles ['299792458']
+FAIL eiffel       facts 0/1 cited no    1s model lookups 0 steps 1 prompt 1647 tok/0.3s output 49 tok/0.9s
+     You can read the full text of Wikipedia articles. Use the search_wikipedia tool with keywords or phrases to find the exact passages you need. The app will process the search results and display them for you in the chat.
+PASS eiffel-who   facts 1/1 cited ok   15s model lookups 0 steps 1 prompt 3779 tok/4.5s output 448 tok/9.5s
+PASS japan        facts 1/1 cited ok   11s model lookups 0 steps 1 prompt 3604 tok/4.4s output 258 tok/5.3s unbacked ['Infobox on Tokyo']
+PASS japan-there  facts 1/1 cited ok   18s model lookups 0 steps 1 prompt 3610 tok/4.2s output 572 tok/12.1s
+PASS planets      facts 3/3 cited ok   34s model lookups 1 steps 2 prompt 11049 tok/9.4s output 998 tok/23.0s numbers not in the articles ['10.0', '10.03', '11.2', '12', '12056', '1329', '13944', '1898000000000000', '2.6', '35.83', '53200', '56800000000000', '70700', '716']
+FAIL byron        facts 1/2 cited ok   16s model lookups 0 steps 1 prompt 3386 tok/3.7s output 492 tok/10.1s numbers not in the articles ['19']
+     [[Ada Lovelace]]'s father was Lord Byron, a prominent English aristocrat and statesman. Lord Byron was renowned for his intellectual depth, moral integrity, and his ability to inspire and guide his children, particularly Ada Lovelace. He was also known for his contributions to intellectual life duri
+FAIL everest      facts 0/1 cited no   17s model lookups 1 steps 2 prompt 2261 tok/1.2s output 489 tok/9.7s numbers not in the articles ['19000']
+     Mount Everest is approximately 19,000 feet tall.
+PASS sky          facts 1/1 cited no   27s model lookups 0 steps 1 prompt 3263 tok/3.5s output 1038 tok/21.8s
+PASS titanic      facts 2/2 cited ok   30s model lookups 1 steps 2 prompt 3973 tok/1.3s output 417 tok/8.8s numbers not in the articles ['41000', '45000']
+FAIL nile         facts 0/1 cited no   18s model lookups 0 steps 1 prompt 4627 tok/6.4s output 431 tok/9.3s unbacked ['Africa']
+     The longest river in [[Africa]] is the [[Drakensberg]]. It is the highest point in the Great Escarpment, stretching approximately 2,432 meters (1,511 feet) from the eastern Cape of Africa to the western parts of Mpumalanga Province. The Drakensberg falls under the African Union, which recognizes it 
+FAIL breakfast    facts 0/1 cited ok   14s model lookups 0 steps 1 prompt 3196 tok/3.4s output 435 tok/9.2s
+     {"answer": "[[Breakfast]] is the first meal of the day, usually eaten in the morning before other meals. It is a common food choice and is often a staple in many cultures. Breakfast cereals, which are a category of food, are typically made from processed grains and are eaten as part of breakfast.
+PASS sun-light    facts 1/1 cited ok   27s model lookups 0 steps 1 prompt 4658 tok/6.5s output 815 tok/18.0s
+PASS red-planet   facts 1/1 cited ok   17s model lookups 0 steps 1 prompt 3727 tok/4.4s output 523 tok/10.9s
+PASS seasons      facts 1/1 cited no   15s model lookups 0 steps 1 prompt 3535 tok/4.0s output 454 tok/9.6s
+PASS curie        facts 1/1 cited no   31s model lookups 1 steps 2 prompt 5008 tok/1.5s output 335 tok/7.3s unbacked ['Nobel Prize']
+PASS nigeria      facts 1/1 cited ok   12s model lookups 0 steps 1 prompt 3496 tok/3.9s output 246 tok/5.0s
+FAIL smallest     facts 0/1 cited no   17s model lookups 0 steps 1 prompt 2252 tok/1.5s output 585 tok/11.7s
+     The smallest country in the world is Iceland.
+PASS tallest-building facts 1/1 cited no    9s model lookups 0 steps 1 prompt 2324 tok/1.6s output 209 tok/4.1s
+PASS relativity   facts 2/2 cited ok   24s model lookups 0 steps 1 prompt 3239 tok/3.4s output 804 tok/16.5s numbers not in the articles ['20']
+PASS telephone    facts 1/1 cited no   10s model lookups 0 steps 1 prompt 3144 tok/3.2s output 294 tok/6.0s
+PASS mars-moons   facts 3/3 cited ok   19s model lookups 0 steps 1 prompt 3725 tok/4.4s output 592 tok/12.7s unbacked ['Mars', 'Mars']
+PASS sistine      facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3515 tok/4.1s output 751 tok/15.7s
+PASS machu        facts 1/1 cited ok   12s model lookups 0 steps 1 prompt 3234 tok/3.4s output 397 tok/8.1s
+FAIL dna          facts 0/1 cited ok   29s model lookups 2 steps 3 prompt 3869 tok/1.2s output 349 tok/7.3s unbacked ['DNA']
+     You mentioned "DNA," but I don't see any direct results related to DNA. Could you clarify what you mean by [[DNA]]? Are you referring to a different concept or term? Once I know what you're asking about, I can search for the correct information.
+FAIL lincoln      facts 0/1 cited no   68s model lookups 1 steps 2 prompt 0 tok/0.0s output 0 tok/0.0s NOTICE
+     The model got stuck while thinking (it kept writing without finishing, most likely repeating itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.
+PASS darwin       facts 1/1 cited ok   25s model lookups 1 steps 2 prompt 4872 tok/1.4s output 273 tok/5.9s
+PASS hendrix      facts 1/1 cited ok   21s model lookups 1 steps 2 prompt 3976 tok/1.2s output 425 tok/9.3s
+PASS iphone       facts 1/1 cited no   14s model lookups 0 steps 1 prompt 4511 tok/6.2s output 208 tok/4.5s
+PASS photosynthesis facts 2/2 cited no   13s model lookups 0 steps 1 prompt 3449 tok/3.8s output 418 tok/8.6s
+PASS yen          facts 1/1 cited ok   36s model lookups 2 steps 3 prompt 4600 tok/1.3s output 482 tok/10.9s
+PASS ww2          facts 1/1 cited ok    8s model lookups 0 steps 1 prompt 3379 tok/3.7s output 104 tok/2.1s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+deepseek-r1:1.5b                30/43    30     28        1      0             13        18      903    155881 (151)     20293 (431)
+
+made-up facts: answers with numbers found in nothing the model was given; citations whose sentence matches no passage of the cited article
+deepseek-r1:1.5b                 8/43 answers, 8/41 citations
+
+saved <scratch>

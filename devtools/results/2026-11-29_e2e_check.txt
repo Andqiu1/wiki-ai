@@ -1,0 +1,48 @@
+== variant template (older Ollama)
+   setup: using deepseek-r1-wiki:8b (native)
+OK   full tool loop: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=native model=deepseek-r1-wiki:8b thinking=183 chars
+OK   with app lookups: app=['search_wikipedia', 'read_article'] ai=['read_article'] mode=native model=deepseek-r1-wiki:8b thinking=63 chars
+OK   text tool calls: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=native model=deepseek-r1-wiki:8b thinking=183 chars
+OK   tool budget: app=[] ai=['search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia'] mode=native model=deepseek-r1-wiki:8b thinking=43 chars
+OK   plan, labelled json calls and a made-up answer (14b): app=[] ai=['search_wikipedia', 'read_article'] mode=native model=deepseek-r1-wiki:8b thinking=786 chars
+OK   calls written in json blocks inside a plan: app=[] ai=['search_wikipedia', 'read_article'] mode=native model=deepseek-r1-wiki:8b thinking=126 chars
+OK   answers from memory: app=[] ai=[] mode=native model=deepseek-r1-wiki:8b thinking=20 chars
+== stock DeepSeek on its own template (silent on tool messages), reasoning in content
+   setup: using deepseek-r1:8b (prompted)
+OK   full tool loop: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=335 chars
+OK   with app lookups: app=['search_wikipedia', 'read_article'] ai=['read_article'] mode=prompted model=deepseek-r1:8b thinking=139 chars
+OK   text tool calls: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=335 chars
+OK   tool budget: app=[] ai=['search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia'] mode=prompted model=deepseek-r1:8b thinking=309 chars
+OK   plan, labelled json calls and a made-up answer (14b): app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=900 chars
+OK   calls written in json blocks inside a plan: app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=240 chars
+OK   answers from memory: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=58 chars
+OK   never closes thinking: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=46 chars
+OK   closes thinking twice: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=0 chars
+== stock DeepSeek on its own template (silent on tool messages), thinking separated
+   setup: using deepseek-r1:8b (prompted)
+OK   full tool loop: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   with app lookups: app=['search_wikipedia', 'read_article'] ai=['read_article'] mode=prompted model=deepseek-r1:8b thinking=63 chars
+OK   text tool calls: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   tool budget: app=[] ai=['search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia'] mode=prompted model=deepseek-r1:8b thinking=43 chars
+OK   plan, labelled json calls and a made-up answer (14b): app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=786 chars
+OK   calls written in json blocks inside a plan: app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=126 chars
+OK   answers from memory: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=20 chars
+== old Ollama that can't make the variant (prompted)
+   setup: using deepseek-r1:8b (prompted)
+OK   full tool loop: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   with app lookups: app=['search_wikipedia', 'read_article'] ai=['read_article'] mode=prompted model=deepseek-r1:8b thinking=63 chars
+OK   text tool calls: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   tool budget: app=[] ai=['search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia'] mode=prompted model=deepseek-r1:8b thinking=43 chars
+OK   plan, labelled json calls and a made-up answer (14b): app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=786 chars
+OK   calls written in json blocks inside a plan: app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=126 chars
+OK   answers from memory: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=20 chars
+== Ollama refuses tool calls at question time (falls back)
+   setup: using deepseek-r1-wiki:8b (native)
+OK   full tool loop: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   with app lookups: app=['search_wikipedia', 'read_article'] ai=['read_article'] mode=prompted model=deepseek-r1:8b thinking=63 chars
+OK   text tool calls: app=[] ai=['search_wikipedia', 'read_article', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=183 chars
+OK   tool budget: app=[] ai=['search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia', 'search_wikipedia'] mode=prompted model=deepseek-r1:8b thinking=43 chars
+OK   plan, labelled json calls and a made-up answer (14b): app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=786 chars
+OK   calls written in json blocks inside a plan: app=[] ai=['search_wikipedia', 'read_article'] mode=prompted model=deepseek-r1:8b thinking=126 chars
+OK   answers from memory: app=[] ai=[] mode=prompted model=deepseek-r1:8b thinking=20 chars
+ALL OK

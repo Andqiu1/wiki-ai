@@ -82,6 +82,9 @@
   .answer.draft { opacity: .75; }
   .answer a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
   .answer a.missing { color: var(--bad); border-bottom-color: var(--bad); }
+  .answer a.unbacked { border-bottom: 1px dashed var(--warn); }
+  .answer a.unbacked::after { content: "?"; font-size: 10px; vertical-align: super; color: var(--warn); margin-left: 1px; }
+  .answer .unum { border-bottom: 1px dashed var(--warn); cursor: help; }
   .answer h3, .answer h4, .answer h5, .answer h6 { margin: 12px 0 4px; }
   .answer p { margin: 6px 0; }
   .answer table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
@@ -709,6 +712,25 @@ const noThink = t => (t || '').replace(/<\/?think>/g, '');
 function argText(args) {
   return Object.entries(args || {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', ');
 }
+// Numbers in the answer that are in no article the AI read (the final event's unsupported_numbers), underlined.
+function markUnbackedNumbers(root, numbers) {
+  if (!numbers.length) return;
+  const want = new Set(numbers), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode())
+    if (!n.parentElement.closest('a, code, pre')) nodes.push(n);
+  for (const node of nodes) {
+    const text = node.textContent, re = /\d[\d,.]*\d|\d/g;
+    let m, last = 0, frag = null;
+    while ((m = re.exec(text))) {
+      if (!want.has(m[0].replace(/,/g, '').replace(/\.$/, ''))) continue;
+      frag = frag || document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const span = document.createElement('span'); span.className = 'unum'; span.textContent = m[0];
+      frag.append(span); last = m.index + m[0].length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  }
+}
 function renderSources(turn, ev) {
   const box = turn.sources; box.innerHTML = ''; box.hidden = false;
   const cited = new Set((ev.cited || []).map(c => c.path));
@@ -730,8 +752,14 @@ function renderSources(turn, ev) {
   box.appendChild(row);
   if (!ev.searches.length && !ev.read.length) {
     const warn = document.createElement('div'); warn.className = 'row memory-note';
-    warn.textContent = "Nothing was looked up for this answer: DeepSeek answered from its own memory, so check facts before relying on them. Tick \"Search for me first\" to have the app look things up.";
+    warn.textContent = "Nothing was looked up for this answer: the model answered from its own memory, so check facts before relying on them. Tick \"Search for me first\" to have the app look things up.";
     box.appendChild(warn);
+  }
+  if (turn.answer.querySelector('a.unbacked, .unum')) {
+    const note = document.createElement('div'); note.className = 'row memory-note unbacked-note';
+    note.textContent = 'Underlined with dashes: not found in what the AI read, so it may come from the model\u2019s own ' +
+      'memory, which can be wrong. Hover for details, or open the article to check.';
+    box.appendChild(note);
   }
   const foot = document.createElement('div'); foot.className = 'note';
   const byApp = turn.calls.querySelectorAll('.call.auto').length;
@@ -807,8 +835,11 @@ function handle(turn, ev) {
           const t = a.dataset.title.split('#')[0].trim().toLowerCase();
           seen[t] = (seen[t] || 0) + 1;
           const p = (srcs[t] || [])[seen[t] - 1];
-          if (p && !a.classList.contains('missing')) { a.dataset.src = p; a.classList.add('hassrc'); }
+          if (a.classList.contains('missing')) return;
+          if (p) { a.dataset.src = p; a.classList.add('hassrc'); }
+          else if (p === null) a.classList.add('unbacked');  // nothing the AI read from it says this
         }); }
+      markUnbackedNumbers(turn.answer, ev.unsupported_numbers || []);
       renderSources(turn, ev);
       break;
     case 'error': { const d = document.createElement('div'); d.className = 'err'; d.textContent = ev.d; turn.el.appendChild(d); break; }
@@ -820,19 +851,31 @@ const srcPop = document.createElement('div');
 srcPop.id = 'srcpop';
 document.body.appendChild(srcPop);
 chat.addEventListener('mouseover', e => {
-  const a = e.target.closest && e.target.closest('a.hassrc');
+  const a = e.target.closest && e.target.closest('a.hassrc, a.unbacked, .answer .unum');
   if (!a) return;
   srcPop.textContent = '';
   const from = document.createElement('div');
   from.className = 'from';
-  from.textContent = 'From the article ' + a.dataset.title.split('#')[0].trim() + ':';
-  srcPop.append(from, document.createTextNode('\u201c' + a.dataset.src + '\u201d'));
+  if (a.classList.contains('hassrc')) {
+    from.textContent = 'From the article ' + a.dataset.title.split('#')[0].trim() + ':';
+    srcPop.append(from, document.createTextNode('\u201c' + a.dataset.src + '\u201d'));
+  } else if (a.classList.contains('unbacked')) {
+    from.textContent = 'Not found in what the AI read from ' + a.dataset.title.split('#')[0].trim();
+    srcPop.append(from, document.createTextNode('Nothing the AI was given from this article says this. It may come ' +
+      'from the model\u2019s own memory, which can be wrong: click to open the article and check.'));
+  } else {
+    from.textContent = 'Not found in what the AI read';
+    srcPop.append(from, document.createTextNode('This number is in none of the articles the AI read. It may be ' +
+      'rounded or converted, or come from the model\u2019s own memory: check the article.'));
+  }
   srcPop.style.display = 'block';
   const r = a.getBoundingClientRect(), w = srcPop.offsetWidth, h = srcPop.offsetHeight;
   srcPop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
   srcPop.style.top = (r.bottom + h + 8 < window.innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
 });
-chat.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('a.hassrc')) srcPop.style.display = 'none'; });
+chat.addEventListener('mouseout', e => {
+  if (e.target.closest && e.target.closest('a.hassrc, a.unbacked, .answer .unum')) srcPop.style.display = 'none';
+});
 chat.addEventListener('scroll', () => { srcPop.style.display = 'none'; });
 chat.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;

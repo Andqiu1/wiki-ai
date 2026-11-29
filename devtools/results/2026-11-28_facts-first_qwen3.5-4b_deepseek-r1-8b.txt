@@ -1,0 +1,104 @@
+
+== qwen3.5:4b: qwen3.5:4b (native mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   54s model lookups 0 steps 1 prompt 3482 tok/14.5s output 560 tok/34.5s
+PASS ada-born     facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3852 tok/16.2s output 72 tok/4.5s
+PASS emu          facts 2/2 cited ok   31s model lookups 0 steps 1 prompt 3104 tok/12.8s output 267 tok/16.4s
+PASS africa       facts 2/2 cited ok   35s model lookups 2 steps 3 prompt 7954 tok/13.0s output 296 tok/18.2s
+PASS tokyo-delhi  facts 3/3 cited ok   52s model lookups 0 steps 1 prompt 5100 tok/15.4s output 542 tok/34.0s numbers not in the articles ['14.3', '21.6', '39.1']
+PASS canberra     facts 1/1 cited ok   16s model lookups 0 steps 1 prompt 3477 tok/8.8s output 65 tok/5.3s
+PASS austen       facts 2/2 cited ok   22s model lookups 0 steps 1 prompt 3396 tok/8.2s output 161 tok/11.1s
+PASS gold         facts 2/2 cited ok   20s model lookups 0 steps 1 prompt 3586 tok/9.1s output 104 tok/7.0s
+PASS moon         facts 2/2 cited ok   89s model lookups 1 steps 3 prompt 18064 tok/59.8s output 353 tok/22.8s unbacked ['Moon']
+PASS versailles   facts 1/1 cited ok   17s model lookups 0 steps 1 prompt 3633 tok/9.0s output 87 tok/5.5s
+PASS penicillin   facts 2/2 cited ok   26s model lookups 0 steps 1 prompt 3587 tok/8.7s output 267 tok/16.6s
+PASS light        facts 1/1 cited no   20s model lookups 0 steps 1 prompt 3316 tok/7.6s output 146 tok/9.1s numbers not in the articles ['299792458']
+PASS eiffel       facts 1/1 cited ok   24s model lookups 1 steps 2 prompt 4004 tok/3.5s output 312 tok/19.5s
+PASS eiffel-who   facts 1/1 cited ok   24s model lookups 0 steps 1 prompt 3840 tok/9.9s output 209 tok/13.0s unbacked ['Gustave Eiffel']
+PASS japan        facts 1/1 cited ok   33s model lookups 0 steps 2 prompt 7405 tok/18.6s output 190 tok/12.1s
+PASS japan-there  facts 1/1 cited ok   29s model lookups 0 steps 1 prompt 3704 tok/9.3s output 285 tok/17.7s
+PASS planets      facts 3/3 cited ok   98s model lookups 1 steps 3 prompt 18778 tok/62.0s output 527 tok/33.6s numbers not in the articles ['60268', '69886', '71488']
+PASS byron        facts 2/2 cited ok   22s model lookups 0 steps 1 prompt 3465 tok/8.2s output 183 tok/11.4s numbers not in the articles ['19']
+PASS everest      facts 1/1 cited no   24s model lookups 1 steps 2 prompt 4011 tok/3.5s output 308 tok/19.1s unbacked ['Exact Article Title: Tibet', 'Exact Article Title: Survey of India']
+PASS sky          facts 1/1 cited no   24s model lookups 0 steps 1 prompt 3342 tok/7.9s output 223 tok/13.8s
+PASS titanic      facts 2/2 cited ok   24s model lookups 0 steps 1 prompt 3530 tok/8.7s output 206 tok/12.8s
+PASS nile         facts 1/1 cited ok  102s model lookups 2 steps 4 prompt 22848 tok/59.6s output 602 tok/38.3s numbers not in the articles ['11'] unbacked ['Nile']
+FAIL breakfast    facts 0/1 cited ok   22s model lookups 0 steps 1 prompt 3265 tok/7.4s output 211 tok/13.1s
+     I'm sorry, but I cannot answer this question. The Wikipedia snapshot available to me contains general knowledge about topics like history, science, and culture, but it does not include personal information about individual people's meals or dietary habits.   Wikipedia doesn't track what you personal
+PASS sun-light    facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 4757 tok/14.1s output 97 tok/6.2s
+PASS red-planet   facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3811 tok/9.8s output 149 tok/9.4s unbacked ['Exact Article Title: Mars']
+PASS seasons      facts 1/1 cited no   39s model lookups 0 steps 1 prompt 3612 tok/8.9s output 453 tok/29.0s
+PASS curie        facts 1/1 cited no   31s model lookups 0 steps 1 prompt 4549 tok/13.0s output 243 tok/15.5s unbacked ['Nobel Prize']
+PASS nigeria      facts 1/1 cited ok   22s model lookups 0 steps 1 prompt 3571 tok/8.7s output 157 tok/10.3s numbers not in the articles ['06', '17', '2026'] unbacked ['Wiki AI: search result']
+PASS smallest     facts 1/1 cited ok   83s model lookups 2 steps 4 prompt 13385 tok/34.7s output 645 tok/41.1s
+PASS tallest-building facts 1/1 cited ok   27s model lookups 0 steps 1 prompt 2386 tok/10.2s output 222 tok/13.8s
+PASS relativity   facts 2/2 cited ok   36s model lookups 0 steps 1 prompt 3300 tok/14.0s output 281 tok/17.7s
+PASS telephone    facts 1/1 cited ok   42s model lookups 0 steps 1 prompt 3216 tok/7.3s output 520 tok/33.6s
+PASS mars-moons   facts 3/3 cited ok   32s model lookups 0 steps 1 prompt 3811 tok/9.9s output 311 tok/19.6s unbacked ['Mars']
+PASS sistine      facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3580 tok/8.8s output 158 tok/10.1s numbers not in the articles ['300']
+PASS machu        facts 1/1 cited ok   26s model lookups 0 steps 1 prompt 3305 tok/7.6s output 269 tok/16.9s unbacked ['Machu Picchu']
+PASS dna          facts 1/1 cited ok   19s model lookups 0 steps 1 prompt 2995 tok/6.3s output 174 tok/10.9s
+PASS lincoln      facts 1/1 cited ok   47s model lookups 0 steps 1 prompt 5532 tok/17.6s output 355 tok/22.8s
+PASS darwin       facts 1/1 cited ok   44s model lookups 0 steps 1 prompt 4438 tok/12.6s output 432 tok/27.6s
+PASS hendrix      facts 1/1 cited ok   27s model lookups 0 steps 1 prompt 3545 tok/8.7s output 266 tok/16.7s
+PASS iphone       facts 1/1 cited ok   48s model lookups 0 steps 1 prompt 4594 tok/13.2s output 485 tok/30.8s unbacked ['iPhone (1st generation)']
+FAIL photosynthesis facts 0/2 cited no   19s model lookups 0 steps ? prompt ? tok/?s output ? tok/?s ERROR ['EOF']
+     
+PASS yen          facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 3642 tok/9.2s output 149 tok/9.4s
+PASS ww2          facts 1/1 cited ok   36s model lookups 0 steps 1 prompt 3455 tok/8.4s output 392 tok/24.6s
+
+== deepseek-r1:8b: deepseek-r1:8b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   89s model lookups 0 steps 1 prompt 3393 tok/31.1s output 549 tok/50.7s unbacked ['Ada Lovelace']
+PASS ada-born     facts 1/1 cited ok   72s model lookups 0 steps 1 prompt 3571 tok/19.9s output 539 tok/50.6s
+PASS emu          facts 2/2 cited ok  110s model lookups 0 steps 1 prompt 3017 tok/14.4s output 1002 tok/93.1s
+FAIL africa       facts 1/2 cited ok  116s model lookups 1 steps 2 prompt 2306 tok/6.1s output 634 tok/57.2s unbacked ['Mount Kilimanjaro']
+     The tallest mountain in Africa is Mount Kilimanjaro, which stands at an elevation of 19,710 feet. This mountain is located in Tanzania and is recognized as the highest peak on the continent. [[Tanzania]], [[Mount Kilimanjaro]]
+PASS tokyo-delhi  facts 3/3 cited ok  140s model lookups 0 steps 1 prompt 4980 tok/34.4s output 1036 tok/102.9s
+PASS canberra     facts 1/1 cited ok   47s model lookups 0 steps 1 prompt 3384 tok/18.1s output 280 tok/26.0s
+PASS austen       facts 2/2 cited ok   74s model lookups 0 steps 1 prompt 3312 tok/17.4s output 577 tok/53.6s
+PASS gold         facts 2/2 cited ok   63s model lookups 0 steps 1 prompt 3510 tok/19.5s output 424 tok/39.3s unbacked ['Gold']
+PASS moon         facts 2/2 cited ok  104s model lookups 0 steps 1 prompt 4991 tok/34.7s output 643 tok/63.1s unbacked ['Apollo 11']
+PASS versailles   facts 1/1 cited ok   97s model lookups 0 steps 1 prompt 3587 tok/20.2s output 756 tok/71.1s
+PASS penicillin   facts 2/2 cited ok   75s model lookups 0 steps 1 prompt 3508 tok/19.3s output 547 tok/51.2s unbacked ['Alexander Fleming']
+PASS light        facts 1/1 cited no   62s model lookups 0 steps 1 prompt 3226 tok/16.6s output 422 tok/39.0s numbers not in the articles ['299792458']
+PASS eiffel       facts 1/1 cited no   96s model lookups 1 steps 2 prompt 2254 tok/5.6s output 641 tok/58.4s
+PASS eiffel-who   facts 1/1 cited ok   84s model lookups 0 steps 1 prompt 3791 tok/22.1s output 646 tok/61.2s
+PASS japan        facts 1/1 cited ok   86s model lookups 0 steps 1 prompt 3595 tok/20.0s output 670 tok/62.9s
+FAIL japan-there  facts 0/1 cited ok   76s model lookups 0 steps 1 prompt 3616 tok/20.5s output 572 tok/53.6s numbers not in the articles ['35703000'] unbacked ['Japan']
+     The population of Tokyo, the capital of Japan, is approximately 35,703,000 as of 2026. This figure is derived from the data in the [[Japan]] article.
+PASS planets      facts 3/3 cited ok   84s model lookups 0 steps 1 prompt 5194 tok/36.6s output 457 tok/45.3s numbers not in the articles ['139822', '60268', '69926'] unbacked ['Jupiter']
+PASS byron        facts 2/2 cited ok   71s model lookups 0 steps 1 prompt 3377 tok/17.8s output 515 tok/47.8s unbacked ['Ada Lovelace', 'Timeline of Lord Byron']
+PASS everest      facts 1/1 cited ok  127s model lookups 1 steps 2 prompt 2240 tok/5.5s output 888 tok/80.5s numbers not in the articles ['1952', '2020'] unbacked ['Mount Everest']
+PASS sky          facts 1/1 cited no   58s model lookups 0 steps 1 prompt 3254 tok/16.8s output 420 tok/38.7s unbacked ['Blue']
+PASS titanic      facts 2/2 cited ok   50s model lookups 0 steps 1 prompt 3436 tok/18.5s output 309 tok/28.4s
+PASS nile         facts 1/1 cited no   86s model lookups 0 steps 1 prompt 4613 tok/30.7s output 539 tok/52.1s numbers not in the articles ['4159', '6695']
+PASS breakfast    facts 1/1 cited ok   54s model lookups 0 steps 1 prompt 3187 tok/16.4s output 388 tok/35.6s
+PASS sun-light    facts 1/1 cited ok  174s model lookups 0 steps 1 prompt 4644 tok/31.2s output 1344 tok/137.5s
+PASS red-planet   facts 1/1 cited ok   70s model lookups 0 steps 1 prompt 3718 tok/21.1s output 457 tok/42.6s
+PASS seasons      facts 1/1 cited no  144s model lookups 0 steps 1 prompt 3526 tok/19.5s output 1260 tok/119.1s unbacked ['Moving Earth']
+PASS curie        facts 1/1 cited no   86s model lookups 0 steps 1 prompt 4437 tok/28.5s output 541 tok/52.3s unbacked ['Nobel Prize']
+PASS nigeria      facts 1/1 cited ok   75s model lookups 0 steps 1 prompt 3487 tok/19.0s output 549 tok/50.7s unbacked ['Nigeria']
+PASS smallest     facts 1/1 cited ok  189s model lookups 0 steps 1 prompt 2248 tok/7.0s output 1916 tok/176.8s numbers not in the articles ['600000'] unbacked ['Vatican City']
+PASS tallest-building facts 1/1 cited no   42s model lookups 0 steps 1 prompt 2320 tok/7.7s output 339 tok/30.5s
+PASS relativity   facts 2/2 cited ok   56s model lookups 0 steps 1 prompt 3230 tok/16.6s output 369 tok/33.8s unbacked ['General relativity']
+PASS telephone    facts 1/1 cited ok   69s model lookups 0 steps 1 prompt 3135 tok/15.8s output 538 tok/49.1s
+PASS mars-moons   facts 3/3 cited ok   66s model lookups 0 steps 1 prompt 3716 tok/21.0s output 419 tok/38.9s unbacked ['Mars']
+PASS sistine      facts 1/1 cited ok   40s model lookups 0 steps 1 prompt 3506 tok/19.2s output 178 tok/16.2s
+PASS machu        facts 1/1 cited ok   34s model lookups 0 steps 1 prompt 3225 tok/16.2s output 185 tok/17.1s
+PASS dna          facts 1/1 cited ok   81s model lookups 0 steps 1 prompt 2916 tok/13.3s output 695 tok/64.0s
+PASS lincoln      facts 1/1 cited ok  104s model lookups 0 steps 1 prompt 5437 tok/39.2s output 561 tok/55.9s
+PASS darwin       facts 1/1 cited ok  101s model lookups 0 steps 1 prompt 4342 tok/27.4s output 665 tok/64.3s
+PASS hendrix      facts 1/1 cited ok   56s model lookups 0 steps 1 prompt 3461 tok/18.6s output 390 tok/35.9s unbacked ['Jimi Hendrix']
+PASS iphone       facts 1/1 cited ok   88s model lookups 0 steps 1 prompt 4497 tok/29.1s output 533 tok/51.8s numbers not in the articles ['29']
+PASS photosynthesis facts 2/2 cited no   83s model lookups 0 steps 1 prompt 3440 tok/18.4s output 600 tok/55.6s
+PASS yen          facts 1/1 cited ok   68s model lookups 0 steps 1 prompt 3553 tok/19.7s output 496 tok/46.2s
+PASS ww2          facts 1/1 cited ok   91s model lookups 0 steps 1 prompt 3370 tok/17.8s output 758 tok/70.2s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+qwen3.5:4b                      41/43    41     37        0      0             10        26     1493    222227 (605)     11934 (755)
+deepseek-r1:8b                  41/43    41     35        0      0              3        81     3638    153550 (868)     26247 (2471)
+
+made-up facts: answers with numbers found in nothing the model was given; citations whose sentence matches no passage of the cited article
+qwen3.5:4b                       7/43 answers, 11/93 citations
+deepseek-r1:8b                   7/43 answers, 18/61 citations
+
+saved <scratch>

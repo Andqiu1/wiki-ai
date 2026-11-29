@@ -1,0 +1,3013 @@
+{
+ "questions": "<scratch>",
+ "runs": [
+  {
+   "summary": {
+    "model": "qwen3.5:4b",
+    "questions": 43,
+    "passed": 41,
+    "facts_ok": 41,
+    "cited_ok": 37,
+    "notices": 0,
+    "leaks": 0,
+    "model_lookups": 10,
+    "answers_with_unsupported_numbers": 7,
+    "unbacked_cites": 11,
+    "cites": 93,
+    "median_secs": 26,
+    "total_secs": 1493,
+    "prompt_tokens": 222227,
+    "prompt_secs": 605,
+    "output_tokens": 11934,
+    "output_secs": 755
+   },
+   "results": [
+    {
+     "id": "ada",
+     "kind": "person",
+     "q": "Who was Ada Lovelace and what is she known for?",
+     "answer": "[[Ada Lovelace]] was an English mathematician and writer (10 December 1815 – 27 November 1852), also known as Augusta Ada King, Countess of Lovelace. She is **chiefly known for her work on Charles Babbage's proposed mechanical general-purpose computer**, the analytical engine [[Ada Lovelace]].\n\n**Key accomplishments:**\n- Often considered the **first computer programmer** [[Ada Lovelace]]\n- Authored an algorithm published in October 1842 for calculating Bernoulli numbers on Babbage's analytical engine [[Ada Lovelace]]\n- First to recognize that Babbage's machine had applications beyond pure calculation, anticipating the potential of computers for more than just mathematical computation [[Ada Lovelace]]\n\n**Background:**\n- She was the only legitimate child of poet Lord Byron and reformer Anne Isabella Milbanke [[Ada Lovelace]]\n- Born in London, England on 10 December 1815; died at age 36 from cervical cancer in Marylebone, London, England [[Ada Lovelace]]\n- Married William King in 1835; became Countess of Lovelace after he was created 1st Earl of Lovelace in 1838 [[Ada Lovelace]]\n\n**Legacy:**\nLovelace is remembered for her vision that computers could do more than just calculate numbers—they could compose music, create art, and solve problems beyond mathematics. She described her approach as \"poetical science\" and herself as an \"Analyst (& Metaphysician)\" [[Ada Lovelace]].",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 54,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace known\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 9,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3482,
+      "prompt_secs": 14.5,
+      "output_tokens": 560,
+      "output_secs": 34.5
+     },
+     "pass": true
+    },
+    {
+     "id": "ada-born",
+     "kind": "follow-up (she)",
+     "q": "When was she born?",
+     "answer": "Augusta Ada Byron (later Countess of Lovelace) was born on **10 December 1815** in London, England [[Ada Lovelace]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"born ada lovelace\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3852,
+      "prompt_secs": 16.2,
+      "output_tokens": 72,
+      "output_secs": 4.5
+     },
+     "pass": true
+    },
+    {
+     "id": "emu",
+     "kind": "event",
+     "q": "When did the Emu War happen, and how did it end?",
+     "answer": "The [[Emu War]] occurred from **1 November to 10 December 1932**, lasting approximately one month and one week.\n\nIt ended **unsuccessfully** for the farmers - while **986 emus were confirmed killed** during the operation, the emu population persisted and continued to cause crop destruction in the Campion district of Western Australia [[Emu War]]. The military deployment by the Royal Australian Artillery (led by Major Gwynydd Purves Wynne-Aubrey Meredith) did not achieve its objective of reducing the local emu population significantly enough to protect crops.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Emu War"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 31,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"emu war end\"}",
+      "read_article {\"title\": \"Emu War\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3104,
+      "prompt_secs": 12.8,
+      "output_tokens": 267,
+      "output_secs": 16.4
+     },
+     "pass": true
+    },
+    {
+     "id": "africa",
+     "kind": "fact, model searches",
+     "q": "What is the tallest mountain in Africa and how tall is it?",
+     "answer": "The tallest mountain in Africa is [[Mount Kilimanjaro]], located in Tanzania. It stands at **5,895 meters (19,341 feet)** above sea level.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mount Kilimanjaro"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 35,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Africa highest mountain\"}",
+      "read_article {\"title\": \"Mount Kilimanjaro\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 7954,
+      "prompt_secs": 13.0,
+      "output_tokens": 296,
+      "output_secs": 18.2
+     },
+     "pass": true
+    },
+    {
+     "id": "tokyo-delhi",
+     "kind": "comparison",
+     "q": "Compare the populations of Tokyo and Delhi.",
+     "answer": "**Population Comparison: Tokyo vs Delhi**\n\n| Metric | Tokyo | Delhi |\n|--------|-------|-------|\n| **City Proper Population** | ~14.3 million (May 2025) [[Tokyo]] | ~16.8 million (2011 census) [[Delhi]] |\n| **Urban Area** | ~39.1 million [[Tokyo]] | ~28+ million [[Delhi]] |\n| **Metropolitan Area** | 37.4 million (2024) [[Delhi]] | Not specified in detail [[Delhi]] |\n\n**Key Findings:**\n\n1. **City Proper**: Delhi's city proper population (~16.8 million as of 2011 census, estimated ~21.6 million in 2024) is larger than Tokyo's city proper (~14.3 million as of May 2025).\n\n2. **Urban/Metropolitan**: Tokyo's urban area (~39.1 million) and Greater Tokyo Area (37.4 million in 2024) are both significantly larger than Delhi's urban agglomeration (~28+ million).\n\n3. **Global Ranking**: According to the sources, Tokyo is part of the biggest metropolitan area in the world with 37.4 million people (2024), while Delhi's urban area ranks as the second-largest in the world after Tokyo according to UN estimates [[Delhi]].\n\n**Summary**: While Delhi has a larger city proper population, Tokyo's metropolitan region is significantly more populous when considering the broader urban agglomeration.",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Tokyo",
+      "Delhi"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 52,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"populations tokyo delhi\"}",
+      "read_article {\"title\": \"Delhi\"}",
+      "read_article {\"title\": \"Tokyo\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "14.3",
+      "21.6",
+      "39.1"
+     ],
+     "unbacked_cites": [],
+     "cites": 7,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5100,
+      "prompt_secs": 15.4,
+      "output_tokens": 542,
+      "output_secs": 34.0
+     },
+     "pass": true
+    },
+    {
+     "id": "canberra",
+     "kind": "fact",
+     "q": "What is the capital of Australia?",
+     "answer": "The capital of [[Australia]] is **Canberra**.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Australia"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 16,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital australia\"}",
+      "read_article {\"title\": \"Australia\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3477,
+      "prompt_secs": 8.8,
+      "output_tokens": 65,
+      "output_secs": 5.3
+     },
+     "pass": true
+    },
+    {
+     "id": "austen",
+     "kind": "two facts",
+     "q": "Who wrote Pride and Prejudice and when was it published?",
+     "answer": "**Jane Austen** wrote [[Pride and Prejudice]], which was published on **28 January 1813**.\n\nThe novel was originally published anonymously under the attribution \"the Author of Sense and Sensibility\" by T. Egerton in Whitehall, London. It was first released in three hardcover volumes and became one of Austen's most successful works, with over 20 million copies sold worldwide.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Pride and Prejudice"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"wrote pride prejudice published\"}",
+      "read_article {\"title\": \"Pride and Prejudice\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3396,
+      "prompt_secs": 8.2,
+      "output_tokens": 161,
+      "output_secs": 11.1
+     },
+     "pass": true
+    },
+    {
+     "id": "gold",
+     "kind": "two facts",
+     "q": "What is the chemical symbol for gold, and what is its atomic number?",
+     "answer": "Based on the Wikipedia articles:\n\n*   **Chemical symbol for gold**: **Au** (from the Latin word *aurum*) [[Gold]]\n*   **Atomic number of gold**: **79** [[Gold]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Gold"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 20,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"chemical symbol gold atomic\"}",
+      "read_article {\"title\": \"Gold\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3586,
+      "prompt_secs": 9.1,
+      "output_tokens": 104,
+      "output_secs": 7.0
+     },
+     "pass": true
+    },
+    {
+     "id": "moon",
+     "kind": "person",
+     "q": "Who was the first person to walk on the Moon, and in what year?",
+     "answer": "**Neil Armstrong** was the first person to walk on the [[Moon]] in **1969**.\n\nHe became the first human to step onto the lunar surface approximately six hours after the [[Apollo 11]] spacecraft landed on July 20, 1969, at the Sea of Tranquility. He was followed by his fellow astronaut Buzz Aldrin nineteen minutes later.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Moon",
+      "Apollo 11"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 89,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"person walk moon year\"}",
+      "read_article {\"title\": \"Charles Duke\"}",
+      "read_article {\"title\": \"Moon\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"Apollo 11\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Moon"
+     ],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 18064,
+      "prompt_secs": 59.8,
+      "output_tokens": 353,
+      "output_secs": 22.8
+     },
+     "pass": true
+    },
+    {
+     "id": "versailles",
+     "kind": "date",
+     "q": "When was the Treaty of Versailles signed?",
+     "answer": "The [[Treaty of Versailles]] was signed on **28 June 1919**. The signing took place in the Hall of Mirrors in the Palace of Versailles, France.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Treaty of Versailles"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 17,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"treaty versailles signed\"}",
+      "read_article {\"title\": \"Treaty of Versailles\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3633,
+      "prompt_secs": 9.0,
+      "output_tokens": 87,
+      "output_secs": 5.5
+     },
+     "pass": true
+    },
+    {
+     "id": "penicillin",
+     "kind": "two facts",
+     "q": "Who discovered penicillin, and when?",
+     "answer": "[[Alexander Fleming]] discovered penicillin in **1928**.\n\nSpecifically, Fleming discovered benzylpenicillin (also known as penicillin G) from a mold he identified as *Penicillium rubens* (later named *Penicillium notatum* at the time) while working at St Mary's Hospital in London. He reported his discovery before the Medical Research Club in December 1922 and to the Royal Society the following year, though it took until later for the full significance of penicillin to be recognized by the medical community.\n\nFleming shared the **1945 Nobel Prize in Physiology or Medicine** with Howard Florey and Ernst Chain \"for the discovery of penicillin and its curative effect in various infectious diseases.\" This was described as the \"single greatest victory ever achieved over disease\" by Fleming himself.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Alexander Fleming"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 26,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"discovered penicillin\"}",
+      "read_article {\"title\": \"Alexander Fleming\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3587,
+      "prompt_secs": 8.7,
+      "output_tokens": 267,
+      "output_secs": 16.6
+     },
+     "pass": true
+    },
+    {
+     "id": "light",
+     "kind": "number",
+     "q": "What is the speed of light in a vacuum?",
+     "answer": "The speed of light in a vacuum is **exactly** 299,792,458 meters per second (approximately 186,282 miles per second). This universal physical constant is denoted by the symbol **c**.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 20,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"speed light vacuum\"}",
+      "read_article {\"title\": \"Optical fiber\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "299792458"
+     ],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3316,
+      "prompt_secs": 7.6,
+      "output_tokens": 146,
+      "output_secs": 9.1
+     },
+     "pass": true
+    },
+    {
+     "id": "eiffel",
+     "kind": "fact, model searches",
+     "q": "When was the Eiffel Tower completed?",
+     "answer": "The Eiffel Tower was completed at the end of March 1889, with the main structural work finished by March 31, 1889 [[Eiffel Tower]] [[Gustave Eiffel]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Eiffel Tower",
+      "Gustave Eiffel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 24,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Eiffel Tower\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4004,
+      "prompt_secs": 3.5,
+      "output_tokens": 312,
+      "output_secs": 19.5
+     },
+     "pass": true
+    },
+    {
+     "id": "eiffel-who",
+     "kind": "follow-up (it)",
+     "q": "Who designed it?",
+     "answer": "The Eiffel Tower was designed by engineers **Maurice Koechlin** and **Émile Nouguier**, working for Compagnie des Établissements Eiffel. The design was later approved by **Gustave Eiffel**, who bought the rights to the patent on their design. **Stephen Sauvestre** also contributed by adding decorative arches to the base of the tower, a glass pavilion to the first level, and other embellishments [[Eiffel Tower]] [[Gustave Eiffel]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Eiffel Tower",
+      "Gustave Eiffel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 24,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"designed eiffel tower\"}",
+      "read_article {\"title\": \"Eiffel Tower\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Gustave Eiffel"
+     ],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3840,
+      "prompt_secs": 9.9,
+      "output_tokens": 209,
+      "output_secs": 13.0
+     },
+     "pass": true
+    },
+    {
+     "id": "japan",
+     "kind": "fact",
+     "q": "What is the capital of Japan?",
+     "answer": "The capital of [[Japan]] is **Tokyo**.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 33,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 7405,
+      "prompt_secs": 18.6,
+      "output_tokens": 190,
+      "output_secs": 12.1
+     },
+     "pass": true
+    },
+    {
+     "id": "japan-there",
+     "kind": "follow-up (there)",
+     "q": "How many people live there?",
+     "answer": "As of January 1, 2026, Japan's population is estimated at **122,950,000 people** [[Japan]]. According to the 2020 census, the population was 126,146,099. The country's population density is approximately 330 people per square kilometer (854.7 per square mile), making it the world's 39th most densely populated country [[Japan]].\n\nThe demographic structure shows that Japan has a median age of 48.4 years—the highest in the world—with over 29.3% of the population over 65 years old as of 2025. Japan is also the world's fastest-aging country, with foreign residents making up about 3,743,000 people (as of September 2025) out of nearly 123 million total [[Japan]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 29,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"people live japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 3,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3704,
+      "prompt_secs": 9.3,
+      "output_tokens": 285,
+      "output_secs": 17.7
+     },
+     "pass": true
+    },
+    {
+     "id": "planets",
+     "kind": "comparison",
+     "q": "Which is bigger, Jupiter or Saturn?",
+     "answer": "**Jupiter is bigger than Saturn.**\n\nAccording to Wikipedia:\n\n- [[Jupiter]] is the **largest planet in the Solar System**, with an equatorial radius of approximately 71,488 km (Jupiter) and a mean radius of 69,886 km.\n\n- [[Saturn]] is the **second largest planet in the Solar System, after Jupiter**, with an equatorial radius of approximately 60,268 km (Saturn).\n\nEven though Saturn is \"almost as big as Jupiter,\" it has less than a third of its mass.",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jupiter",
+      "Saturn"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 98,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"bigger jupiter saturn\"}",
+      "read_article {\"title\": \"Natural satellite\"}",
+      "read_article {\"title\": \"Jupiter\"}"
+     ],
+     "model_lookups": [
+      "read_article {\"title\": \"Saturn\"}"
+     ],
+     "unsupported_numbers": [
+      "60268",
+      "69886",
+      "71488"
+     ],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 3,
+      "prompt_tokens": 18778,
+      "prompt_secs": 62.0,
+      "output_tokens": 527,
+      "output_secs": 33.6
+     },
+     "pass": true
+    },
+    {
+     "id": "byron",
+     "kind": "two steps",
+     "q": "Who was Ada Lovelace's father, and what was he famous for?",
+     "answer": "[[Ada Lovelace]]'s father was **George Byron, 6th Baron Byron** (Lord Byron), who was famous for being a **poet**. He is best known as one of the most celebrated Romantic poets of the 19th century and wrote the poem *Childe Harold's Pilgrimage*. \n\nThe article also notes that Lord Byron separated from his wife Anne Isabella Milbanke just one month after Ada was born, and he died when she was only eight years old.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace father famous\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "19"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3465,
+      "prompt_secs": 8.2,
+      "output_tokens": 183,
+      "output_secs": 11.4
+     },
+     "pass": true
+    },
+    {
+     "id": "everest",
+     "kind": "number, model searches",
+     "q": "How tall is Mount Everest?",
+     "answer": "Mount Everest's height is **8,848 meters (29,000 feet)** above sea level [[Exact Article Title: Tibet]]. Modern measurements indicate the height is **29,037 feet** [[Exact Article Title: Survey of India]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 24,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Mount Everest height\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Exact Article Title: Tibet",
+      "Exact Article Title: Survey of India"
+     ],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 4011,
+      "prompt_secs": 3.5,
+      "output_tokens": 308,
+      "output_secs": 19.1
+     },
+     "pass": true
+    },
+    {
+     "id": "sky",
+     "kind": "explanation",
+     "q": "Why is the sky blue?",
+     "answer": "The sky appears blue due to **Rayleigh scattering**. When sunlight passes through the atmosphere, the shorter blue wavelengths of light are scattered more widely by oxygen and nitrogen molecules than longer (redder) wavelengths. This effect causes more blue light to reach our eyes from all directions in the sky.\n\nThis phenomenon is called **Rayleigh scattering**, after Lord Rayleigh, and was confirmed by Albert Einstein in 1911. The same scattering effect also explains why distant objects often appear bluish due to atmospheric perspective.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 24,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sky blue\"}",
+      "read_article {\"title\": \"Blue\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3342,
+      "prompt_secs": 7.9,
+      "output_tokens": 223,
+      "output_secs": 13.8
+     },
+     "pass": true
+    },
+    {
+     "id": "titanic",
+     "kind": "two facts",
+     "q": "When did the Titanic sink, and roughly how many people died?",
+     "answer": "The **Titanic sank in the early hours of 15 April 1912** after striking an iceberg on its maiden voyage [[Titanic]]. \n\nApproximately **1,500 people died**, though estimates vary. The death toll has been put at between **1,490 and 1,635 people**, with fewer than a third of those aboard surviving the disaster [[Titanic]].",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Titanic"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 24,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"titanic sink roughly died\"}",
+      "read_article {\"title\": \"Titanic\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3530,
+      "prompt_secs": 8.7,
+      "output_tokens": 206,
+      "output_secs": 12.8
+     },
+     "pass": true
+    },
+    {
+     "id": "nile",
+     "kind": "fact",
+     "q": "What is the longest river in Africa?",
+     "answer": "The [[Nile]] is the longest river in [[Africa]]. At **7,088 kilometers (4,404 miles)** long, it is also the longest river in the world. It flows through 11 countries including Burundi, DR Congo, Egypt, Eritrea, Ethiopia, Kenya, Rwanda, South Sudan, Sudan, Tanzania, and Uganda, before emptying into the Mediterranean Sea.\n\nThe Nile has two major tributaries:\n- **White Nile** - longer but with smaller volume\n- **Blue Nile** - shorter but contributes over twice the volume of water\n\n[[Nile]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Nile",
+      "Africa"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 102,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"longest river africa\"}",
+      "read_article {\"title\": \"Drakensberg\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Nile River length\"}",
+      "read_article {\"title\": \"Nile\"}"
+     ],
+     "unsupported_numbers": [
+      "11"
+     ],
+     "unbacked_cites": [
+      "Nile"
+     ],
+     "cites": 3,
+     "mode": "native",
+     "usage": {
+      "steps": 4,
+      "prompt_tokens": 22848,
+      "prompt_secs": 59.6,
+      "output_tokens": 602,
+      "output_secs": 38.3
+     },
+     "pass": true
+    },
+    {
+     "id": "breakfast",
+     "kind": "can't be answered",
+     "q": "What did I eat for breakfast today?",
+     "answer": "I'm sorry, but I cannot answer this question. The Wikipedia snapshot available to me contains general knowledge about topics like history, science, and culture, but it does not include personal information about individual people's meals or dietary habits. \n\nWikipedia doesn't track what you personally ate for breakfast today—this information would need to come from your own records, calendar, or memory.\n\nIf you'd like, I can help you find general information about what people typically eat for breakfast in different cultures or regions!",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"eat breakfast today\"}",
+      "read_article {\"title\": \"Breakfast\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3265,
+      "prompt_secs": 7.4,
+      "output_tokens": 211,
+      "output_secs": 13.1
+     },
+     "pass": false
+    },
+    {
+     "id": "sun-light",
+     "kind": "number, not named",
+     "q": "How long does sunlight take to reach Earth?",
+     "answer": "Sunlight takes about **8.3 minutes** to reach [[Earth]] from the surface of the Sun [[Sunlight]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Earth",
+      "Sunlight"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sunlight take reach earth\"}",
+      "read_article {\"title\": \"Sunlight\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4757,
+      "prompt_secs": 14.1,
+      "output_tokens": 97,
+      "output_secs": 6.2
+     },
+     "pass": true
+    },
+    {
+     "id": "red-planet",
+     "kind": "not named",
+     "q": "Which planet is known as the Red Planet?",
+     "answer": "The planet known as the **Red Planet** is [[Mars]]. \n\nIt is called this for its orange-red appearance, which comes from the abundance of iron oxide (rust) on its surface [[Exact Article Title: Mars]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 21,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"planet known red\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Exact Article Title: Mars"
+     ],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3811,
+      "prompt_secs": 9.8,
+      "output_tokens": 149,
+      "output_secs": 9.4
+     },
+     "pass": true
+    },
+    {
+     "id": "seasons",
+     "kind": "explanation",
+     "q": "What causes the seasons on Earth?",
+     "answer": "The **seasons on [[Earth]] are caused by the tilt of Earth's axis** relative to its orbital plane around the Sun. Specifically:\n\n- **Earth's axial tilt** is approximately **23.439281°** with respect to the plane of its orbit\n- This tilted axis remains oriented toward the **Celestial Poles** as Earth orbits the Sun throughout the year\n- This causes the amount of sunlight reaching any given point on Earth's surface to vary over the course of the year\n\n**How it works:**\n- **Summer** in the Northern Hemisphere occurs when the **Tropic of Cancer** faces the Sun, while summer in the Southern Hemisphere occurs when the **Tropic of Capricorn** faces the Sun\n- **Winter** occurs simultaneously in the opposite hemisphere\n- During summer, days are longer and the Sun climbs higher in the sky; during winter, climate becomes cooler and days shorter\n- The four seasons are determined by:\n  - **Solstices**: points in Earth's orbit of maximum axial tilt toward or away from the Sun\n  - **Equinoxes**: when Earth's rotational axis is aligned with its orbital axis\n\nThis same axial tilt also causes phenomena like the polar night (no daylight at all for part of the year) and the midnight sun, where the Sun remains visible all day, at latitudes above the Arctic Circle and below the Antarctic Circle.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Earth"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 39,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"causes seasons earth\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3612,
+      "prompt_secs": 8.9,
+      "output_tokens": 453,
+      "output_secs": 29.0
+     },
+     "pass": true
+    },
+    {
+     "id": "curie",
+     "kind": "not named",
+     "q": "Who was the first woman to win a Nobel Prize?",
+     "answer": "**Marie Curie** was the first woman to win a [[Nobel Prize]]. She received the **Nobel Prize in Physics in 1903**, shared with her husband Pierre Curie and Henri Becquerel, for their joint research on radiation phenomena. She later became the first person to win two Nobel Prizes when she received the **Nobel Prize in Chemistry in 1911** for her work on radioactivity.\n\nMarie Curie remains unique as the only person to be awarded Nobel Prizes in two different scientific fields, and as of 2023, she was still the only person to win two Nobel prizes.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Nobel Prize"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 31,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"woman win nobel prize\"}",
+      "read_article {\"title\": \"Women in physics\"}",
+      "read_article {\"title\": \"Nobel Prize\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Nobel Prize"
+     ],
+     "cites": 1,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4549,
+      "prompt_secs": 13.0,
+      "output_tokens": 243,
+      "output_secs": 15.5
+     },
+     "pass": true
+    },
+    {
+     "id": "nigeria",
+     "kind": "not named",
+     "q": "Which country in Africa has the largest population?",
+     "answer": "Nigeria has the largest population in Africa. With a population of more than 242 million as of the data available in the Wikipedia snapshot (2026-06-17), it is also the world's sixth-most populous country [[Wiki AI: search result #6]] [[Africa]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Africa"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 22,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country africa largest population\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "06",
+      "17",
+      "2026"
+     ],
+     "unbacked_cites": [
+      "Wiki AI: search result"
+     ],
+     "cites": 2,
+     "mode": "native",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3571,
+      "prompt_secs": 8.7,
+      "output_tokens": 157,
+      "output_secs": 10.3
+     },
+     "pass": true
+    },
+    {
+     "id": "smallest",
+     "kind": "not named",
+     "q": "What is the smallest country in the world?",
+     "answer": "Based on the search results, [[Vatican City]] (officially the Vatican City State) is the smallest country in the world.\n\nAccording to Wikipedia:\n- It has an area of 0.49 km² (0.19 sq mi), making it the **195th smallest sovereign state by area** [[Vatican City]]\n- It has a population of about 882 people (as of 2024), which is the **smallest in the world** [[Vatican City]]\n- It is the **only country in the world with a population of fewer than 1,000 people** [[Vatican City]]\n\nThe Vatican City State came into existence in 1929 through the Lateran Treaty between the Holy See and the Kingdom of Italy. It serves as an enclave within Rome, Italy, and functions as the administrative center of the Catholic Church.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Vatican City"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 83,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"smallest country world\"}"
+     ],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"smallest sovereign state\"}",
+      "read_article {\"title\": \"Vatican City\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 4,
+     "mode": "prompted",
+     "usage": {
+      "steps": 4,
+      "prompt_tokens": 13385,
+      "prompt_secs": 34.7,
+      "output_tokens": 645,
+      "output_secs": 41.1
+     },
+     "pass": true
+    },
+    {
+     "id": "tallest-building",
+     "kind": "not named",
+     "q": "What is the tallest building in the world?",
+     "answer": "The tallest building in the world is **Burj Khalifa**, which has held this record since its topping out in 2009, surpassing Taipei 101 that had held the record since 2004 [[Burj Khalifa]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Burj Khalifa"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 27,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"tallest building world\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2386,
+      "prompt_secs": 10.2,
+      "output_tokens": 222,
+      "output_secs": 13.8
+     },
+     "pass": true
+    },
+    {
+     "id": "relativity",
+     "kind": "two facts",
+     "q": "Who developed the theory of general relativity, and in what year was it published?",
+     "answer": "Albert Einstein developed the theory of general relativity, and it was published in **1915**.\n\nSpecifically, his work culminated in the presentation to the Prussian Academy of Science in November 1915 of what are known as the Einstein field equations, which form the core of Einstein's general theory of relativity [[General relativity]].",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "General relativity"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 36,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"developed theory general published\"}",
+      "read_article {\"title\": \"General relativity\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3300,
+      "prompt_secs": 14.0,
+      "output_tokens": 281,
+      "output_secs": 17.7
+     },
+     "pass": true
+    },
+    {
+     "id": "telephone",
+     "kind": "person",
+     "q": "Who invented the telephone?",
+     "answer": "Based on the Wikipedia articles I've reviewed, the invention of the telephone has been disputed among several inventors:\n\n**Alexander Graham Bell** was the first to be granted a United States patent for an electric telephone by the USPTO in March 1876 [[Telephone]]. His patent became the \"master patent\" from which other patents for electric telephone devices flowed.\n\n**Johann Philipp Reis** appears to have created the first device based on converting sound into electrical impulses around c. 1860, and used the term \"telephone\" in reference to his invention [[Telephone]].\n\n**Elisha Gray** also developed a telephone prototype in 1876, some recent authors argue he should be considered the true inventor because Bell allegedly stole the idea of the liquid transmitter from him [[Telephone]].\n\n**Antonio Meucci** is also credited with inventing a telephone-like device and was an innovator and businessman who supported Italian unification [[Telephone]].\n\nThe credit for the invention is frequently disputed, similar to other influential inventions like radio and television. Multiple inventors have pioneered experimental work on voice transmission over wires and improved on each other's ideas [[Telephone]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Telephone"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 42,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"invented telephone\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 5,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3216,
+      "prompt_secs": 7.3,
+      "output_tokens": 520,
+      "output_secs": 33.6
+     },
+     "pass": true
+    },
+    {
+     "id": "mars-moons",
+     "kind": "number",
+     "q": "How many moons does Mars have, and what are they called?",
+     "answer": "Mars has **2 moons**: **Phobos** and **Deimos**.\n\nBoth moons are relatively small (compared to Earth's), with Phobos being about 22 km in diameter and Deimos about 12 km in diameter. They were discovered in 1877 by Asaph Hall and named after characters from Greek mythology—Phobos (the deity of panic and fear) and Deimos (the deity of terror and dread)—who accompanied their father Ares, the god of war. The Roman equivalent to Ares was Mars.\n\n[[Mars]]",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 32,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"moons mars called\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Mars"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3811,
+      "prompt_secs": 9.9,
+      "output_tokens": 311,
+      "output_secs": 19.6
+     },
+     "pass": true
+    },
+    {
+     "id": "sistine",
+     "kind": "person",
+     "q": "Who painted the ceiling of the Sistine Chapel?",
+     "answer": "Michelangelo painted the ceiling of the Sistine Chapel [[Sistine Chapel]]. He worked on the project between 1508 and 1512, creating a fresco that became one of the major artistic accomplishments of the High Renaissance. The ceiling features over 300 figures including scenes from Genesis, prophets, and ancestors of Christ.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Sistine Chapel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 21,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"painted ceiling sistine chapel\"}",
+      "read_article {\"title\": \"Sistine Chapel\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "300"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3580,
+      "prompt_secs": 8.8,
+      "output_tokens": 158,
+      "output_secs": 10.1
+     },
+     "pass": true
+    },
+    {
+     "id": "machu",
+     "kind": "place",
+     "q": "In which country is Machu Picchu?",
+     "answer": "Machu Picchu is located in **Peru**.\n\nSpecifically, it's situated in the Machupicchu District of Urubamba Province in the Cusco region of southern Peru. The site is a 15th-century Inca citadel built around 1450-1470 and is now designated as a UNESCO World Heritage Site (inscribed in 1983). As of 2025, it receives over 1.5 million visitors annually, making it Peru's most visited international tourist destination.\n\n[[Machu Picchu]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Machu Picchu"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 26,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country machu picchu\"}",
+      "read_article {\"title\": \"Machu Picchu\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Machu Picchu"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3305,
+      "prompt_secs": 7.6,
+      "output_tokens": 269,
+      "output_secs": 16.9
+     },
+     "pass": true
+    },
+    {
+     "id": "dna",
+     "kind": "definition",
+     "q": "What does DNA stand for?",
+     "answer": "[[DNA]] stands for **Deoxyribonucleic acid**.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "DNA"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 19,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"dna stand\"}",
+      "read_article {\"title\": \"DNA\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2995,
+      "prompt_secs": 6.3,
+      "output_tokens": 174,
+      "output_secs": 10.9
+     },
+     "pass": true
+    },
+    {
+     "id": "lincoln",
+     "kind": "not named",
+     "q": "Who was president of the United States during the American Civil War?",
+     "answer": "**Abraham Lincoln** was president of the [[United States]] during most of the American Civil War, serving from March 1861 until April 14, 1865 when he was shot by John Wilkes Booth. Following Lincoln's assassination, **Andrew Johnson** became president and served until the war ended in May 1865.\n\nThe Civil War lasted from April 12, 1861 to May 26, 1865 (4 years, 1 month, and 2 weeks) [[American Civil War]]. During this time, Lincoln led the Union forces with Ulysses S. Grant as a general, while Andrew Johnson succeeded him as president after Lincoln's death [[American Civil War]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "United States",
+      "American Civil War"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 47,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"president american civil war\"}",
+      "read_article {\"title\": \"American Civil War\"}",
+      "read_article {\"title\": \"United States\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 3,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5532,
+      "prompt_secs": 17.6,
+      "output_tokens": 355,
+      "output_secs": 22.8
+     },
+     "pass": true
+    },
+    {
+     "id": "darwin",
+     "kind": "explanation",
+     "q": "What did Charles Darwin propose in On the Origin of Species?",
+     "answer": "Charles Darwin proposed **natural selection** as the mechanism driving evolution in [[On the Origin of Species]], which he published on 24 November 1859. \n\nHis central theory was that all species of life have descended from common ancestors through a process called natural selection, in which the struggle for existence causes organisms with advantageous traits to survive and reproduce more successfully than others [[Charles Darwin]] [[On the Origin of Species]].\n\nDarwin developed this theory after his five-year voyage on HMS Beagle (1831-1836), during which he observed that species might not be fixed. In 1838, he devised his theory of natural selection based on observations of the geographical distribution of wildlife and fossils [[On the Origin of Species]] [[Charles Darwin]].\n\nThe book described evolution by natural selection as \"the preservation of favoured races in the struggle for life\" [[On the Origin of Species]], though it did not explicitly discuss human origins. The theory was introduced jointly with Alfred Russel Wallace, who had sent him an essay describing the same idea around the time Darwin was writing up his theory [[Charles Darwin]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "On the Origin of Species",
+      "Charles Darwin"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 44,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"charles darwin propose species\"}",
+      "read_article {\"title\": \"Charles Darwin\"}",
+      "read_article {\"title\": \"On the Origin of Species\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 7,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4438,
+      "prompt_secs": 12.6,
+      "output_tokens": 432,
+      "output_secs": 27.6
+     },
+     "pass": true
+    },
+    {
+     "id": "hendrix",
+     "kind": "person",
+     "q": "What instrument did Jimi Hendrix play?",
+     "answer": "Jimi Hendrix played **guitar** and **vocals**.\n\nAccording to the infobox in the [[Jimi Hendrix]] article, his instruments were listed as \"Guitar vocals.\" The article describes him as an American guitarist, singer, and songwriter who is widely regarded as one of the greatest guitarists of all time. He began playing guitar at age 15, first acquiring an acoustic guitar in mid-1958, and later became famous for his work with overdriven amplifiers and effects units that created distinctive feedback sounds.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jimi Hendrix"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 27,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"instrument jimi hendrix play\"}",
+      "read_article {\"title\": \"Jimi Hendrix\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3545,
+      "prompt_secs": 8.7,
+      "output_tokens": 266,
+      "output_secs": 16.7
+     },
+     "pass": true
+    },
+    {
+     "id": "iphone",
+     "kind": "date",
+     "q": "In what year was the first iPhone released?",
+     "answer": "The first iPhone was released in **2007**. Specifically, it was unveiled by Steve Jobs on January 9, 2007, at Macworld 2007, and launched later that year in June 2007 [[Apple Inc.]] [[IOS version history]] [[Mobile operating system]] [[iPhone (1st generation)]] [[iOS]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Apple Inc.",
+      "IOS version history",
+      "Mobile operating system",
+      "iPhone (1st generation)",
+      "iOS"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 48,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"year first iphone released\"}",
+      "read_article {\"title\": \"Apple Inc.\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "iPhone (1st generation)"
+     ],
+     "cites": 5,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4594,
+      "prompt_secs": 13.2,
+      "output_tokens": 485,
+      "output_secs": 30.8
+     },
+     "pass": true
+    },
+    {
+     "id": "photosynthesis",
+     "kind": "explanation",
+     "q": "What is photosynthesis?",
+     "answer": "",
+     "notice": false,
+     "facts": "0/2",
+     "facts_ok": false,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [
+      "EOF"
+     ],
+     "secs": 19,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"photosynthesis\"}",
+      "read_article {\"title\": \"Cyanobacteria\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": null,
+     "usage": {},
+     "pass": false
+    },
+    {
+     "id": "yen",
+     "kind": "fact",
+     "q": "What is the currency of Japan?",
+     "answer": "The currency of [[Japan]] is the **Japanese yen** (¥).",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 21,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"currency japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3642,
+      "prompt_secs": 9.2,
+      "output_tokens": 149,
+      "output_secs": 9.4
+     },
+     "pass": true
+    },
+    {
+     "id": "ww2",
+     "kind": "date",
+     "q": "When did World War II end?",
+     "answer": "World War II officially ended on **2 September 1945** when Japan formally surrendered.\n\nThe war is generally considered to have begun on 1 September 1939 when Germany invaded Poland, lasting 6 years and 1 day [[World War II]].\n\nFor the European theater, World War II in Europe ended in May 1945, with Nazi Germany's surrender following Adolf Hitler's suicide on 30 April 1945 [[End of World War II in Europe]] [[Nazi Germany]]. In Asia, the war officially ended on September 2, 1945, at 3:24 UTC with Japan's formal surrender on the USS Missouri [[End of World War II in Asia]] [[Surrender of Japan]].\n\nThe armistice was announced on 15 August 1945 (V-J Day), but the formal surrender signature came on 2 September 1945 [[World War II]] [[Surrender of Japan]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "World War II",
+      "End of World War II in Europe",
+      "Nazi Germany",
+      "End of World War II in Asia",
+      "Surrender of Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 36,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"world war ii end\"}",
+      "read_article {\"title\": \"World War II\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 7,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3455,
+      "prompt_secs": 8.4,
+      "output_tokens": 392,
+      "output_secs": 24.6
+     },
+     "pass": true
+    }
+   ]
+  },
+  {
+   "summary": {
+    "model": "deepseek-r1:8b",
+    "questions": 43,
+    "passed": 41,
+    "facts_ok": 41,
+    "cited_ok": 35,
+    "notices": 0,
+    "leaks": 0,
+    "model_lookups": 3,
+    "answers_with_unsupported_numbers": 7,
+    "unbacked_cites": 18,
+    "cites": 61,
+    "median_secs": 81,
+    "total_secs": 3638,
+    "prompt_tokens": 153550,
+    "prompt_secs": 868,
+    "output_tokens": 26247,
+    "output_secs": 2471
+   },
+   "results": [
+    {
+     "id": "ada",
+     "kind": "person",
+     "q": "Who was Ada Lovelace and what is she known for?",
+     "answer": "Ada Lovelace (born 10 December 1815, died 27 November 1852) was an English mathematician and writer, best known for her work on Charles Babbage's proposed mechanical general-purpose computer, the analytical engine. She is widely regarded as the first computer programmer for her development of an algorithm intended to be processed by the analytical engine. Lovelace's interest in the analytical engine began when she was eighteen and led to her collaboration with Charles Babbage, a fellow mathematician. Her work was published in 1843, and she was also known for her contributions to mathematics and her role as a countess in the 19th century, pursuing studies despite her ill health.\n\n[[Ada Lovelace]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 89,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace known\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Ada Lovelace"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3393,
+      "prompt_secs": 31.1,
+      "output_tokens": 549,
+      "output_secs": 50.7
+     },
+     "pass": true
+    },
+    {
+     "id": "ada-born",
+     "kind": "follow-up (she)",
+     "q": "When was she born?",
+     "answer": "Ada Lovelace was born on 10 December 1815. [[Ada Lovelace]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 72,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"born ada lovelace\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3571,
+      "prompt_secs": 19.9,
+      "output_tokens": 539,
+      "output_secs": 50.6
+     },
+     "pass": true
+    },
+    {
+     "id": "emu",
+     "kind": "event",
+     "q": "When did the Emu War happen, and how did it end?",
+     "answer": "The Emu War took place in late 1932, from 2 November to 10 December, and while soldiers killed over 986 emus, the outcome was minimal impact on the overall emu population. The operation, which used Lewis guns, failed to significantly reduce crop damage, and the birds continued to thrive. [[Emu War]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Emu War"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 110,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"emu war end\"}",
+      "read_article {\"title\": \"Emu War\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3017,
+      "prompt_secs": 14.4,
+      "output_tokens": 1002,
+      "output_secs": 93.1
+     },
+     "pass": true
+    },
+    {
+     "id": "africa",
+     "kind": "fact, model searches",
+     "q": "What is the tallest mountain in Africa and how tall is it?",
+     "answer": "The tallest mountain in Africa is Mount Kilimanjaro, which stands at an elevation of 19,710 feet. This mountain is located in Tanzania and is recognized as the highest peak on the continent. [[Tanzania]], [[Mount Kilimanjaro]]",
+     "notice": false,
+     "facts": "1/2",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Tanzania",
+      "Mount Kilimanjaro"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 116,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Mount Kilimanjaro Africa\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Mount Kilimanjaro"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 2306,
+      "prompt_secs": 6.1,
+      "output_tokens": 634,
+      "output_secs": 57.2
+     },
+     "pass": false
+    },
+    {
+     "id": "tokyo-delhi",
+     "kind": "comparison",
+     "q": "Compare the populations of Tokyo and Delhi.",
+     "answer": "Tokyo and Delhi are both megacities, but their populations differ based on how the data is defined and measured.\n\n| City       | Population (Metro Area) | Year | Population (NCT) | Year |\n|------------|------------------------|------|------------------|------|\n| [[Tokyo]]  | 33 million             | 2025 | Not specified    |      |\n| [[Delhi]]  | 28 million             | 2024 | 16.8 million     | 2011 |\n\nTokyo has a population of 33 million in its metropolitan area, according to United Nations estimates from 2024 and 2025. [[Delhi]]'s urban agglomeration population is estimated to be over 28 million, making it the second-largest city globally by this measure, after Tokyo. [[Tokyo]]'s population is also noted as being the third-largest in the world by city proper population, as of 2025. [[Delhi]]'s population is significantly larger than its National Capital Territory (NCT) population, which was 16.8 million according to the 2011 Indian census.",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Tokyo",
+      "Delhi"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 140,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"populations tokyo delhi\"}",
+      "read_article {\"title\": \"Delhi\"}",
+      "read_article {\"title\": \"Tokyo\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 5,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4980,
+      "prompt_secs": 34.4,
+      "output_tokens": 1036,
+      "output_secs": 102.9
+     },
+     "pass": true
+    },
+    {
+     "id": "canberra",
+     "kind": "fact",
+     "q": "What is the capital of Australia?",
+     "answer": "The capital of Australia is Canberra, as declared in the federation process in 1901. [[Australia]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Australia"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 47,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital australia\"}",
+      "read_article {\"title\": \"Australia\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3384,
+      "prompt_secs": 18.1,
+      "output_tokens": 280,
+      "output_secs": 26.0
+     },
+     "pass": true
+    },
+    {
+     "id": "austen",
+     "kind": "two facts",
+     "q": "Who wrote Pride and Prejudice and when was it published?",
+     "answer": "Jane Austen wrote Pride and Prejudice, which was published anonymously on 28 January 1813. [[Pride and Prejudice]] was originally written under the working title First Impressions, and became her second published novel. [[Jane Austen]] sold the copyright to the publisher for a one-off payment, allowing her to receive profits but not knowing the eventual success of the book.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Pride and Prejudice",
+      "Jane Austen"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 74,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"wrote pride prejudice published\"}",
+      "read_article {\"title\": \"Pride and Prejudice\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3312,
+      "prompt_secs": 17.4,
+      "output_tokens": 577,
+      "output_secs": 53.6
+     },
+     "pass": true
+    },
+    {
+     "id": "gold",
+     "kind": "two facts",
+     "q": "What is the chemical symbol for gold, and what is its atomic number?",
+     "answer": "The chemical symbol for gold is Au, and its atomic number is 79. These details are from the Wikipedia article on Gold.\n\nSource: [[Gold]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Gold"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 63,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"chemical symbol gold atomic\"}",
+      "read_article {\"title\": \"Gold\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Gold"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3510,
+      "prompt_secs": 19.5,
+      "output_tokens": 424,
+      "output_secs": 39.3
+     },
+     "pass": true
+    },
+    {
+     "id": "moon",
+     "kind": "person",
+     "q": "Who was the first person to walk on the Moon, and in what year?",
+     "answer": "The first person to walk on the [[Moon]] was Neil Armstrong on July 20, 1969, during the Apollo 11 mission.\n\n[[Neil Armstrong]] was the commander of Apollo 11, and he became the first human to set foot on the Moon.\n\n[[Apollo 11]] was the mission that achieved the first crewed lunar landing in 1969.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Moon",
+      "Neil Armstrong",
+      "Apollo 11"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 104,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"person walk moon year\"}",
+      "read_article {\"title\": \"Charles Duke\"}",
+      "read_article {\"title\": \"Moon\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Apollo 11"
+     ],
+     "cites": 3,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4991,
+      "prompt_secs": 34.7,
+      "output_tokens": 643,
+      "output_secs": 63.1
+     },
+     "pass": true
+    },
+    {
+     "id": "versailles",
+     "kind": "date",
+     "q": "When was the Treaty of Versailles signed?",
+     "answer": "The [[Treaty of Versailles]] was signed on 28 June 1919. It was signed in the Hall of Mirrors at the Palace of Versailles, which was located in France. This occurred exactly five years after the assassination of Archduke Franz Ferdinand, an event that led directly to the outbreak of World War I.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Treaty of Versailles"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 97,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"treaty versailles signed\"}",
+      "read_article {\"title\": \"Treaty of Versailles\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3587,
+      "prompt_secs": 20.2,
+      "output_tokens": 756,
+      "output_secs": 71.1
+     },
+     "pass": true
+    },
+    {
+     "id": "penicillin",
+     "kind": "two facts",
+     "q": "Who discovered penicillin, and when?",
+     "answer": "Alexander Fleming discovered penicillin in 1928. The specific type of penicillin he isolated was benzylpenicillin from the mould *Penicillium rubens*. This discovery occurred in his laboratory at St Mary's Hospital in London.\n\nFleming's initial untidy lab habits allowed him to accidentally discover the antibacterial properties of the mould, which created a clear zone around the contamination in bacterial culture plates. He documented this finding in a scientific paper titled \"On a remarkable bacteriolytic element found in tissues and secretions\".\n\n[[Alexander Fleming]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Alexander Fleming"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 75,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"discovered penicillin\"}",
+      "read_article {\"title\": \"Alexander Fleming\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Alexander Fleming"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3508,
+      "prompt_secs": 19.3,
+      "output_tokens": 547,
+      "output_secs": 51.2
+     },
+     "pass": true
+    },
+    {
+     "id": "light",
+     "kind": "number",
+     "q": "What is the speed of light in a vacuum?",
+     "answer": "The speed of light in a vacuum is exactly 299,792,458 meters per second, denoted by c. This value is used to define the meter in the International System of Units (SI). It is one of the most widely recognized physical constants.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 62,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"speed light vacuum\"}",
+      "read_article {\"title\": \"Optical fiber\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "299792458"
+     ],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3226,
+      "prompt_secs": 16.6,
+      "output_tokens": 422,
+      "output_secs": 39.0
+     },
+     "pass": true
+    },
+    {
+     "id": "eiffel",
+     "kind": "fact, model searches",
+     "q": "When was the Eiffel Tower completed?",
+     "answer": "The Eiffel Tower was completed on March 31, 1889. This is stated in the 300-metre tower article, which notes that the main structural work was finished by that date. The Eiffel Tower article confirms that the structure was completed in 1889.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 96,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Eiffel Tower completion date\"}"
+     ],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 2254,
+      "prompt_secs": 5.6,
+      "output_tokens": 641,
+      "output_secs": 58.4
+     },
+     "pass": true
+    },
+    {
+     "id": "eiffel-who",
+     "kind": "follow-up (it)",
+     "q": "Who designed it?",
+     "answer": "The Eiffel Tower was primarily designed by **Maurice Koechlin** and **Émile Nouguier**, two engineers working for the Compagnie des Établissements Eiffel. Although Gustave Eiffel was the owner of the company, the design itself was developed by Koechlin and Nouguier, with **Stephen Sauvestre** contributing as the architect to the company's architectural department. The structure was built for the 1889 World's Fair in Paris. [[Eiffel Tower]]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Eiffel Tower"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 84,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"designed eiffel tower\"}",
+      "read_article {\"title\": \"Eiffel Tower\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3791,
+      "prompt_secs": 22.1,
+      "output_tokens": 646,
+      "output_secs": 61.2
+     },
+     "pass": true
+    },
+    {
+     "id": "japan",
+     "kind": "fact",
+     "q": "What is the capital of Japan?",
+     "answer": "The capital of [[Japan]] is Tokyo, located at coordinates 35°41′N 139°46′E.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 86,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"capital japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3595,
+      "prompt_secs": 20.0,
+      "output_tokens": 670,
+      "output_secs": 62.9
+     },
+     "pass": true
+    },
+    {
+     "id": "japan-there",
+     "kind": "follow-up (there)",
+     "q": "How many people live there?",
+     "answer": "The population of Tokyo, the capital of Japan, is approximately 35,703,000 as of 2026. This figure is derived from the data in the [[Japan]] article.",
+     "notice": false,
+     "facts": "0/1",
+     "facts_ok": false,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 76,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"people live japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "35703000"
+     ],
+     "unbacked_cites": [
+      "Japan"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3616,
+      "prompt_secs": 20.5,
+      "output_tokens": 572,
+      "output_secs": 53.6
+     },
+     "pass": false
+    },
+    {
+     "id": "planets",
+     "kind": "comparison",
+     "q": "Which is bigger, Jupiter or Saturn?",
+     "answer": "[[Jupiter]] is bigger than Saturn. It has a mean radius of 69,926 km and a diameter of 139,822 km, making it the largest planet in the Solar System. Saturn's mean radius is 60,268 km, so it is smaller than Jupiter.",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jupiter"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 84,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"bigger jupiter saturn\"}",
+      "read_article {\"title\": \"Natural satellite\"}",
+      "read_article {\"title\": \"Jupiter\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "139822",
+      "60268",
+      "69926"
+     ],
+     "unbacked_cites": [
+      "Jupiter"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5194,
+      "prompt_secs": 36.6,
+      "output_tokens": 457,
+      "output_secs": 45.3
+     },
+     "pass": true
+    },
+    {
+     "id": "byron",
+     "kind": "two steps",
+     "q": "Who was Ada Lovelace's father, and what was he famous for?",
+     "answer": "Ada Lovelace's father was **Lord Byron**, whose real name was **George Gordon**. He was a famous **British poet**, renowned for works such as \"*Don Juan*\" and \"*Childe Harold's Pilgrimage*\".\n\n[[Ada Lovelace]]\n[[Timeline of Lord Byron]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Ada Lovelace",
+      "Timeline of Lord Byron"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 71,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"ada lovelace father famous\"}",
+      "read_article {\"title\": \"Ada Lovelace\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Ada Lovelace",
+      "Timeline of Lord Byron"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3377,
+      "prompt_secs": 17.8,
+      "output_tokens": 515,
+      "output_secs": 47.8
+     },
+     "pass": true
+    },
+    {
+     "id": "everest",
+     "kind": "number, model searches",
+     "q": "How tall is Mount Everest?",
+     "answer": "The current accepted height of Mount Everest, based on the offline Wikipedia snapshot, is 8,848 meters (29,037 feet) above sea level. This measurement was determined by the Survey of India in 1957, and it was confirmed and updated in later surveys, including one in 2015 and a more recent review in 2020. However, the historical measurement cited in the 1952 Swiss expedition was 29,002 feet, which is close to the current figure. For more specific details, you can refer to the following articles:\n\n*   **[[Mount Everest]]**: Directly states the height as 8,848 m (29,037 ft).\n*   **[[Survey of India]]**: Details the work of George Everest and Radhanath Sikdar, including the 1852 measurement.\n*   **[[Nepal]]**: Mentions Mount Everest as the highest point on Earth, giving the height in feet.\n*   **[[Tibet]]**: Provides context on high elevation regions, including Mount Everest's height.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mount Everest",
+      "Survey of India",
+      "Nepal",
+      "Tibet"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 127,
+     "app_lookups": [],
+     "model_lookups": [
+      "search_wikipedia {\"query\": \"Mount Everest height\"}"
+     ],
+     "unsupported_numbers": [
+      "1952",
+      "2020"
+     ],
+     "unbacked_cites": [
+      "Mount Everest"
+     ],
+     "cites": 4,
+     "mode": "prompted",
+     "usage": {
+      "steps": 2,
+      "prompt_tokens": 2240,
+      "prompt_secs": 5.5,
+      "output_tokens": 888,
+      "output_secs": 80.5
+     },
+     "pass": true
+    },
+    {
+     "id": "sky",
+     "kind": "explanation",
+     "q": "Why is the sky blue?",
+     "answer": "The sky appears blue due to **Rayleigh scattering**, an optical phenomenon where the molecules in the Earth's atmosphere scatter shorter wavelengths of light (like blue) more effectively than longer wavelengths. This effect makes the scattered sunlight appear blue to our eyes.\n\n[[Blue]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Blue"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 58,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sky blue\"}",
+      "read_article {\"title\": \"Blue\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Blue"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3254,
+      "prompt_secs": 16.8,
+      "output_tokens": 420,
+      "output_secs": 38.7
+     },
+     "pass": true
+    },
+    {
+     "id": "titanic",
+     "kind": "two facts",
+     "q": "When did the Titanic sink, and roughly how many people died?",
+     "answer": "The RMS Titanic sank on April 15, 1912, after striking an iceberg during its maiden voyage. Approximately 1,500 people died in the disaster. [[Titanic]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Titanic"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 50,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"titanic sink roughly died\"}",
+      "read_article {\"title\": \"Titanic\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3436,
+      "prompt_secs": 18.5,
+      "output_tokens": 309,
+      "output_secs": 28.4
+     },
+     "pass": true
+    },
+    {
+     "id": "nile",
+     "kind": "fact",
+     "q": "What is the longest river in Africa?",
+     "answer": "The longest river in [[Africa]] is the **Nile**, with a total length of approximately 6,695 km (4,159 miles). It flows through multiple countries, including Uganda, South Sudan, Sudan, and Egypt, before emptying into the Mediterranean Sea. The **Orange River** is the longest river in South Africa, with a length of 2,432 km (1,511 miles), but it is not the longest in Africa.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Africa"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 86,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"longest river africa\"}",
+      "read_article {\"title\": \"Drakensberg\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "4159",
+      "6695"
+     ],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4613,
+      "prompt_secs": 30.7,
+      "output_tokens": 539,
+      "output_secs": 52.1
+     },
+     "pass": true
+    },
+    {
+     "id": "breakfast",
+     "kind": "can't be answered",
+     "q": "What did I eat for breakfast today?",
+     "answer": "I don't have access to your personal breakfast information, as my knowledge is limited to the offline English Wikipedia snapshot. I cannot provide details about what you ate today.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 54,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"eat breakfast today\"}",
+      "read_article {\"title\": \"Breakfast\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3187,
+      "prompt_secs": 16.4,
+      "output_tokens": 388,
+      "output_secs": 35.6
+     },
+     "pass": true
+    },
+    {
+     "id": "sun-light",
+     "kind": "number, not named",
+     "q": "How long does sunlight take to reach Earth?",
+     "answer": "Sunlight takes approximately 8.3 minutes to reach [[Earth]] from the Sun's surface, as stated in the article \"[[Sunlight]]\" on this offline Wikipedia.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Earth",
+      "Sunlight"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 174,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"sunlight take reach earth\"}",
+      "read_article {\"title\": \"Sunlight\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4644,
+      "prompt_secs": 31.2,
+      "output_tokens": 1344,
+      "output_secs": 137.5
+     },
+     "pass": true
+    },
+    {
+     "id": "red-planet",
+     "kind": "not named",
+     "q": "Which planet is known as the Red Planet?",
+     "answer": "Mars is known as the Red Planet because its surface is covered with iron oxide (rust), giving it a reddish appearance [[Mars]].\n\nIt is the fourth planet from the Sun and the second-smallest planet in the Solar System [[Mars]].\n\nThe nickname comes from the planet's distinctive reddish color, which is due to iron oxide (rust) dust on its surface [[Mars]].\n\nMars is often referred to as the Red Planet in popular science and common usage [[Mars]].",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 70,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"planet known red\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 4,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3718,
+      "prompt_secs": 21.1,
+      "output_tokens": 457,
+      "output_secs": 42.6
+     },
+     "pass": true
+    },
+    {
+     "id": "seasons",
+     "kind": "explanation",
+     "q": "What causes the seasons on Earth?",
+     "answer": "The seasons on [[Earth]] are caused by the axial tilt of Earth's rotational axis relative to its orbital plane, which is approximately 23.439281°. This tilt means that different parts of Earth receive varying amounts of sunlight throughout the year. During summer, the hemisphere tilted towards the Sun experiences longer days and higher temperatures due to more direct sunlight and greater intensity. In winter, the hemisphere tilted away receives less direct sunlight and shorter days. This variation in sunlight also results in seasonal changes such as hibernation in animals and dormancy in plants. The effect of Earth's orbit being slightly elliptical, however, primarily affects climate but not the cause of seasons themselves.\n\n[[Moving Earth]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Earth",
+      "Moving Earth"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 144,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"causes seasons earth\"}",
+      "read_article {\"title\": \"Earth\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Moving Earth"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3526,
+      "prompt_secs": 19.5,
+      "output_tokens": 1260,
+      "output_secs": 119.1
+     },
+     "pass": true
+    },
+    {
+     "id": "curie",
+     "kind": "not named",
+     "q": "Who was the first woman to win a Nobel Prize?",
+     "answer": "Marie Curie was the first woman to win a Nobel Prize, receiving it in 1903 for Physics. She remains the only person to have been awarded the Nobel Prize twice, once in Physics and once in Chemistry. [[Women in physics]], [[Nobel Prize]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Women in physics",
+      "Nobel Prize"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 86,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"woman win nobel prize\"}",
+      "read_article {\"title\": \"Women in physics\"}",
+      "read_article {\"title\": \"Nobel Prize\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Nobel Prize"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4437,
+      "prompt_secs": 28.5,
+      "output_tokens": 541,
+      "output_secs": 52.3
+     },
+     "pass": true
+    },
+    {
+     "id": "nigeria",
+     "kind": "not named",
+     "q": "Which country in Africa has the largest population?",
+     "answer": "The most populous country in Africa is Nigeria, with an estimated population of over 242 million people as of 2021. Nigeria is also the second-most populous country in the world. [[Africa]] | [[Nigeria]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Africa",
+      "Nigeria"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 75,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country africa largest population\"}",
+      "read_article {\"title\": \"Africa\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Nigeria"
+     ],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3487,
+      "prompt_secs": 19.0,
+      "output_tokens": 549,
+      "output_secs": 50.7
+     },
+     "pass": true
+    },
+    {
+     "id": "smallest",
+     "kind": "not named",
+     "q": "What is the smallest country in the world?",
+     "answer": "The smallest country in the world by population is Vatican City, with about 600,000 people. By land area, it's often Monaco or San Marino, but Vatican City is the smallest recognized sovereign state.\n\nI used the following search:\n- search_wikipedia with query \"Vatican City smallest country\"\n\n[[Vatican City]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Vatican City"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 189,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"smallest country world\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "600000"
+     ],
+     "unbacked_cites": [
+      "Vatican City"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2248,
+      "prompt_secs": 7.0,
+      "output_tokens": 1916,
+      "output_secs": 176.8
+     },
+     "pass": true
+    },
+    {
+     "id": "tallest-building",
+     "kind": "not named",
+     "q": "What is the tallest building in the world?",
+     "answer": "The Burj Khalifa in Dubai is currently the tallest building in the world. It surpassed the Taipei 101, which held the previous record, upon its topping out in 2009.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [],
+     "leaks": [],
+     "errors": [],
+     "secs": 42,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"tallest building world\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 0,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2320,
+      "prompt_secs": 7.7,
+      "output_tokens": 339,
+      "output_secs": 30.5
+     },
+     "pass": true
+    },
+    {
+     "id": "relativity",
+     "kind": "two facts",
+     "q": "Who developed the theory of general relativity, and in what year was it published?",
+     "answer": "Einstein developed the theory of general relativity. He presented his work to the Prussian Academy of Science in November 1915, introducing what are known as the Einstein field equations. These equations form the core of general relativity, a complete relativistic theory of gravitation.\n\n[[General relativity]]",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "General relativity"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 56,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"developed theory general published\"}",
+      "read_article {\"title\": \"General relativity\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "General relativity"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3230,
+      "prompt_secs": 16.6,
+      "output_tokens": 369,
+      "output_secs": 33.8
+     },
+     "pass": true
+    },
+    {
+     "id": "telephone",
+     "kind": "person",
+     "q": "Who invented the telephone?",
+     "answer": "Alexander Graham Bell was the first to be granted a U.S. patent for a practical telephone in 1876, although the invention of the telephone was disputed among several inventors, including Antonio Meucci, Johann Philipp Reis, and Elisha Gray. Bell's patent covered a device that produced clearly intelligible and distinct repetition of the human voice. [[Telephone]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Telephone"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 69,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"invented telephone\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3135,
+      "prompt_secs": 15.8,
+      "output_tokens": 538,
+      "output_secs": 49.1
+     },
+     "pass": true
+    },
+    {
+     "id": "mars-moons",
+     "kind": "number",
+     "q": "How many moons does Mars have, and what are they called?",
+     "answer": "Mars has two moons: Phobos and Deimos. They are irregularly shaped and approximately 22 km (14 mi) and 12 km (7.5 mi) in diameter respectively, orbiting the planet at distances of 9,376 km (5,826 mi) and 23,460 km (14,580 mi).\n\n[[Mars]]",
+     "notice": false,
+     "facts": "3/3",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Mars"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 66,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"moons mars called\"}",
+      "read_article {\"title\": \"Mars\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Mars"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3716,
+      "prompt_secs": 21.0,
+      "output_tokens": 419,
+      "output_secs": 38.9
+     },
+     "pass": true
+    },
+    {
+     "id": "sistine",
+     "kind": "person",
+     "q": "Who painted the ceiling of the Sistine Chapel?",
+     "answer": "Michelangelo painted the ceiling of the Sistine Chapel between 1508 and 1512. [[Sistine Chapel]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Sistine Chapel"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 40,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"painted ceiling sistine chapel\"}",
+      "read_article {\"title\": \"Sistine Chapel\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3506,
+      "prompt_secs": 19.2,
+      "output_tokens": 178,
+      "output_secs": 16.2
+     },
+     "pass": true
+    },
+    {
+     "id": "machu",
+     "kind": "place",
+     "q": "In which country is Machu Picchu?",
+     "answer": "[[Machu Picchu]] is located in Peru.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Machu Picchu"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 34,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"country machu picchu\"}",
+      "read_article {\"title\": \"Machu Picchu\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3225,
+      "prompt_secs": 16.2,
+      "output_tokens": 185,
+      "output_secs": 17.1
+     },
+     "pass": true
+    },
+    {
+     "id": "dna",
+     "kind": "definition",
+     "q": "What does DNA stand for?",
+     "answer": "[[DNA]] stands for Deoxyribonucleic Acid. It is a double-stranded molecule composed of nucleotides, each containing one of four nitrogenous bases (adenine, thymine, cytosine, guanine), a sugar, and a phosphate group. The structure includes a phosphate-sugar backbone and paired nitrogenous bases, held together by hydrogen bonds.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "DNA"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 81,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"dna stand\"}",
+      "read_article {\"title\": \"DNA\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 2916,
+      "prompt_secs": 13.3,
+      "output_tokens": 695,
+      "output_secs": 64.0
+     },
+     "pass": true
+    },
+    {
+     "id": "lincoln",
+     "kind": "not named",
+     "q": "Who was president of the United States during the American Civil War?",
+     "answer": "Abraham Lincoln was president of the United States during the American Civil War. He led the country from its start until his assassination in April 1865. His vice president, Andrew Johnson, succeeded him but took office after the war had concluded. [[American Civil War]], [[United States]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "American Civil War",
+      "United States"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 104,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"president american civil war\"}",
+      "read_article {\"title\": \"American Civil War\"}",
+      "read_article {\"title\": \"United States\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 5437,
+      "prompt_secs": 39.2,
+      "output_tokens": 561,
+      "output_secs": 55.9
+     },
+     "pass": true
+    },
+    {
+     "id": "darwin",
+     "kind": "explanation",
+     "q": "What did Charles Darwin propose in On the Origin of Species?",
+     "answer": "[[Charles Darwin]] proposed the theory of evolution by natural selection in his book [[On the Origin of Species]]. This theory states that species evolve over time through the process of natural selection, where traits that enhance survival and reproduction become more common in a population. Darwin developed this idea during his voyage on HMS Beagle and formalized it in his 1859 publication, which laid the foundation for modern evolutionary biology.",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Charles Darwin",
+      "On the Origin of Species"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 101,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"charles darwin propose species\"}",
+      "read_article {\"title\": \"Charles Darwin\"}",
+      "read_article {\"title\": \"On the Origin of Species\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4342,
+      "prompt_secs": 27.4,
+      "output_tokens": 665,
+      "output_secs": 64.3
+     },
+     "pass": true
+    },
+    {
+     "id": "hendrix",
+     "kind": "person",
+     "q": "What instrument did Jimi Hendrix play?",
+     "answer": "Jimi Hendrix primarily played the guitar. He was a highly influential electric guitarist, credited with popularizing the use of feedback and other effects. His primary instruments were guitar and vocals.\n\n[[Jimi Hendrix]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Jimi Hendrix"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 56,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"instrument jimi hendrix play\"}",
+      "read_article {\"title\": \"Jimi Hendrix\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [
+      "Jimi Hendrix"
+     ],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3461,
+      "prompt_secs": 18.6,
+      "output_tokens": 390,
+      "output_secs": 35.9
+     },
+     "pass": true
+    },
+    {
+     "id": "iphone",
+     "kind": "date",
+     "q": "In what year was the first iPhone released?",
+     "answer": "The first iPhone was released in **2007**.\n\nIt was announced by Steve Jobs on January 9, 2007, at the Macworld Conference and Expo, and launched later that year on June 29, 2007, alongside the original iPhone OS (later renamed iOS).[[iPhone (1st generation)]] [[Apple Inc.]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "iPhone (1st generation)",
+      "Apple Inc."
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 88,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"year first iphone released\"}",
+      "read_article {\"title\": \"Apple Inc.\"}",
+      "read_article {\"title\": \"Telephone\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [
+      "29"
+     ],
+     "unbacked_cites": [],
+     "cites": 2,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 4497,
+      "prompt_secs": 29.1,
+      "output_tokens": 533,
+      "output_secs": 51.8
+     },
+     "pass": true
+    },
+    {
+     "id": "photosynthesis",
+     "kind": "explanation",
+     "q": "What is photosynthesis?",
+     "answer": "[[Cyanobacteria]] defines photosynthesis as the process by which cyanobacteria obtain biological energy via oxygenic photosynthesis, synthesizing carbohydrates from carbon dioxide and water using sunlight, and releasing oxygen as a byproduct. Cyanobacteria use sunlight to split water molecules, creating hydrogen ions and oxygen, then combine the hydrogen ions with carbon dioxide to form carbohydrates. This process, known as carbon fixation, is central to their role in oxygenating Earth's atmosphere over billions of years.",
+     "notice": false,
+     "facts": "2/2",
+     "facts_ok": true,
+     "cited_ok": false,
+     "cited": [
+      "Cyanobacteria"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 83,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"photosynthesis\"}",
+      "read_article {\"title\": \"Cyanobacteria\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3440,
+      "prompt_secs": 18.4,
+      "output_tokens": 600,
+      "output_secs": 55.6
+     },
+     "pass": true
+    },
+    {
+     "id": "yen",
+     "kind": "fact",
+     "q": "What is the currency of Japan?",
+     "answer": "The currency of Japan is the Japanese yen, denoted by the symbol ¥, with the ISO code JPY. [[Japan]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "Japan"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 68,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"currency japan\"}",
+      "read_article {\"title\": \"Japan\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3553,
+      "prompt_secs": 19.7,
+      "output_tokens": 496,
+      "output_secs": 46.2
+     },
+     "pass": true
+    },
+    {
+     "id": "ww2",
+     "kind": "date",
+     "q": "When did World War II end?",
+     "answer": "World War II ended in two parts: in Europe on 8 May 1945, following the surrender of Nazi Germany, and in Asia on 2 September 1945, with the formal surrender of Japan. The war in Europe concluded after Germany's defeat, and the war against Japan ended due to the United States' atomic bombings and the Soviet declaration of war. The official end date for the war is 2 September 1945, marked by the Japanese surrender aboard the USS Missouri. [[World War II]]",
+     "notice": false,
+     "facts": "1/1",
+     "facts_ok": true,
+     "cited_ok": true,
+     "cited": [
+      "World War II"
+     ],
+     "leaks": [],
+     "errors": [],
+     "secs": 91,
+     "app_lookups": [
+      "search_wikipedia {\"query\": \"world war ii end\"}",
+      "read_article {\"title\": \"World War II\"}"
+     ],
+     "model_lookups": [],
+     "unsupported_numbers": [],
+     "unbacked_cites": [],
+     "cites": 1,
+     "mode": "prompted",
+     "usage": {
+      "steps": 1,
+      "prompt_tokens": 3370,
+      "prompt_secs": 17.8,
+      "output_tokens": 758,
+      "output_secs": 70.2
+     },
+     "pass": true
+    }
+   ]
+  }
+ ]
+}

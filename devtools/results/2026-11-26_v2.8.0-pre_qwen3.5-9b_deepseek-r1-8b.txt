@@ -1,0 +1,98 @@
+
+== qwen3.5:9b: qwen3.5:9b (native mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   54s model lookups 0 steps 1 prompt 3377 tok/27.8s output 236 tok/17.5s
+PASS ada-born     facts 1/1 cited ok   34s model lookups 0 steps 1 prompt 3598 tok/29.9s output 29 tok/2.5s
+PASS emu          facts 2/2 cited ok   81s model lookups 2 steps 3 prompt 10466 tok/36.8s output 530 tok/41.6s
+PASS africa       facts 2/2 cited ok   52s model lookups 1 steps 3 prompt 6380 tok/13.9s output 450 tok/33.9s
+PASS tokyo-delhi  facts 3/3 cited ok  120s model lookups 0 steps 2 prompt 9967 tok/59.4s output 781 tok/57.2s
+PASS canberra     facts 1/1 cited ok   28s model lookups 0 steps 1 prompt 3355 tok/15.8s output 130 tok/9.6s
+PASS austen       facts 2/2 cited ok   52s model lookups 0 steps 2 prompt 6553 tok/30.2s output 239 tok/18.6s
+PASS gold         facts 2/2 cited no   44s model lookups 1 steps 2 prompt 8246 tok/27.8s output 154 tok/11.6s
+PASS moon         facts 2/2 cited ok  130s model lookups 1 steps 3 prompt 17510 tok/82.4s output 573 tok/40.8s
+PASS versailles   facts 1/1 cited ok   54s model lookups 0 steps 2 prompt 7037 tok/34.2s output 247 tok/17.4s
+PASS penicillin   facts 2/2 cited ok   42s model lookups 0 steps 1 prompt 3463 tok/16.5s output 289 tok/24.2s
+PASS light        facts 1/1 cited ok   59s model lookups 0 steps 2 prompt 6857 tok/33.1s output 286 tok/21.9s
+PASS eiffel       facts 1/1 cited ok   41s model lookups 2 steps 3 prompt 7427 tok/18.4s output 288 tok/20.5s
+PASS eiffel-who   facts 1/1 cited ok   53s model lookups 0 steps 1 prompt 3737 tok/19.3s output 419 tok/32.4s
+PASS japan        facts 1/1 cited ok   28s model lookups 0 steps 1 prompt 3572 tok/18.1s output 83 tok/7.1s
+PASS japan-there  facts 1/1 cited ok   44s model lookups 1 steps 2 prompt 7820 tok/23.4s output 248 tok/17.9s
+PASS planets      facts 3/3 cited ok  139s model lookups 1 steps 3 prompt 18409 tok/88.6s output 629 tok/48.2s
+PASS byron        facts 2/2 cited ok   83s model lookups 1 steps 3 prompt 10985 tok/40.5s output 458 tok/36.6s
+PASS everest      facts 1/1 cited ok   42s model lookups 2 steps 3 prompt 7439 tok/19.9s output 248 tok/20.5s
+PASS sky          facts 1/1 cited no   43s model lookups 0 steps 1 prompt 3221 tok/16.1s output 276 tok/24.8s
+PASS titanic      facts 2/2 cited ok   40s model lookups 0 steps 1 prompt 3402 tok/17.9s output 224 tok/19.3s
+PASS nile         facts 1/1 cited ok   54s model lookups 1 steps 2 prompt 7777 tok/27.8s output 247 tok/22.1s
+PASS breakfast    facts 1/1 cited ok   36s model lookups 0 steps 1 prompt 3142 tok/15.0s output 212 tok/19.3s
+PASS sun-light    facts 1/1 cited ok   76s model lookups 0 steps 2 prompt 9279 tok/57.9s output 181 tok/15.7s
+PASS red-planet   facts 1/1 cited no   26s model lookups 0 steps 1 prompt 3248 tok/16.2s output 70 tok/7.4s
+PASS seasons      facts 1/1 cited no   65s model lookups 0 steps 1 prompt 3490 tok/18.3s output 515 tok/45.3s
+PASS curie        facts 1/1 cited no   94s model lookups 0 steps 2 prompt 8859 tok/54.0s output 433 tok/36.3s
+PASS nigeria      facts 1/1 cited ok   36s model lookups 0 steps 1 prompt 3447 tok/18.0s output 150 tok/13.8s
+PASS smallest     facts 1/1 cited ok   53s model lookups 1 steps 2 prompt 4950 tok/12.3s output 418 tok/35.1s
+PASS tallest-building facts 1/1 cited ok   87s model lookups 1 steps 3 prompt 9852 tok/42.6s output 509 tok/40.1s
+PASS relativity   facts 2/2 cited ok   35s model lookups 0 steps 1 prompt 3171 tok/16.0s output 144 tok/13.7s
+PASS telephone    facts 1/1 cited ok   48s model lookups 0 steps 1 prompt 3099 tok/15.0s output 348 tok/32.0s
+PASS mars-moons   facts 3/3 cited ok   45s model lookups 0 steps 1 prompt 3686 tok/20.6s output 262 tok/21.7s
+PASS sistine      facts 1/1 cited ok   76s model lookups 0 steps 2 prompt 6987 tok/36.9s output 456 tok/37.1s
+PASS machu        facts 1/1 cited ok   28s model lookups 0 steps 1 prompt 3184 tok/16.0s output 136 tok/11.2s
+PASS dna          facts 1/1 cited ok   25s model lookups 0 steps 1 prompt 2898 tok/14.2s output 131 tok/9.8s
+PASS lincoln      facts 1/1 cited ok   83s model lookups 1 steps 2 prompt 11375 tok/41.7s output 322 tok/28.4s
+PASS darwin       facts 1/1 cited ok  143s model lookups 1 steps 3 prompt 13896 tok/60.8s output 942 tok/78.3s
+PASS hendrix      facts 1/1 cited ok   40s model lookups 0 steps 1 prompt 3424 tok/17.8s output 241 tok/20.9s
+PASS iphone       facts 1/1 cited no   47s model lookups 0 steps 1 prompt 4481 tok/27.7s output 142 tok/14.7s
+PASS photosynthesis facts 2/2 cited no   86s model lookups 1 steps 2 prompt 8004 tok/29.2s output 658 tok/55.2s
+PASS yen          facts 1/1 cited ok   30s model lookups 0 steps 1 prompt 3523 tok/19.0s output 85 tok/7.4s
+PASS ww2          facts 1/1 cited ok   46s model lookups 0 steps 1 prompt 3336 tok/17.2s output 286 tok/26.7s
+
+== deepseek-r1:8b: deepseek-r1:8b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   81s model lookups 0 steps 1 prompt 3337 tok/30.8s output 447 tok/40.7s
+PASS ada-born     facts 1/1 cited ok   56s model lookups 0 steps 1 prompt 3401 tok/19.0s output 396 tok/36.3s
+FAIL emu          facts 1/2 cited ok   58s model lookups 0 steps 1 prompt 2945 tok/14.5s output 453 tok/41.3s
+     The Emu War happened from 2 November to 10 December 1932, with the outcome being minimal impact on the overall emu population. [[Emu War]]
+PASS africa       facts 2/2 cited ok   71s model lookups 1 steps 2 prompt 2260 tok/6.6s output 403 tok/35.9s
+PASS tokyo-delhi  facts 3/3 cited ok  119s model lookups 0 steps 1 prompt 4901 tok/35.0s output 827 tok/81.2s
+PASS canberra     facts 1/1 cited ok   48s model lookups 0 steps 1 prompt 3305 tok/18.3s output 287 tok/26.2s
+PASS austen       facts 2/2 cited ok   48s model lookups 0 steps 1 prompt 3233 tok/17.4s output 299 tok/27.6s
+PASS gold         facts 2/2 cited no   49s model lookups 0 steps 1 prompt 3431 tok/19.5s output 273 tok/25.2s
+PASS moon         facts 2/2 cited ok  102s model lookups 0 steps 1 prompt 4893 tok/34.5s output 634 tok/62.0s
+PASS versailles   facts 1/1 cited ok   75s model lookups 0 steps 1 prompt 3508 tok/20.1s output 536 tok/49.6s
+PASS penicillin   facts 2/2 cited ok   76s model lookups 0 steps 1 prompt 3429 tok/19.3s output 564 tok/52.9s
+PASS light        facts 1/1 cited no   89s model lookups 0 steps 1 prompt 3394 tok/19.0s output 682 tok/63.1s
+PASS eiffel       facts 1/1 cited ok   32s model lookups 0 steps 1 prompt 1568 tok/1.4s output 340 tok/30.0s
+PASS eiffel-who   facts 1/1 cited ok   88s model lookups 0 steps 1 prompt 3700 tok/21.7s output 701 tok/65.5s
+PASS japan        facts 1/1 cited ok   52s model lookups 0 steps 1 prompt 3516 tok/20.2s output 284 tok/25.9s
+FAIL japan-there  facts 0/1 cited ok   47s model lookups 0 steps 1 prompt 3502 tok/20.2s output 266 tok/24.9s
+     The population of Japan is 122,950,000 as of January 1, 2026. This is stated in the [[Japan]] article.
+PASS planets      facts 3/3 cited ok  121s model lookups 0 steps 1 prompt 5115 tok/37.1s output 831 tok/82.0s
+PASS byron        facts 2/2 cited ok   62s model lookups 0 steps 1 prompt 3298 tok/18.1s output 421 tok/38.6s
+PASS everest      facts 1/1 cited no  119s model lookups 1 steps 2 prompt 2138 tok/5.4s output 909 tok/81.5s
+PASS sky          facts 1/1 cited no   66s model lookups 0 steps 1 prompt 3175 tok/16.9s output 511 tok/46.9s
+PASS titanic      facts 2/2 cited ok   67s model lookups 0 steps 1 prompt 3357 tok/18.9s output 489 tok/45.1s
+PASS nile         facts 1/1 cited no  239s model lookups 0 steps 1 prompt 3281 tok/17.9s output 2249 tok/214.3s
+PASS breakfast    facts 1/1 cited ok   49s model lookups 0 steps 1 prompt 3108 tok/16.4s output 336 tok/30.5s
+PASS sun-light    facts 1/1 cited ok  136s model lookups 0 steps 1 prompt 4565 tok/31.1s output 1038 tok/100.9s
+PASS red-planet   facts 1/1 cited ok   58s model lookups 0 steps 1 prompt 3217 tok/17.3s output 371 tok/34.3s
+PASS seasons      facts 1/1 cited no   74s model lookups 0 steps 1 prompt 3447 tok/19.8s output 553 tok/51.7s
+PASS curie        facts 1/1 cited no   86s model lookups 0 steps 1 prompt 4358 tok/28.8s output 527 tok/50.6s
+PASS nigeria      facts 1/1 cited ok   62s model lookups 0 steps 1 prompt 3408 tok/19.1s output 388 tok/35.8s
+PASS smallest     facts 1/1 cited no  316s model lookups 1 steps 2 prompt 2715 tok/6.1s output 714 tok/64.7s
+PASS tallest-building facts 1/1 cited no   51s model lookups 0 steps 1 prompt 2241 tok/7.9s output 441 tok/39.1s
+PASS relativity   facts 2/2 cited ok   54s model lookups 0 steps 1 prompt 3151 tok/16.5s output 362 tok/32.8s
+PASS telephone    facts 1/1 cited ok   62s model lookups 0 steps 1 prompt 3056 tok/15.5s output 468 tok/43.5s
+PASS mars-moons   facts 3/3 cited ok   52s model lookups 0 steps 1 prompt 3637 tok/21.7s output 268 tok/24.7s
+PASS sistine      facts 1/1 cited ok   80s model lookups 0 steps 1 prompt 3454 tok/19.7s output 607 tok/56.1s
+PASS machu        facts 1/1 cited ok   47s model lookups 0 steps 1 prompt 3146 tok/16.8s output 324 tok/29.4s
+PASS dna          facts 1/1 cited ok   48s model lookups 0 steps 1 prompt 2857 tok/13.5s output 321 tok/29.2s
+PASS lincoln      facts 1/1 cited ok   97s model lookups 0 steps 1 prompt 5358 tok/39.8s output 503 tok/50.0s
+PASS darwin       facts 1/1 cited ok   85s model lookups 0 steps 1 prompt 4269 tok/27.9s output 500 tok/47.8s
+PASS hendrix      facts 1/1 cited ok   52s model lookups 0 steps 1 prompt 3382 tok/19.0s output 338 tok/31.2s
+PASS iphone       facts 1/1 cited ok   81s model lookups 0 steps 1 prompt 4418 tok/29.6s output 462 tok/44.2s
+PASS photosynthesis facts 2/2 cited no   90s model lookups 0 steps 1 prompt 3361 tok/18.9s output 717 tok/66.7s
+PASS yen          facts 1/1 cited ok   44s model lookups 0 steps 1 prompt 3474 tok/20.0s output 233 tok/21.3s
+PASS ww2          facts 1/1 cited ok   76s model lookups 0 steps 1 prompt 3291 tok/18.2s output 566 tok/52.2s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+qwen3.5:9b                      43/43    43     36        0      0             18        48     2522    277929 (1264)     13705 (1116)
+deepseek-r1:8b                  41/43    41     33        0      0              3        67     3465    148600 (855)     22839 (2133)
+
+saved <scratch>

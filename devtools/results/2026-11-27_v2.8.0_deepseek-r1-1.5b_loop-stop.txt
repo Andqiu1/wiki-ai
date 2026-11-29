@@ -1,0 +1,66 @@
+
+== deepseek-r1:1.5b: deepseek-r1:1.5b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   34s model lookups 1 steps 2 prompt 3876 tok/1.4s output 556 tok/12.4s numbers not in the articles ['1889', '35000']
+FAIL ada-born     facts 0/1 cited no   14s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s NOTICE
+     The model got stuck while thinking (it kept writing without finishing, most likely repeating itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.
+FAIL emu          facts 1/2 cited ok   15s model lookups 0 steps 1 prompt 2947 tok/3.0s output 464 tok/9.9s
+     The [[Emu War]] took place from November 1932 to December 10, 1932. It was a military operation aimed at reducing the local emu population to address crop loss in Western Australia. The government's efforts were limited, and the war had a negative impact on the farming communities.
+FAIL africa       facts 0/2 cited no   39s model lookups 2 steps 3 prompt 2761 tok/1.3s output 483 tok/10.2s numbers not in the articles ['1093', '3598'] unbacked ['Tangurana Mountain']
+     A. The tallest mountain in Africa is the **Tangurana** mountain.   B. It is approximately **1,093 meters (3,598 feet)** tall.   C. The article can be cited as [[Tangurana Mountain]].
+PASS tokyo-delhi  facts 3/3 cited ok   21s model lookups 0 steps 1 prompt 4915 tok/7.4s output 475 tok/10.8s numbers not in the articles ['14.25', '16'] unbacked ['Delhi', 'Tokyo']
+PASS canberra     facts 1/1 cited no   29s model lookups 0 steps 1 prompt 3314 tok/3.8s output 1070 tok/23.2s
+PASS austen       facts 2/2 cited ok   25s model lookups 1 steps 2 prompt 3763 tok/1.3s output 351 tok/7.2s unbacked ['University of Sydney Article Name, URL']
+FAIL gold         facts 1/2 cited ok   45s model lookups 1 steps 2 prompt 4762 tok/3.0s output 1073 tok/23.7s unbacked ['Gold']
+     The chemical symbol for gold is **79**, and its atomic number is **79**. This information is provided in the detailed infobox and the specific article titled "[[Gold]]," both of which cite these sources appropriately.
+FAIL moon         facts 1/2 cited no   29s model lookups 1 steps 2 prompt 5495 tok/1.5s output 295 tok/6.7s unbacked ['Moon']
+     [[Charles Duke]] was the first person to walk on the [[Moon]] in 1969.
+PASS versailles   facts 1/1 cited ok   22s model lookups 1 steps 2 prompt 4080 tok/1.4s output 496 tok/10.7s
+FAIL penicillin   facts 1/2 cited ok   17s model lookups 0 steps 1 prompt 3438 tok/3.9s output 603 tok/12.4s
+     **Who discovered penicillin and when?**  The discovery of penicillin was a major scientific milestone, primarily attributed to [[Alexander Fleming]]. He was a Scottish physician and microbiologist who shared the Nobel Prize for his work with Howard Florey and Ernst Chain in 1945 for their discovery 
+PASS light        facts 1/1 cited no   29s model lookups 1 steps 2 prompt 3705 tok/1.3s output 522 tok/11.2s
+FAIL eiffel       facts 0/1 cited no   12s model lookups 0 steps 1 prompt 0 tok/0.0s output 0 tok/0.0s NOTICE
+     The model got stuck while thinking (it kept writing without finishing, most likely repeating itself), so the app stopped it. Try asking again; a larger model in Setup does this far less.
+PASS eiffel-who   facts 1/1 cited ok   16s model lookups 0 steps 1 prompt 3644 tok/4.8s output 445 tok/9.6s
+PASS japan        facts 1/1 cited ok   15s model lookups 0 steps 1 prompt 3525 tok/4.1s output 457 tok/9.5s
+PASS japan-there  facts 1/1 cited ok   13s model lookups 0 steps 1 prompt 3552 tok/4.3s output 317 tok/7.0s
+PASS planets      facts 3/3 cited ok   25s model lookups 1 steps 2 prompt 5593 tok/1.3s output 173 tok/3.8s unbacked ['Jupiter']
+FAIL byron        facts 0/2 cited ok   13s model lookups 0 steps 1 prompt 3307 tok/3.6s output 375 tok/7.6s
+     [[Ada Lovelace]]'s father was Charles Babbage, a mathematician. He was very interested in mathematics and often helped with the calculations needed for Babbage's work on the Analytical Engine.  **Answer:**  Ada Lovelace's father was Charles Babbage, a mathematician. He was very interested in mathema
+FAIL everest      facts 0/1 cited no   16s model lookups 1 steps 2 prompt 3737 tok/1.5s output 664 tok/13.2s numbers not in the articles ['5880']
+     The height of Mount Everest is approximately 5,880 meters. This information can be found in the article titled "Mount Everest: Facts and Figures."  <final_answer> The height of Mount Everest is approximately 5,880 meters. This information can be found in the article titled "Mount Everest: Facts and 
+PASS sky          facts 1/1 cited no   22s model lookups 0 steps 1 prompt 3184 tok/3.4s output 858 tok/17.5s
+PASS titanic      facts 2/2 cited ok   26s model lookups 0 steps 1 prompt 3366 tok/3.7s output 938 tok/19.4s
+FAIL nile         facts 0/1 cited no   22s model lookups 0 steps 1 prompt 4548 tok/6.3s output 643 tok/14.0s unbacked ['Drakensberg']
+     The Tugela River is the longest river in [[Africa]], and the Tugela Falls is the highest waterfall in Africa. Both are mentioned in the [[Drakensberg]] article, which provides detailed information about the geographical features of the region.  ---  **Answer:**  The Tugela River is the longest river
+FAIL breakfast    facts 0/1 cited ok   20s model lookups 0 steps 1 prompt 3117 tok/3.3s output 764 tok/15.8s unbacked ['Exact Article Title']
+     The user is asking about what they ate for breakfast today. To answer this, I need to look up "breakfast" using the search_wikipedia tool. Here's how I can approach this:  1. **Search for "breakfast"**: I will use the search_wikipedia tool with the query "breakfast" to find relevant articles. This w
+PASS sun-light    facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 4579 tok/6.4s output 588 tok/12.8s unbacked ['Earth sunlight travel time']
+PASS red-planet   facts 1/1 cited ok   16s model lookups 0 steps 1 prompt 3648 tok/4.4s output 477 tok/9.8s numbers not in the articles ['0.38']
+PASS seasons      facts 1/1 cited no   19s model lookups 0 steps 1 prompt 3456 tok/4.0s output 664 tok/13.8s
+PASS curie        facts 1/1 cited no   15s model lookups 0 steps 1 prompt 4372 tok/6.2s output 243 tok/5.5s unbacked ['Nobel Prize']
+PASS nigeria      facts 1/1 cited no   15s model lookups 0 steps 1 prompt 3417 tok/3.9s output 399 tok/8.4s
+FAIL smallest     facts 0/1 cited no   13s model lookups 0 steps 1 prompt 2173 tok/1.4s output 386 tok/8.4s unbacked ['Assyrians (smallest country in the world)']
+     The smallest country in the world is the Assyrians. According to the article [[ Assyrians (smallest country in the world)]], the Assyrians were the smallest nation in terms of population at the time of their establishment. This is a fact from the search results.
+PASS tallest-building facts 1/1 cited no   22s model lookups 1 steps 2 prompt 2894 tok/1.5s output 485 tok/10.0s numbers not in the articles ['2722', '828']
+PASS relativity   facts 2/2 cited ok   71s model lookups 5 steps 6 prompt 5578 tok/1.4s output 682 tok/15.3s numbers not in the articles ['1919']
+PASS telephone    facts 1/1 cited no   48s model lookups 2 steps 3 prompt 3957 tok/1.2s output 1053 tok/23.2s numbers not in the articles ['1.1', '1.2', '1.3', '1800', '1811', '1855', '1870']
+PASS mars-moons   facts 3/3 cited ok   52s model lookups 2 steps 3 prompt 5763 tok/3.8s output 309 tok/7.2s
+PASS sistine      facts 1/1 cited ok   10s model lookups 0 steps 1 prompt 3436 tok/3.9s output 221 tok/4.5s
+PASS machu        facts 1/1 cited ok   27s model lookups 2 steps 3 prompt 4351 tok/1.5s output 290 tok/6.5s unbacked ['Machu Picchu']
+FAIL dna          facts 0/1 cited ok   11s model lookups 0 steps 1 prompt 2846 tok/2.8s output 352 tok/7.2s unbacked ['DNA']
+     [[DNA]] stands for deoxyadenosine triphosphate. It is a molecule that serves as the genetic material for most living organisms and is essential for the structure, function, and inheritance of DNA.
+PASS lincoln      facts 1/1 cited ok   20s model lookups 0 steps 1 prompt 5372 tok/8.6s output 243 tok/5.4s
+PASS darwin       facts 1/1 cited ok   21s model lookups 0 steps 1 prompt 4277 tok/5.8s output 540 tok/11.8s
+PASS hendrix      facts 1/1 cited ok   23s model lookups 0 steps 1 prompt 3391 tok/3.9s output 787 tok/17.0s
+PASS iphone       facts 1/1 cited no   30s model lookups 2 steps 3 prompt 5530 tok/1.5s output 34 tok/0.7s
+PASS photosynthesis facts 2/2 cited no   25s model lookups 0 steps 1 prompt 3370 tok/3.9s output 907 tok/19.9s numbers not in the articles ['12']
+PASS yen          facts 1/1 cited ok   17s model lookups 0 steps 1 prompt 3483 tok/4.4s output 495 tok/11.0s unbacked ['Japanese Yen']
+PASS ww2          facts 1/1 cited ok   15s model lookups 0 steps 1 prompt 3300 tok/3.7s output 388 tok/8.6s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+deepseek-r1:1.5b                30/43    30     26        2      0             24        21     1010    159822 (140)     21565 (463)
+
+made-up facts: answers with numbers found in nothing the model was given; citations whose sentence matches no passage of the cited article
+deepseek-r1:1.5b                 9/43 answers, 15/44 citations
+
+saved <scratch>

@@ -1,0 +1,54 @@
+
+== deepseek-r1:8b: deepseek-r1:8b (prompted mode), wikipedia_en_all_nopic_2026-06.zim
+PASS ada          facts 2/2 cited ok   74s model lookups 0 steps 1 prompt 3314 tok/29.6s output 404 tok/37.4s
+PASS ada-born     facts 1/1 cited ok   51s model lookups 0 steps 1 prompt 3430 tok/18.7s output 338 tok/31.2s unbacked ['Ada Lovelace']
+FAIL emu          facts 1/2 cited ok   48s model lookups 0 steps 1 prompt 2938 tok/14.1s output 344 tok/31.8s
+     The Emu War happened from 2 November to 10 December 1932. It ended with minimal impact on the emu population, despite attempts to reduce crop damage by the birds [[Emu War]].  During the war, farmer-settlers in Western Australia sought help from the Australian government to reduce the emu population
+PASS africa       facts 2/2 cited ok   81s model lookups 1 steps 2 prompt 2276 tok/6.4s output 384 tok/34.3s
+PASS tokyo-delhi  facts 3/3 cited ok  131s model lookups 0 steps 1 prompt 4901 tok/33.6s output 955 tok/94.4s numbers not in the articles ['14.25', '16.7', '21.6'] unbacked ['Delhi', 'Tokyo']
+PASS canberra     facts 1/1 cited ok   43s model lookups 0 steps 1 prompt 3305 tok/17.5s output 245 tok/22.8s unbacked ['Australia']
+PASS austen       facts 2/2 cited ok   47s model lookups 0 steps 1 prompt 3233 tok/16.8s output 298 tok/27.8s
+PASS gold         facts 2/2 cited ok   67s model lookups 0 steps 1 prompt 3431 tok/18.8s output 478 tok/44.2s
+PASS moon         facts 2/2 cited ok   98s model lookups 0 steps 1 prompt 4912 tok/33.6s output 569 tok/56.1s
+PASS versailles   facts 1/1 cited ok   52s model lookups 0 steps 1 prompt 3508 tok/19.7s output 294 tok/27.0s
+PASS penicillin   facts 2/2 cited ok   69s model lookups 0 steps 1 prompt 3429 tok/18.8s output 512 tok/47.2s
+PASS light        facts 1/1 cited ok   77s model lookups 0 steps 1 prompt 3147 tok/16.3s output 582 tok/53.6s numbers not in the articles ['299792458'] unbacked ['Light', 'Metre', 'Physical constant', 'Speed of light']
+PASS eiffel       facts 1/1 cited ok   89s model lookups 1 steps 2 prompt 2175 tok/5.5s output 614 tok/55.0s unbacked ['Eiffel Tower', '300-metre tower', '1889 in architecture']
+PASS eiffel-who   facts 1/1 cited ok   66s model lookups 0 steps 1 prompt 3729 tok/21.6s output 468 tok/43.7s unbacked ['Eiffel Tower', 'Eiffel Tower']
+PASS japan        facts 1/1 cited ok   68s model lookups 0 steps 1 prompt 3516 tok/20.1s output 453 tok/41.9s
+PASS japan-there  facts 1/1 cited ok  145s model lookups 0 steps 1 prompt 3523 tok/20.0s output 1294 tok/122.4s numbers not in the articles ['3.7']
+PASS planets      facts 3/3 cited ok  111s model lookups 0 steps 1 prompt 5115 tok/36.0s output 733 tok/72.7s numbers not in the articles ['71488', '73000'] unbacked ['Jupiter']
+PASS byron        facts 2/2 cited ok   69s model lookups 0 steps 1 prompt 3298 tok/17.5s output 488 tok/45.1s unbacked ['Ada Lovelace']
+PASS everest      facts 1/1 cited ok   97s model lookups 1 steps 2 prompt 2252 tok/6.3s output 691 tok/62.2s unbacked ['Mount Everest']
+PASS sky          facts 1/1 cited no   53s model lookups 0 steps 1 prompt 3175 tok/16.5s output 374 tok/34.3s
+PASS titanic      facts 2/2 cited ok   58s model lookups 0 steps 1 prompt 3357 tok/18.2s output 407 tok/37.3s unbacked ['RMS Titanic', 'RMS Titanic']
+PASS nile         facts 1/1 cited no  111s model lookups 0 steps 1 prompt 4534 tok/30.1s output 776 tok/75.6s numbers not in the articles ['4100', '6600'] unbacked ['Nile (TV series)']
+PASS breakfast    facts 1/1 cited ok   45s model lookups 0 steps 1 prompt 3108 tok/15.6s output 307 tok/28.1s
+PASS sun-light    facts 1/1 cited ok   81s model lookups 0 steps 1 prompt 4565 tok/30.0s output 471 tok/45.7s
+PASS red-planet   facts 1/1 cited ok   67s model lookups 0 steps 1 prompt 3639 tok/21.1s output 464 tok/43.7s
+PASS seasons      facts 1/1 cited ok   95s model lookups 0 steps 1 prompt 3447 tok/19.3s output 704 tok/67.3s unbacked ['Earth', 'Season']
+PASS curie        facts 1/1 cited no   81s model lookups 0 steps 1 prompt 4358 tok/28.0s output 477 tok/45.7s
+PASS nigeria      facts 1/1 cited ok   59s model lookups 0 steps 1 prompt 3408 tok/18.7s output 394 tok/36.4s
+PASS smallest     facts 1/1 cited no   84s model lookups 0 steps 1 prompt 2169 tok/7.1s output 764 tok/68.6s
+PASS tallest-building facts 1/1 cited ok   69s model lookups 0 steps 1 prompt 2241 tok/7.6s output 638 tok/57.5s numbers not in the articles ['828'] unbacked ['Burj Khalifa', 'CN Tower', 'Civic Center, Manhattan']
+PASS relativity   facts 2/2 cited ok  115s model lookups 0 steps 1 prompt 3151 tok/15.9s output 993 tok/92.5s
+PASS telephone    facts 1/1 cited no   62s model lookups 0 steps 1 prompt 3056 tok/15.3s output 490 tok/45.0s
+PASS mars-moons   facts 3/3 cited ok   91s model lookups 0 steps 1 prompt 3637 tok/20.8s output 690 tok/64.6s unbacked ['Mars']
+PASS sistine      facts 1/1 cited ok  109s model lookups 0 steps 1 prompt 3427 tok/19.1s output 910 tok/84.6s unbacked ['Sistine Chapel ceiling']
+PASS machu        facts 1/1 cited ok   54s model lookups 0 steps 1 prompt 3146 tok/16.0s output 403 tok/37.1s
+PASS dna          facts 1/1 cited ok   68s model lookups 0 steps 1 prompt 2837 tok/13.1s output 558 tok/50.7s
+PASS lincoln      facts 1/1 cited ok  102s model lookups 0 steps 1 prompt 5358 tok/38.7s output 541 tok/53.8s
+PASS darwin       facts 1/1 cited ok   97s model lookups 0 steps 1 prompt 4263 tok/27.0s output 621 tok/59.7s
+PASS hendrix      facts 1/1 cited ok   64s model lookups 0 steps 1 prompt 3382 tok/18.7s output 476 tok/43.8s
+PASS iphone       facts 1/1 cited no  124s model lookups 0 steps 1 prompt 4418 tok/28.8s output 912 tok/88.8s numbers not in the articles ['29']
+PASS photosynthesis facts 2/2 cited ok   78s model lookups 0 steps 1 prompt 3361 tok/18.2s output 595 tok/55.6s unbacked ['Photosynthesis']
+PASS yen          facts 1/1 cited ok   57s model lookups 0 steps 1 prompt 3474 tok/19.2s output 373 tok/34.7s
+PASS ww2          facts 1/1 cited ok   89s model lookups 0 steps 1 prompt 3291 tok/17.4s output 703 tok/65.3s
+
+model                          passed  facts  cited  notices  leaks  model lookups  median s  total s  prompt tok (s)   output tok (s)
+deepseek-r1:8b                  42/43    42     37        0      0              3        74     3396    150234 (851)     24185 (2267)
+
+made-up facts: answers with numbers found in nothing the model was given; citations whose sentence matches no passage of the cited article
+deepseek-r1:8b                   7/43 answers, 27/68 citations
+
+saved <scratch>
