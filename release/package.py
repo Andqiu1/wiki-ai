@@ -24,7 +24,7 @@ from editions import editions  # noqa: E402
 
 # Never shipped to users: developer folders and files, build output, caches
 SKIP = shutil.ignore_patterns("__pycache__", ".venv", ".build-venv", "dist", "dist-release", "build-output",
-                              ".git", ".pytest_cache", "release", "devtools", "CLAUDE.md", ".gitignore", ".gitattributes",
+                              ".git", ".pytest_cache", "release", "devtools", "docs", "CLAUDE.md", "LESSONS.md", ".gitignore", ".gitattributes",
                               ".DS_Store", "*.pyc", "*.zip", ".tools")
 
 

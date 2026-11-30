@@ -28,6 +28,12 @@
     <p class="quiet">If it didn't start, <a id="direct" href="download.html">download it directly</a>.</p>
   </div>
 
+  <div class="notice warn" id="old-version" hidden>
+    <p><b>This version came before the one-step installer.</b> To run it, first install Python 3.11 or newer and
+    <a href="https://ollama.com">Ollama</a>. Then unzip it and double-click <code>Start Wiki AI.command</code> on a
+    Mac or <code>Start Wiki AI.bat</code> on Windows. The steps below are for version 2.6.0 and later.</p>
+  </div>
+
   <section class="steps" data-os="mac">
     <h2>Next, on your Mac</h2>
     <ol>
@@ -76,6 +82,8 @@ if (os !== 'mac' && os !== 'windows') {
   os = /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'mac' : '';
 }
 const url = zipUrl(v);
+const known = VERSIONS.find(x => x.v === v);
+if (known && known.installer === false) document.getElementById('old-version').hidden = false;
 
 document.getElementById('what').textContent = 'Wiki AI ' + v + (os ? ' for ' + (os === 'mac' ? 'Mac' : 'Windows') : '') +
   ' is downloading to your Downloads folder.';

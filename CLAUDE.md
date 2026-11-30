@@ -2,7 +2,11 @@
 
 Everything a new session needs to keep working on this project: what it is, how it's built, what has been
 learned about DeepSeek, Ollama and Kiwix the hard way, how to test and release, and what's still open.
-Last updated 2026-11-29, at version 2.8.1.
+Last updated 2026-11-30, at version 2.8.1.
+
+**Read LESSONS.md too.** It is the short version of everything learned so far (why things are built the way they
+are, what was measured, what failed, the open questions), grouped by topic. This file is the detailed reference.
+When you learn something that would change how the next person works on this project, add it there.
 
 ## What it is
 
@@ -82,6 +86,8 @@ devtools/               developer checks: mock Ollama, end-to-end, browser UI ch
 release/                package.py, editions.py, readme_template.md (the user-facing README)
 build/                  PyInstaller scripts for a standalone .app / .exe
 .github/workflows/      GitHub Actions: runs the tests, then builds the Mac and Windows apps
+LESSONS.md              what was learned, by topic (models, Ollama, search, measuring, downloads, installers,
+                        website, process) and the open questions
 Install Wiki AI.command Mac installer: runs Start Wiki AI.command --install
 Install Wiki AI.bat     Windows installer: runs Start Wiki AI.bat --install
 Start Wiki AI.command   Mac launcher: finds Python 3.11-3.13 or fetches one with uv into .tools/, makes .venv,
@@ -452,6 +458,9 @@ re-checked 43 GB in under a minute and fetched the remaining 2,283 pieces at abo
   arguments run; placeholder citations cleaned up; scoring and test results saved in `devtools/results/`; the
   root README covers models, using the app, checking answers and troubleshooting. The 2.8.0 entry below lists
   some of these too, as they were made before the version was bumped.
+- **Website (8090fc0 on 2026-11-29, 30b5cf8 and this commit on 2026-11-30, still 2.8.1):** GitHub Pages in `docs/`:
+  About, Download (with every earlier version in a dropdown), "Your download has started", and Mac and Windows
+  install guides; design tokens; tags for every version back to 2.3.1; LESSONS.md.
 - **2.8.0:** (a friend found the model "too dumb": mostly the app handed it the wrong articles)
   - Search rewritten: candidates from several queries and one hop of links, ranked by their best passage, and
     the passage is the snippet. The app reads the best match instead of a title made of the question's words.
@@ -606,7 +615,7 @@ What the model makers and the literature say, against what the app does. Tested 
 2. Run the checks (pytest, devtools/e2e_check.py, devtools/ui_checks.py), and on the Mac devtools/eval.py with
    the default model when prompts or the question loop changed (compare with "Scoring").
 3. `python release/package.py` → `dist-release/wiki-ai-2-keep-existing.zip` and `wiki-ai-2-clean-install.zip`.
-   These are copies without devtools/, release/ or CLAUDE.md, with `wikiai/edition.txt` set and README.md
+   These are copies without devtools/, docs/, release/, CLAUDE.md or LESSONS.md, with `wikiai/edition.txt` set and README.md
    generated. Run `python devtools/e2e_check.py dist-release/wiki-ai-2-keep-existing` on the result.
 4. Tell users how to update. Mac: quit, move the old folder to the Trash, unzip, start. Unzipping next to the
    old folder makes "<name> 2" and the old version keeps running. Settings, chats, model and Wikipedia are
@@ -620,9 +629,11 @@ What the model makers and the literature say, against what the app does. Tested 
 
 **Versions and tags (from 2026-11-29, the owner's request):** every version gets a tag. A patch release
 (2.8.1, 2.8.2) every couple of small changes or fixes; a minor release (2.9.0) for bigger features. Bump
-`__version__` with each. Tags set retroactively on 2026-11-29: v2.5.1 (79eaf21, repository setup), v2.6.0
-(5dd4222), v2.7.0 (fe2ca53, 2.7.0 with its docs and the Qwen suggestion), v2.8.0 (6858f3e), v2.8.1. Nothing
-before 2.5.1 is in this repository. GitHub Releases (with the zips) need `gh` with credentials, which this
+`__version__` with each. Tags set retroactively (each on the last commit with that version): v2.3.1 (866d681),
+v2.4.1 (be40a61), v2.4.2 (2ed8884), v2.4.3 (543ebb7), v2.5.1 (79eaf21, repository setup), v2.6.0 (5dd4222), v2.7.0
+(fe2ca53, 2.7.0 with its docs and the Qwen suggestion), v2.8.0 (6858f3e), v2.8.1 (7a78e22). The history starts at
+2.3.1 (866d681, 2026-11-10); the first version (setup.sh/run.sh) isn't in it. An earlier note here said nothing
+before 2.5.1 was in the repository: wrong, check `git log` before writing history down. GitHub Releases (with the zips) need `gh` with credentials, which this
 machine's terminal doesn't have: the owner can make one from a tag on GitHub.
 
 ## Website (docs/, GitHub Pages)
@@ -642,7 +653,9 @@ main, /docs; `.nojekyll` keeps GitHub from running Jekyll), laid out like most a
   They describe what `install.py`, the launchers and Setup do: change them when those change.
 - `thanks.html?os=mac|windows&v=X.Y.Z`: "Your download has started". It starts the zip after 0.8 s (served as an
   attachment, so the page stays), shows a direct link if it didn't start, and the next steps for that system.
-- `assets/versions.js` lists every version (newest first, with date and notes) and asks the GitHub API for tags
+- `assets/versions.js` lists every version back to 2.3.1 (newest first, with date and notes; `installer: false`
+  for those before 2.6.0, which start with `Start Wiki AI` and need Python 3.11+ and Ollama installed first; the
+  dropdown and the download-started page say so) and asks the GitHub API for tags
   added since. **Add a line at the top with each release** (tests/test_docs.py checks it matches `__version__`).
 
 - **Design tokens:** `docs/tokens.json` (W3C Design Tokens format) is the source of truth for every colour, font,

@@ -90,7 +90,8 @@ if (os) {
 const select = document.getElementById('version'), notes = document.getElementById('version-notes');
 function showNotes() {
   const x = (window.versionList || VERSIONS).find(y => y.v === select.value);
-  notes.textContent = x && x.notes ? x.notes : '';
+  notes.textContent = (x && x.notes ? x.notes : '') +
+    (x && x.installer === false ? ' Made before the one-step installer: it needs Python and Ollama installed first.' : '');
 }
 withNewerVersions(list => {
   window.versionList = list;

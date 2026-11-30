@@ -134,5 +134,6 @@ DeepSeek model already on the computer). The user guide inside each zip is gener
 ## For developers
 
 - `CLAUDE.md`: how everything works, what was learned, the open issues and the release steps.
+- `LESSONS.md`: what was learned building it, by topic, and the open questions.
 - `tests/`: `python -m pytest -q tests` (no Ollama or internet needed).
 - `devtools/`: end-to-end and browser checks against a mock Ollama, and tools for replaying model replies.
