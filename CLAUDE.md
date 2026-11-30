@@ -76,6 +76,7 @@ wikiai/                 the app (a Python package; run with `python -m wikiai`)
   edition.txt           "clean" or "existing" (set by release/package.py)
   web/index.html        the whole UI (HTML, CSS, JS in one file)
 tests/                  pytest suite (shipped to users too; no Ollama or internet needed)
+docs/                   the website (GitHub Pages): index.html, tokens.json (design tokens), build_tokens.py
 devtools/               developer checks: mock Ollama, end-to-end, browser UI checks, replay, template tools,
                         eval.py (scores real models on eval_questions.json)
 release/                package.py, editions.py, readme_template.md (the user-facing README)
@@ -610,8 +611,10 @@ What the model makers and the literature say, against what the app does. Tested 
 4. Tell users how to update. Mac: quit, move the old folder to the Trash, unzip, start. Unzipping next to the
    old folder makes "<name> 2" and the old version keeps running. Settings, chats, model and Wikipedia are
    outside the folder.
-5. Save scoring runs in `devtools/results/` (local paths removed, a row in its README) and a pytest and e2e log.
-6. Commit, then tag: `git tag -a vX.Y.Z -m "Wiki AI X.Y.Z: <one line>"` on the commit that sets `__version__`.
+5. Add the version at the top of `docs/assets/versions.js` (date and a one-line note) and update the version in
+   `docs/index.html` and `docs/download.html` (tests/test_docs.py fails until they match `__version__`).
+6. Save scoring runs in `devtools/results/` (local paths removed, a row in its README) and a pytest and e2e log.
+7. Commit, then tag: `git tag -a vX.Y.Z -m "Wiki AI X.Y.Z: <one line>"` on the commit that sets `__version__`.
    Annotated tags, so GitHub Desktop pushes them with the commits (if a tag doesn't show on GitHub, run
    `git push --tags`). The terminal has no GitHub credentials; the owner pushes.
 
@@ -621,6 +624,47 @@ What the model makers and the literature say, against what the app does. Tested 
 (5dd4222), v2.7.0 (fe2ca53, 2.7.0 with its docs and the Qwen suggestion), v2.8.0 (6858f3e), v2.8.1. Nothing
 before 2.5.1 is in this repository. GitHub Releases (with the zips) need `gh` with credentials, which this
 machine's terminal doesn't have: the owner can make one from a tag on GitHub.
+
+## Website (docs/, GitHub Pages)
+
+Three pages, published by GitHub Pages from the `docs` folder of `main` (Settings > Pages > Deploy from a branch >
+main, /docs; `.nojekyll` keeps GitHub from running Jekyll), laid out like most app download sites:
+
+- `index.html`, the About page: what it is, a drawing of the window, how it works, which model, questions.
+- `download.html`: a Mac and a Windows download (the same zip; the visitor's system is pointed out), what you
+  need, and **Previous versions**: a dropdown of every older version with its date and one-line notes, plus Mac or
+  Windows, and a Download button.
+- `thanks.html?os=mac|windows&v=X.Y.Z`: "Your download has started". It starts the zip after 0.8 s (served as an
+  attachment, so the page stays), shows a direct link if it didn't start, and the next steps for that system.
+- `assets/versions.js` lists every version (newest first, with date and notes) and asks the GitHub API for tags
+  added since. **Add a line at the top with each release** (tests/test_docs.py checks it matches `__version__`).
+
+- **Design tokens:** `docs/tokens.json` (W3C Design Tokens format) is the source of truth for every colour, font,
+  type size, space, radius and shadow: primitives (`color.blue.500`, `space.4`) and a `theme` group of semantic
+  colours for light and dark (`bg`, `text`, `accent`, `warn`...). `python docs/build_tokens.py` writes
+  `docs/assets/tokens.css` (CSS custom properties; dark applies with the system setting or `data-theme="dark"`).
+  `docs/assets/site.css` uses only those variables: tests/test_docs.py fails on a hard-coded colour, an unknown
+  variable or a stale tokens.css. The colours match the app's own (`wikiai/web/index.html`).
+- **Downloads** link to the tag's source zip (`archive/refs/tags/vX.Y.Z.zip`, both installers inside). The page
+  also asks the GitHub API for the newest `vX.Y.Z` tag and updates the link, so it doesn't go stale between
+  releases.
+- **Style (the owner, 2026-11-29: "make the style and content less AI", then "keeping the wikipedia scheme is
+  fine, but don't make it look like we forgot to include formatting"):** laid out like a wiki page: a masthead,
+  page tabs (About, Download; Source on GitHub on the right), a framed content area, serif h1/h2 with a rule under
+  them, an infobox and a Contents box on the About page, a framed figure with a caption, `wikitable` tables, boxes
+  with tinted headers on the Download page, a notice box on the download-started page. No hero slogan, eyebrow
+  labels, numbered cards, feature grids, shadows or accordions, and no Wikipedia logo or name as branding (the
+  footer says it isn't connected to Wikipedia). Copy in the owner's reply style: plain sentences, facts and real
+  numbers, no em dashes, no marketing words, no advice paragraphs the owner didn't ask for (they removed the "use
+  Qwen 9B if you have 16 GB..." paragraph under the model table).
+- The app window on the page is drawn in HTML and CSS (a real screenshot would be better; the browser pane's
+  screenshots are too small).
+- **The repository was private on 2026-11-29** (github.com/Andqiu1/wiki-ai answered 404 without signing in). Pages
+  on a private repository needs a paid GitHub plan, and the download links and the tag lookup only work for
+  visitors once the repository is public.
+- Checked in the browser pane on 2026-11-29: desktop, phone width (375 px, no sideways scroll), light and dark;
+  the download-started page sent the browser to the right tag zip (a 404 then, since the repository was private
+  and the tags not yet pushed; a missing zip leaves the page for GitHub's 404).
 
 ## Gotchas
 

@@ -11,6 +11,9 @@ An offline English Wikipedia with a local AI next to it, as a desktop app for Ma
 
 After the one-time downloads (Ollama, an AI model, Wikipedia), everything works without internet.
 
+Website: [andqiu1.github.io/wiki-ai](https://andqiu1.github.io/wiki-ai/) (about, downloads for Mac and Windows, and
+previous versions; built from `docs/`).
+
 ## Install
 
 You need a Mac (macOS 11 or newer) or a Windows 10/11 PC, internet for the setup, and free disk space for

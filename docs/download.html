@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Wiki AI</title>
+<meta name="description" content="Download Wiki AI for Mac or Windows, or an earlier version.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="site">
+
+<header class="masthead">
+  <a href="./"><img src="assets/icon.svg" alt=""><span><span class="wordmark">Wiki AI</span><span class="motto">Offline Wikipedia with an AI that looks things up</span></span></a>
+</header>
+
+<nav class="tabs" aria-label="Pages">
+  <div><a class="tab" href="./">About</a><a class="tab selected" href="download.html" aria-current="page">Download</a></div>
+  <div><a class="tab" href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a></div>
+</nav>
+
+<main class="content">
+  <h1>Download Wiki AI</h1>
+  <p class="subtitle" id="latest">Version 2.8.1, released November 29, 2026.</p>
+
+  <div class="boxes">
+    <section class="box" id="mac">
+      <h2>Mac</h2>
+      <div class="body">
+        <p>macOS 11 or newer. Fastest on Apple silicon (M1 and later).</p>
+        <p><a class="button js-get" data-os="mac" href="thanks.html?os=mac&amp;v=2.8.1">Download for Mac</a></p>
+        <p class="mine" hidden>This looks like your computer.</p>
+      </div>
+    </section>
+    <section class="box" id="windows">
+      <h2>Windows</h2>
+      <div class="body">
+        <p>Windows 10 or 11, 64-bit.</p>
+        <p><a class="button js-get" data-os="windows" href="thanks.html?os=windows&amp;v=2.8.1">Download for Windows</a></p>
+        <p class="mine" hidden>This looks like your computer.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="quiet">Both are the same small zip (under 1 MB): it holds the Mac and the Windows installer. The installer
+  then downloads the rest (the AI model and Wikipedia) when you set it up.</p>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>Internet for the first setup. After that, everything works offline.</li>
+    <li>Disk space for Wikipedia: 14 GB for just the introductions, about 50 GB for the full text, or about 120 GB
+    with images. Plus 1 to 9 GB for the AI model.</li>
+    <li>8 GB of memory at the least, 16 GB for the best model. See <a href="./#models">which model</a>.</li>
+  </ul>
+
+  <h2 id="previous">Previous versions</h2>
+  <p>Older versions stay available in case a new one causes trouble. Your settings, chats, model and Wikipedia are
+  kept outside the app's folder, so switching versions keeps them.</p>
+  <form class="previous" id="previous-form" action="thanks.html">
+    <label for="version">Version</label>
+    <select id="version" name="v"></select>
+    <select id="os" name="os" aria-label="System">
+      <option value="mac">Mac</option>
+      <option value="windows">Windows</option>
+    </select>
+    <button class="button" type="submit">Download</button>
+  </form>
+  <p class="quiet" id="version-notes"></p>
+  <p class="quiet">Every version is also on GitHub, under <a href="https://github.com/Andqiu1/wiki-ai/tags">Tags</a>.</p>
+</main>
+
+<footer>Wiki AI · <a href="./">About</a> · <a href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a> · Not
+connected to Wikipedia or the Wikimedia Foundation.</footer>
+
+</div>
+
+<script src="assets/versions.js"></script>
+<script>
+const os = /Windows/i.test(navigator.userAgent) ? 'windows'
+  : /Mac/i.test(navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent) ? 'mac' : '';
+if (os) {
+  document.querySelector('#' + os + ' .mine').hidden = false;
+  document.getElementById('os').value = os;
+}
+
+const select = document.getElementById('version'), notes = document.getElementById('version-notes');
+function showNotes() {
+  const x = (window.versionList || VERSIONS).find(y => y.v === select.value);
+  notes.textContent = x && x.notes ? x.notes : '';
+}
+withNewerVersions(list => {
+  window.versionList = list;
+  const latest = list[0];
+  document.getElementById('latest').textContent = 'Version ' + latest.v +
+    (latest.date ? ', released ' + formatDate(latest.date) : '') + '.';
+  document.querySelectorAll('.js-get').forEach(a => {
+    a.href = 'thanks.html?os=' + a.dataset.os + '&v=' + latest.v;
+  });
+  const keep = select.value;
+  select.innerHTML = '';
+  for (const x of list.slice(1)) {
+    const o = document.createElement('option');
+    o.value = x.v;
+    o.textContent = x.v + (x.date ? ' (' + formatDate(x.date) + ')' : '');
+    select.appendChild(o);
+  }
+  if (keep && list.some(x => x.v === keep)) select.value = keep;
+  showNotes();
+});
+select.addEventListener('change', showNotes);
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki AI</title>
+<meta name="description" content="A desktop app for Mac and Windows: an offline copy of English Wikipedia, and an AI model on your own computer that answers questions by looking things up in it.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="site">
+
+<header class="masthead">
+  <a href="./"><img src="assets/icon.svg" alt=""><span><span class="wordmark">Wiki AI</span><span class="motto">Offline Wikipedia with an AI that looks things up</span></span></a>
+</header>
+
+<nav class="tabs" aria-label="Pages">
+  <div><a class="tab selected" href="./" aria-current="page">About</a><a class="tab" href="download.html">Download</a></div>
+  <div><a class="tab" href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a></div>
+</nav>
+
+<main class="content">
+  <h1>Wiki AI</h1>
+  <p class="subtitle">A desktop app for Mac and Windows</p>
+
+  <div class="infobox">
+    <div class="title">Wiki AI</div>
+    <table>
+      <tr><th>Latest version</th><td><span class="js-version">2.8.1</span> (<span class="js-date">November 29, 2026</span>)</td></tr>
+      <tr><th>Runs on</th><td>macOS 11 or newer<br>Windows 10 or 11 (64-bit)</td></tr>
+      <tr><th>AI models</th><td>Qwen 3.5, DeepSeek-R1, run with <a href="https://ollama.com">Ollama</a></td></tr>
+      <tr><th>Wikipedia</th><td>English, from <a href="https://kiwix.org">Kiwix</a></td></tr>
+      <tr><th>Disk space</th><td>14 to 120 GB for Wikipedia, 1 to 9 GB for the model</td></tr>
+      <tr><th>Memory</th><td>8 GB or more</td></tr>
+      <tr><th>Internet</th><td>Only for the first setup</td></tr>
+      <tr><th>Source</th><td><a href="https://github.com/Andqiu1/wiki-ai">github.com/Andqiu1/wiki-ai</a></td></tr>
+    </table>
+    <div class="center"><a class="button" href="download.html">Download</a></div>
+  </div>
+
+  <p><b>Wiki AI</b> is a desktop app for Mac and Windows. One half of its window is an offline copy of English
+  Wikipedia. The other half is an AI model that runs on your own computer and answers questions by searching that
+  Wikipedia and reading the articles it needs. Every answer links to the articles it used.</p>
+
+  <p>Once it's set up it doesn't need the internet, an account or anyone's servers.</p>
+
+  <div class="toc" role="navigation" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#models">Models</a></li>
+      <li><a href="#questions">Questions</a>
+        <ol>
+          <li><a href="#accurate">Is it accurate?</a></li>
+          <li><a href="#private">Does anything get sent anywhere?</a></li>
+          <li><a href="#source">Where does the Wikipedia copy come from?</a></li>
+          <li><a href="#windows">Has it been tested on Windows?</a></li>
+          <li><a href="#history">Who made it?</a></li>
+        </ol>
+      </li>
+    </ol>
+  </div>
+
+  <h2 id="how">How it works</h2>
+
+  <figure class="thumb" aria-label="The Wiki AI window, drawn: an article on the left, a question and its answer on the right">
+    <div class="panes">
+      <div class="pane">
+        <div class="search">Search Wikipedia</div>
+        <div class="article-title">Mount Kilimanjaro</div>
+        <p><b>Mount Kilimanjaro</b> is a dormant volcano in Tanzania. It is the highest mountain in Africa and the
+        highest free-standing mountain above sea level in the world, at 5,895 m (19,341 ft) above sea level.</p>
+      </div>
+      <div class="pane">
+        <div class="q">What is the tallest mountain in Africa, and how tall is it?</div>
+        <div class="call app">The app searched Wikipedia: <code>tallest mountain africa</code> (8 results)</div>
+        <div class="call">The AI opened an article: <code>Mount Kilimanjaro</code></div>
+        <div class="answer">The tallest mountain in Africa is <a href="#how">Mount Kilimanjaro</a> in Tanzania,
+        at 5,895 m (19,341 ft) above sea level.</div>
+      </div>
+    </div>
+    <figcaption>The window, drawn. The left side is a Wikipedia reader; the right side shows each lookup as it
+    happens, then the answer.</figcaption>
+  </figure>
+
+  <p>Wikipedia comes as a single file from <a href="https://kiwix.org">Kiwix</a>: 14 GB with just the introductions,
+  about 50 GB with the full text, or about 120 GB with images. The app reads and searches it directly, so the left
+  side works like the Wikipedia website without the internet.</p>
+  <p>The AI runs through <a href="https://ollama.com">Ollama</a>. When you ask something, the app searches Wikipedia
+  for it first, then the AI can search again or open articles itself before it writes an answer. You see each of
+  those lookups, the AI's reasoning (folded away), the answer with links, and the list of articles it searched and
+  read. Conversations are saved, so you can come back to them.</p>
+
+  <h2 id="models">Models</h2>
+
+  <p>Setup suggests one based on how much memory your computer has. These are the results on the app's 43 test
+  questions, run on a MacBook Pro with an M1 and 16 GB:</p>
+
+  <div class="table-wrap">
+    <table class="wikitable">
+      <thead><tr><th>Model</th><th>Download</th><th>Memory</th><th>Right</th><th>Time per answer</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen 3.5 9B</td><td>7 GB</td><td>16 GB</td><td>43 of 43</td><td>about 50 s</td></tr>
+        <tr><td>Qwen 3.5 4B</td><td>4 GB</td><td>8 GB</td><td>43 of 43</td><td>about 30 s</td></tr>
+        <tr><td>DeepSeek-R1 8B</td><td>5 GB</td><td>16 GB</td><td>41 or 42 of 43</td><td>about 75 s</td></tr>
+        <tr><td>DeepSeek-R1 1.5B</td><td>1 GB</td><td>8 GB</td><td>28 to 30 of 43</td><td>about 20 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="questions">Questions</h2>
+
+  <h3 id="accurate">Is it accurate?</h3>
+  <p>More than the same model on its own, because it answers from the articles it read rather than from memory. It
+  still makes mistakes, especially the small models. You can point at any link in an answer to see the sentence of the
+  article it's based on, and anything the AI didn't find in what it read is underlined with orange dashes so you know
+  to check it.</p>
+
+  <h3 id="private">Does anything get sent anywhere?</h3>
+  <p>No. The model runs on your computer and Wikipedia is a file on your disk. The internet is only used to download
+  things during setup, and when you ask Setup to check for a newer Wikipedia.</p>
+
+  <h3 id="source">Where does the Wikipedia copy come from?</h3>
+  <p>From <a href="https://kiwix.org">Kiwix</a>, which publishes offline copies of Wikipedia every few months. The app
+  downloads the newest one and checks it isn't corrupted. Setup can check for a newer copy later.</p>
+
+  <h3 id="windows">Has it been tested on Windows?</h3>
+  <p>Less than on the Mac. It's been used on a Windows PC, but the newest installer changes haven't been tried there
+  yet. If something goes wrong, the <a href="https://github.com/Andqiu1/wiki-ai#troubleshooting">README</a> has a
+  troubleshooting section, or open an issue on GitHub.</p>
+
+  <h3 id="history">Who made it?</h3>
+  <p>It started as two shell scripts: one downloaded Wikipedia with aria2, the other ran DeepSeek next to it. It grew
+  into this app. The code is on <a href="https://github.com/Andqiu1/wiki-ai">GitHub</a>.</p>
+</main>
+
+<footer>Wiki AI <span class="js-version">2.8.1</span> · <a href="download.html">Download</a> ·
+<a href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a> · Not connected to Wikipedia or the Wikimedia
+Foundation. Wikipedia text is available under the CC BY-SA license.</footer>
+
+</div>
+<script src="assets/versions.js"></script>
+<script>
+withNewerVersions(list => {
+  document.querySelectorAll('.js-version').forEach(e => { e.textContent = list[0].v; });
+  document.querySelectorAll('.js-date').forEach(e => { e.textContent = list[0].date ? formatDate(list[0].date) : 'new'; });
+});
+</script>
+</body>
+</html>

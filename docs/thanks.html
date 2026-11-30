@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your download has started · Wiki AI</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="site">
+
+<header class="masthead">
+  <a href="./"><img src="assets/icon.svg" alt=""><span><span class="wordmark">Wiki AI</span><span class="motto">Offline Wikipedia with an AI that looks things up</span></span></a>
+</header>
+
+<nav class="tabs" aria-label="Pages">
+  <div><a class="tab" href="./">About</a><a class="tab" href="download.html">Download</a></div>
+  <div><a class="tab" href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a></div>
+</nav>
+
+<main class="content">
+  <h1>Your download has started</h1>
+  <div class="notice">
+    <p id="what">Wiki AI is downloading.</p>
+    <p class="quiet">If it didn't start, <a id="direct" href="download.html">download it directly</a>.</p>
+  </div>
+
+  <section class="steps" data-os="mac">
+    <h2>Next, on your Mac</h2>
+    <ol>
+      <li>Open the zip in your Downloads folder to unzip it.</li>
+      <li>In the new folder, double-click <code>Install Wiki AI.command</code>. If macOS says it can't verify the
+      developer, go to System Settings, Privacy &amp; Security, scroll down and click Open Anyway, then try again.</li>
+      <li>The installer sets up what it needs (Python and Ollama if they're missing) and opens Wiki AI. A Wiki AI
+      shortcut appears in Launchpad and Spotlight.</li>
+      <li>In Setup, pick an AI model and a Wikipedia size and download them. The big Wikipedia files take hours; you
+      can pause and come back. Keep the lid open while it downloads.</li>
+    </ol>
+  </section>
+
+  <section class="steps" data-os="windows">
+    <h2>Next, on Windows</h2>
+    <ol>
+      <li>Right-click the zip in your Downloads folder and choose Extract All.</li>
+      <li>In the new folder, double-click <code>Install Wiki AI.bat</code>. If you see "Windows protected your PC",
+      click More info, then Run anyway.</li>
+      <li>The installer sets up what it needs (Python and Ollama if they're missing) and opens Wiki AI. A Wiki AI
+      shortcut appears on the desktop and in the Start menu.</li>
+      <li>In Setup, pick an AI model and a Wikipedia size and download them. The big Wikipedia files take hours; you
+      can pause and come back.</li>
+    </ol>
+  </section>
+
+  <p>Not sure which model to pick? Setup suggests one for your computer, and the <a href="./#models">About page</a>
+  compares them. Something not working? See the
+  <a href="https://github.com/Andqiu1/wiki-ai#troubleshooting">troubleshooting notes</a>.</p>
+</main>
+
+<footer>Wiki AI · <a href="./">About</a> · <a href="download.html">Download</a> · <a href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a></footer>
+
+</div>
+
+<script src="assets/versions.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const v = /^\d+\.\d+\.\d+$/.test(params.get('v') || '') ? params.get('v') : VERSIONS[0].v;
+let os = params.get('os');
+if (os !== 'mac' && os !== 'windows') {
+  os = /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'mac' : '';
+}
+const url = zipUrl(v);
+
+document.getElementById('what').textContent = 'Wiki AI ' + v + (os ? ' for ' + (os === 'mac' ? 'Mac' : 'Windows') : '') +
+  ' is downloading to your Downloads folder.';
+document.getElementById('direct').href = url;
+document.title = 'Your download has started · Wiki AI ' + v;
+// show the steps for this system (both if it can't be told)
+if (os) document.querySelectorAll('.steps').forEach(s => { s.hidden = s.dataset.os !== os; });
+
+// Start the download once the page has shown, the way most download pages do. The zip is served as an attachment,
+// so the browser saves it and this page stays.
+setTimeout(() => { location.href = url; }, 800);
+</script>
+</body>
+</html>

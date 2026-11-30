@@ -1,0 +1,120 @@
+/* Generated from docs/tokens.json by docs/build_tokens.py. Don't edit by hand. */
+
+:root {
+  --color-blue-50: #eef4fd;
+  --color-blue-100: #e7effc;
+  --color-blue-300: #8fb3f0;
+  --color-blue-500: #2f6fdf;
+  --color-blue-600: #2459b8;
+  --color-blue-900: #16233d;
+  --color-gray-0: #ffffff;
+  --color-gray-50: #f6f7f9;
+  --color-gray-100: #eef1f5;
+  --color-gray-200: #dde2ea;
+  --color-gray-300: #c8ccd1;
+  --color-gray-400: #a2a9b1;
+  --color-gray-500: #5f6b7a;
+  --color-gray-600: #54595d;
+  --color-gray-700: #2c3440;
+  --color-gray-800: #1b2029;
+  --color-gray-900: #12161c;
+  --color-gray-950: #0c0f13;
+  --color-green-500: #1f9d55;
+  --color-amber-500: #c98a00;
+  --color-amber-300: #e8b84a;
+  --color-red-500: #d64545;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Linux Libertine", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --size-text-2xs: 0.6875rem;
+  --size-text-xs: 0.75rem;
+  --size-text-sm: 0.875rem;
+  --size-text-base: 1rem;
+  --size-text-lg: 1.125rem;
+  --size-text-xl: 1.375rem;
+  --size-text-2xl: 1.875rem;
+  --size-text-hero: clamp(2.25rem, 5vw + 1rem, 3.75rem);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-window: 0 24px 60px -20px rgba(16, 24, 40, 0.35), 0 2px 6px rgba(16, 24, 40, 0.08);
+  --layout-max-width: 1080px;
+  --layout-gutter: 16px;
+  --bg: var(--color-gray-0);
+  --bg-subtle: var(--color-gray-50);
+  --surface: var(--color-gray-0);
+  --surface-alt: var(--color-gray-100);
+  --border: var(--color-gray-200);
+  --text: var(--color-gray-800);
+  --text-muted: var(--color-gray-500);
+  --accent: var(--color-blue-500);
+  --accent-hover: var(--color-blue-600);
+  --accent-soft: var(--color-blue-100);
+  --on-accent: var(--color-gray-0);
+  --ok: var(--color-green-500);
+  --warn: var(--color-amber-500);
+  --bad: var(--color-red-500);
+  --page: var(--color-gray-50);
+  --border-strong: var(--color-gray-400);
+  --border-soft: var(--color-gray-300);
+  --box-head: var(--color-blue-50);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--color-gray-900);
+    --bg-subtle: var(--color-gray-900);
+    --surface: var(--color-gray-800);
+    --surface-alt: var(--color-gray-700);
+    --border: var(--color-gray-700);
+    --text: var(--color-gray-100);
+    --text-muted: #9aa6b5;
+    --accent: var(--color-blue-300);
+    --accent-hover: #b3cbf5;
+    --accent-soft: var(--color-blue-900);
+    --on-accent: var(--color-gray-950);
+    --ok: #4cc283;
+    --warn: var(--color-amber-300);
+    --bad: #ef7a7a;
+    --page: var(--color-gray-950);
+    --border-strong: #5b6573;
+    --border-soft: var(--color-gray-700);
+    --box-head: var(--color-blue-900);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--color-gray-900);
+  --bg-subtle: var(--color-gray-900);
+  --surface: var(--color-gray-800);
+  --surface-alt: var(--color-gray-700);
+  --border: var(--color-gray-700);
+  --text: var(--color-gray-100);
+  --text-muted: #9aa6b5;
+  --accent: var(--color-blue-300);
+  --accent-hover: #b3cbf5;
+  --accent-soft: var(--color-blue-900);
+  --on-accent: var(--color-gray-950);
+  --ok: #4cc283;
+  --warn: var(--color-amber-300);
+  --bad: #ef7a7a;
+  --page: var(--color-gray-950);
+  --border-strong: #5b6573;
+  --border-soft: var(--color-gray-700);
+  --box-head: var(--color-blue-900);
+  color-scheme: dark;
+}
