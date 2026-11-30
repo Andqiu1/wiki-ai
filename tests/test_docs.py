@@ -32,9 +32,9 @@ def test_the_pages_offer_the_current_version():
 
 
 def test_every_page_links_the_others():
-    pages = ["index.html", "download.html", "thanks.html"]
+    pages = ["index.html", "download.html", "thanks.html", "install-mac.html", "install-windows.html"]
     for name in pages:
         html = (DOCS / name).read_text("utf-8")
-        assert 'href="./"' in html and 'href="download.html"' in html, name
+        assert 'href="./"' in html and 'href="download.html"' in html and 'href="install-mac.html"' in html, name
         for css in ("assets/tokens.css", "assets/site.css"):
             assert css in html, (name, css)

@@ -634,6 +634,12 @@ main, /docs; `.nojekyll` keeps GitHub from running Jekyll), laid out like most a
 - `download.html`: a Mac and a Windows download (the same zip; the visitor's system is pointed out), what you
   need, and **Previous versions**: a dropdown of every older version with its date and one-line notes, plus Mac or
   Windows, and a Download button.
+- `install-mac.html`, `install-windows.html` (the Install tab; a Mac/Windows switch at the top): step-by-step
+  guides with a Contents box: check the computer, download and unzip, run the installer (Gatekeeper and SmartScreen
+  warnings, what the installer does), Setup (Ollama, model, Wikipedia edition with sizes and download times worked
+  out at 10 MB/s), starting, updating (unzip the new version and run its installer, which repoints the shortcut,
+  because a tag zip's folder name has the version in it), uninstalling (a table of paths) and common problems.
+  They describe what `install.py`, the launchers and Setup do: change them when those change.
 - `thanks.html?os=mac|windows&v=X.Y.Z`: "Your download has started". It starts the zip after 0.8 s (served as an
   attachment, so the page stays), shows a direct link if it didn't start, and the next steps for that system.
 - `assets/versions.js` lists every version (newest first, with date and notes) and asks the GitHub API for tags
@@ -654,7 +660,8 @@ main, /docs; `.nojekyll` keeps GitHub from running Jekyll), laid out like most a
   them, an infobox and a Contents box on the About page, a framed figure with a caption, `wikitable` tables, boxes
   with tinted headers on the Download page, a notice box on the download-started page. No hero slogan, eyebrow
   labels, numbered cards, feature grids, shadows or accordions, and no Wikipedia logo or name as branding (the
-  footer says it isn't connected to Wikipedia). Copy in the owner's reply style: plain sentences, facts and real
+  footer says it isn't connected to Wikipedia). Readability (2026-11-30, the owner: "make everything more readable"): 17 px
+  text, line height 1.7, lines at most 70 characters (`layout.measure`), generous spacing between sections. Copy in the owner's reply style: plain sentences, facts and real
   numbers, no em dashes, no marketing words, no advice paragraphs the owner didn't ask for (they removed the "use
   Qwen 9B if you have 16 GB..." paragraph under the model table).
 - The app window on the page is drawn in HTML and CSS (a real screenshot would be better; the browser pane's

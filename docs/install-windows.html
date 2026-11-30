@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Wiki AI on Windows</title>
+<meta name="description" content="How to install Wiki AI on Windows, set it up, update it and uninstall it.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="site">
+
+<header class="masthead">
+  <a href="./"><img src="assets/icon.svg" alt=""><span><span class="wordmark">Wiki AI</span><span class="motto">Offline Wikipedia with an AI that looks things up</span></span></a>
+</header>
+
+<nav class="tabs" aria-label="Pages">
+  <div><a class="tab" href="./">About</a><a class="tab" href="download.html">Download</a><a class="tab selected" href="install-mac.html" aria-current="page">Install</a></div>
+  <div><a class="tab" href="https://github.com/Andqiu1/wiki-ai">GitHub</a></div>
+</nav>
+
+<main class="content guide">
+  <h1>Installing Wiki AI on Windows</h1>
+  <p class="subtitle">It takes a few minutes of your time. Most of the rest is the Wikipedia download, which runs on its own.</p>
+
+  <nav class="platform-switch" aria-label="System"><a href="install-mac.html">Mac</a><a href="install-windows.html" aria-current="page">Windows</a></nav>
+
+  <div class="notice warn">
+    <p>The Windows version is newer and less tested than the Mac one. If something doesn't work, the
+    <a href="#problems">last section</a> covers the common problems, and an
+    <a href="https://github.com/Andqiu1/wiki-ai/issues">issue on GitHub</a> helps fix it for everyone.</p>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#check">Check your PC</a></li>
+      <li><a href="#unzip">Download and extract</a></li>
+      <li><a href="#installer">Run the installer</a></li>
+      <li><a href="#setup">Set it up in the app</a></li>
+      <li><a href="#start">Start using it</a></li>
+      <li><a href="#update">Updating</a></li>
+      <li><a href="#uninstall">Uninstalling</a></li>
+      <li><a href="#problems">If something goes wrong</a></li>
+    </ol>
+  </div>
+
+  <h2 class="step" id="check">Check your PC</h2>
+  <div class="table-wrap">
+    <table class="wikitable">
+      <tr><th>Windows</th><td>Windows 10 or 11, 64-bit.</td></tr>
+      <tr><th>Memory</th><td>8 GB at the least, 16 GB for the best model.</td></tr>
+      <tr><th>Disk space</th><td class="wrap">14 GB, about 50 GB or about 120 GB for Wikipedia, depending on the edition,
+        plus 1 to 9 GB for the AI model.</td></tr>
+      <tr><th>Graphics</th><td class="wrap">Not required. Without a separate graphics card (most laptops) answers take
+        longer.</td></tr>
+      <tr><th>Internet</th><td>Only for the setup.</td></tr>
+      <tr><th>Administrator</th><td>Not needed. Everything is installed for your user only.</td></tr>
+    </table>
+  </div>
+
+  <h2 class="step" id="unzip">Download and extract</h2>
+  <p>Get the zip from the <a href="download.html">Download page</a>. In your Downloads folder, right-click it and
+  choose <b>Extract All</b>. This makes a folder called <code>wiki-ai-2.8.1</code> (with the version you
+  downloaded).</p>
+  <p>Don't run the installer from inside the zip without extracting it: Windows only shows the files, and the
+  installer will tell you to extract it first.</p>
+  <p>You can move the folder somewhere else first, for example to your Documents folder. If you move it later, run
+  the installer again so the shortcuts can find it.</p>
+
+  <h2 class="step" id="installer">Run the installer</h2>
+  <p>Open the folder and double-click <code>Install Wiki AI.bat</code>. A black command window opens and shows what
+  the installer is doing. The first time takes a few minutes.</p>
+
+  <div class="notice warn">
+    <p><b>If you see "Windows protected your PC":</b> click <b>More info</b>, then <b>Run anyway</b>. Windows shows
+    this for programs it hasn't seen many people download.</p>
+  </div>
+
+  <p>The installer:</p>
+  <ul>
+    <li>uses Python 3.11 to 3.13 (64-bit) if your PC has it, or downloads a private copy into the folder;</li>
+    <li>installs the Python packages the app needs, inside the folder;</li>
+    <li>installs <a href="https://ollama.com">Ollama</a>, which runs the AI model, if you don't have it, for your
+    user only;</li>
+    <li>adds a <b>Wiki AI</b> shortcut to your desktop and Start menu;</li>
+    <li>opens Wiki AI.</li>
+  </ul>
+
+  <h2 class="step" id="setup">Set it up in the app</h2>
+  <p>The first time, Wiki AI opens on its Setup screen. It has three parts, done in order.</p>
+
+  <h3>Ollama</h3>
+  <p>It should say Ollama is running. If not, click <b>Start Ollama</b>, or <b>Install Ollama</b> if the installer
+  couldn't install it.</p>
+
+  <h3>AI model</h3>
+  <p>Setup picks the model that suits your PC's memory: Qwen 3.5 9B with 16 GB or more, Qwen 3.5 4B with less. You
+  can choose another from the list; the <a href="./#models">About page</a> compares them. Click <b>Download</b>. The
+  model is 1 to 9 GB.</p>
+
+  <h3>English Wikipedia</h3>
+  <p>Choose an <b>Edition</b>:</p>
+  <div class="table-wrap">
+    <table class="wikitable">
+      <tr><th>Edition</th><th>Size</th><th>Download time at 10 MB/s</th></tr>
+      <tr><td>Full articles with images</td><td>about 120 GB</td><td>about 3½ hours</td></tr>
+      <tr><td>Full articles, no images</td><td>about 50 GB</td><td>about 1½ hours</td></tr>
+      <tr><td>Introductions only</td><td>about 14 GB</td><td>about 25 minutes</td></tr>
+    </table>
+  </div>
+  <p>On a slower connection it takes longer; the largest edition can take all day. It goes into a <b>Wikipedia</b>
+  folder in your user folder; use <b>Choose...</b> and <b>Use folder</b> to pick another place, or to use a Wikipedia
+  file you already have. Then click <b>Download Wikipedia</b>.</p>
+  <div class="notice">
+    <p>Keep the PC plugged in, and don't close a laptop's lid, until it finishes. <b>Pause</b> and <b>Resume</b> never
+    lose what's already downloaded, and you can quit and resume another day.</p>
+  </div>
+  <p>Every piece of the download is checked as it arrives. If a download was damaged, Setup shows
+  <b>Repair download</b>, which fetches only the bad parts again.</p>
+
+  <h2 class="step" id="start">Start using it</h2>
+  <p>Open <b>Wiki AI</b> from the desktop or the Start menu. You can also double-click <code>Start Wiki AI.bat</code>
+  in the folder, which shows the app's messages in a command window; keep that window open while you use it.</p>
+  <p>Read Wikipedia on the left and ask questions on the right. When you close Wiki AI, the AI model is unloaded and
+  its memory freed.</p>
+
+  <h2 id="update">Updating</h2>
+  <ol>
+    <li>Close Wiki AI.</li>
+    <li>Download the new version and extract it. Its folder has the new version number in its name.</li>
+    <li>Double-click <code>Install Wiki AI.bat</code> in the new folder. It sets up the new version (this needs the
+    internet and about a minute), points the Wiki AI shortcuts at it and opens it.</li>
+    <li>Delete the old folder.</li>
+  </ol>
+  <p>Your settings, chats, model and Wikipedia are stored outside the folder, so the new version finds them.</p>
+  <p>To get a newer Wikipedia, open Setup and click <b>Check for a newer version</b>. Nothing downloads until you click
+  <b>Download the update</b>.</p>
+
+  <h2 id="uninstall">Uninstalling</h2>
+  <p>Delete these. You can paste a path into File Explorer's address bar.</p>
+  <div class="table-wrap">
+    <table class="wikitable">
+      <tr><th>What</th><th>Where</th></tr>
+      <tr><td>The app</td><td>the folder you extracted</td></tr>
+      <tr><td>The shortcuts</td><td><b>Wiki AI</b> on the desktop and in the Start menu</td></tr>
+      <tr><td>Settings, chats and logs</td><td class="paths">%LOCALAPPDATA%\WikiAI</td></tr>
+      <tr><td>Wikipedia</td><td class="paths">%USERPROFILE%\Wikipedia</td></tr>
+      <tr><td>Ollama</td><td>Settings, Apps, Ollama, Uninstall</td></tr>
+      <tr><td>AI models</td><td class="paths">%USERPROFILE%\.ollama</td></tr>
+    </table>
+  </div>
+
+  <h2 id="problems">If something goes wrong</h2>
+  <h3>The installer stops with an error</h3>
+  <p>The command window says what failed. If a download failed, run it again once you're online. If Python couldn't
+  be set up, install Python 3.12 (64-bit) from python.org and run the installer again: it uses that one.</p>
+  <h3>"Ollama isn't running"</h3>
+  <p>Click <b>Start Ollama</b> in Setup, or open Ollama from the Start menu.</p>
+  <h3>The Wikipedia download fails or keeps retrying</h3>
+  <p>A brand new Wikipedia can take a while to reach every download mirror. Setup says what went wrong, and offers to
+  download the previous one instead.</p>
+  <h3>No window opens</h3>
+  <p>In a command window, go to the folder and run <code>.venv\Scripts\python -m wikiai --browser</code> to use Wiki AI
+  in your web browser instead.</p>
+  <h3>Answers are slow</h3>
+  <p>Without a separate graphics card the model runs on the processor, which is slower. The Qwen models think less
+  before answering than DeepSeek and are faster.</p>
+  <p>The app's own log is <code>%LOCALAPPDATA%\WikiAI\logs\wikiai.log</code>. More in the
+  <a href="https://github.com/Andqiu1/wiki-ai#troubleshooting">README</a>, or open an issue on
+  <a href="https://github.com/Andqiu1/wiki-ai/issues">GitHub</a>.</p>
+</main>
+
+<footer>Wiki AI · <a href="./">About</a> · <a href="download.html">Download</a> · <a href="install-mac.html">Installing on a Mac</a> ·
+<a href="https://github.com/Andqiu1/wiki-ai">Source on GitHub</a></footer>
+
+</div>
+</body>
+</html>
