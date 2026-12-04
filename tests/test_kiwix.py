@@ -3,6 +3,8 @@
 import os
 import time
 
+import shutil
+
 import pytest
 
 from fake_kiwix import FakeKiwix
@@ -196,7 +198,7 @@ def test_resume_from_an_old_download_refetches_only_bad_pieces(source, tmp_path,
         assert fk.served["good"] == len(data) - 7 * PIECE + PIECE  # pieces 7-11, and piece 2 again
 
 
-def test_corrupt_download_is_repaired_piece_by_piece(source, tmp_path, kiwix_at):
+def test_corrupt_download_is_repaired_piece_by_piece(source, tmp_path, kiwix_at, monkeypatch):
     data = (source / NEWEST).read_bytes()
     out = tmp_path / "out"
     out.mkdir()
@@ -206,6 +208,9 @@ def test_corrupt_download_is_repaired_piece_by_piece(source, tmp_path, kiwix_at)
     (out / (NEWEST + ".part.corrupt")).write_bytes(bad)
     assert [f["name"] for f in kiwix.local_files(out)] == [NEWEST + ".part.corrupt"]
     assert kiwix.partial_name(NEWEST + ".part.corrupt") == NEWEST
+    # a disk with room for little more than the file itself: a repair needs no second copy
+    usage = shutil.disk_usage(out)
+    monkeypatch.setattr(kiwix.shutil, "disk_usage", lambda folder: usage._replace(free=(1 << 30) + 4096))
     with FakeKiwix(source, mirrors=["good"]) as fk:
         kiwix_at(fk)
         state = download(kiwix.file_info(NEWEST), out)

@@ -2,6 +2,7 @@
 
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -11,16 +12,36 @@ import threading
 import time
 from pathlib import Path
 
+from urllib.parse import urlsplit
+
 import requests
 
 from wikiai.paths import PACKAGE_DIR
 
 log = logging.getLogger("wikiai.ollama")
 
-HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
-if not HOST.startswith("http"):
-    HOST = "http://" + HOST
-HOST = HOST.rstrip("/")
+def host_url(value):
+    """
+    Where Ollama listens, from OLLAMA_HOST the way Ollama itself reads it: the port defaults to 11434, and an
+    address that means "every interface" (0.0.0.0, set to share Ollama on a network) is reached on this computer.
+    """
+    value = (value or "").strip().rstrip("/") or "127.0.0.1"
+    if "://" not in value:
+        value = "http://" + value
+    parts = urlsplit(value)
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+    host = parts.hostname or "127.0.0.1"
+    if host in ("0.0.0.0", "::"):
+        host = "127.0.0.1"
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{parts.scheme}://{host}:{port or (443 if parts.scheme == 'https' else 11434)}"
+
+
+HOST = host_url(os.environ.get("OLLAMA_HOST"))
 
 MIN_VERSION = (0, 9, 0)  # thinking + streamed tool calls + create-from-model API
 DOWNLOAD_URL = "https://ollama.com/download"
@@ -153,19 +174,23 @@ def status():
 # Models
 # ---------------------------------------------------------------------------
 def list_models():
+    """The installed models, or None when Ollama didn't answer (which isn't the same as having none)."""
     try:
         tags = requests.get(f"{HOST}/api/tags", timeout=5).json()
         return sorted(m["name"] for m in tags.get("models", []))
     except Exception:
-        return []
+        return None
 
 
 def _norm(name):
     return name if ":" in name else name + ":latest"
 
 
-def has_model(name):
-    return _norm(name) in {_norm(m) for m in list_models()}
+def has_model(name, models=None):
+    """Whether a model is installed (`models`: a list already fetched with list_models)."""
+    if models is None:
+        models = list_models() or []
+    return _norm(name) in {_norm(m) for m in models}
 
 
 def show(name):
@@ -259,7 +284,8 @@ def total_memory_gb():
             total = st.ullTotalPhys
         else:
             total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-        return round(total / 2 ** 30) if total > 0 else None
+        # rounded up: Windows reports what's usable (7.4 GB of an 8 GB laptop's memory)
+        return math.ceil(total / 2 ** 30 - 0.05) if total > 0 else None
     except (OSError, ValueError, AttributeError):
         return None
 

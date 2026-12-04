@@ -509,7 +509,8 @@ function renderModel(s) {
     t.textContent = `Using ${current}. Tool calls: ` + (m.tools === 'native' ? `native Ollama tool calling (${m.using}).`
       : 'written as text and run by the app (the way that works with stock DeepSeek-R1).');
   } else if (m.present) {
-    setBadge('#b-model', 'warn', '!'); t.textContent = `Installed ${current}. Enabling tool calls...`;
+    setBadge('#b-model', 'warn', '!');
+    t.textContent = m.error ? `Installed ${current}. ${m.error}` : `Installed ${current}. Enabling tool calls...`;
   } else {
     setBadge('#b-model', 'bad', '2');
     t.textContent = m.pull.status === 'error' && m.pull.model === m.base ? 'Download failed: ' + m.pull.error : `${current} isn't downloaded yet.`;
@@ -625,6 +626,8 @@ async function refreshStatus() {
     for (const m of list) { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); }
     sel.value = list.includes(keep) ? keep : s.model.base; sel.dataset.key = list.join('|');
   }
+  // A model picked in Setup becomes the one questions go to (picking another here, next to Ask, still works).
+  if (sel.dataset.base !== s.model.base) { sel.value = s.model.base; sel.dataset.base = s.model.base; }
   $('#opensetup').classList.toggle('on', !!s.wiki.update_available || !s.ready);
   if (!s.ollama.running) { dot.style.background = 'var(--bad)'; txt.textContent = 'Ollama is not running (open Setup)'; }
   else if (!s.model.present) { dot.style.background = 'var(--warn)'; txt.textContent = 'Model not downloaded (open Setup)'; }
@@ -636,7 +639,7 @@ function esc(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function inline(s) {
   s = esc(s);
   s = s.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g,
-                (m, t, l) => `<a href="#" class="wl" data-title="${t}">${l || t.replace('#', ' § ')}</a>`);
+                (m, t, l) => `<a href="#" class="wl" data-title="${t}">${l || t.replace(/#(?!39;)/, ' § ')}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
   s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -1021,8 +1024,9 @@ async function startMain() {
   else refreshStatus();
 }
 (async () => {
-  const s = await (await fetch('/api/setup/status')).json();
-  if (!s.ready) showSetup(true); else startMain();
+  let ready = false;
+  try { ready = (await (await fetch('/api/setup/status')).json()).ready; } catch (e) { /* Setup shows what's wrong */ }
+  if (!ready) showSetup(true); else startMain();
 })();
 </script>
 </body>

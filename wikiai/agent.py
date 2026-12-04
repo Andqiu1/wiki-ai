@@ -626,9 +626,9 @@ class Session:
     def search(self, query):
         query = (query or "").strip()[:200]
         tried = {query.lower()}
-        hits = self.wiki.lookup_for_model(query, names=self.question, entities=self.entities) if query else []
+        hits = self.wiki.lookup_for_model(query, question=self.question, entities=self.entities) if query else []
         used = query
-        if not any(h.get("via") in ("title", "text") for h in hits):  # nothing matched the query as a whole
+        if query and not hits.whole:  # nothing matched the query as a whole
             # libzim needs every word to match, so loosen the query step by step
             kw = keywords(query)
             candidates = [" ".join(kw[:n]) for n in range(len(kw), 1, -1)]
@@ -638,7 +638,7 @@ class Session:
                 if not q2 or q2.lower() in tried:
                     continue
                 tried.add(q2.lower())
-                looser = self.wiki.lookup_for_model(q2, names=self.question, entities=self.entities)
+                looser = self.wiki.lookup_for_model(q2, question=self.question, entities=self.entities)
                 if looser:
                     used = q2
                     paths = {h["path"] for h in named}
@@ -800,10 +800,6 @@ class Session:
                 return keywords(m.group(1))[:2]
         return []
 
-    def _disambiguation(self, hit):
-        e = self.wiki.entry(hit["path"])
-        return e is not None and self.wiki.is_disambiguation(e)
-
     def _auto_lookups(self):
         """
         Lookups the app makes before the model starts, so answers are grounded even when the model
@@ -832,7 +828,7 @@ class Session:
         # "What is the chemical symbol for gold?", "Sink" for "When did the Titanic sink?").
         loosened = bool(self.searches) and self.searches[-1]["used_query"] != self.searches[-1]["query"]
         best = next((hit for hit in (self.searches[-1]["results"][:3] if self.searches and not loosened else [])
-                     if hit["title"] not in self.read and not self._disambiguation(hit)
+                     if hit["title"] not in self.read and not self.wiki.is_disambiguation(hit["path"])
                      and self.match.get(hit["path"], 1.0) >= 0.5), None)  # only a real match is worth reading
         chosen = []
         if best:
@@ -851,7 +847,7 @@ class Session:
             if any(_norm_words(name) in _norm_words(t) for t in chosen):
                 continue
             e = self.wiki.exact_title(name)
-            if e is None or e.title in self.read or e.title in chosen or self.wiki.is_disambiguation(e):
+            if e is None or e.title in self.read or e.title in chosen or self.wiki.is_disambiguation(e.path):
                 continue
             chosen.append(e.title)
             yield "read_article", {"title": e.title}, ("an article named in your question" if name in self.question

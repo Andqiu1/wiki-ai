@@ -8,6 +8,56 @@ Last updated 2026-11-30, at version 2.8.1.
 are, what was measured, what failed, the open questions), grouped by topic. This file is the detailed reference.
 When you learn something that would change how the next person works on this project, add it there.
 
+## Work in progress (stopped 2026-12-04, mid-task: the owner switched computers)
+
+The owner asked to improve the search, make the AI smarter, patch bugs, tidy the code, and restyle the app's UI
+with design tokens. This commit holds the first part. `__version__` is still 2.8.1: nothing here is released.
+
+**Done, with tests (292 pass):**
+
+- **Search rewritten in `wikiai/search.py`** (the ranking left `zimwiki.py`; the "Search" paragraph further down
+  still describes the old code). Read that module's docstring first. What changed: a word in an article's title
+  counts for the article instead of against it ("Tide" for "what causes the tides?"); words match their own forms
+  only ("win" finds "winner", not "window"; `stem`, `word_pattern`, `IRREGULAR`); synonyms count in passages but
+  not in titles; the name a redirect was found under counts as a title (`Candidate.alias`); every meaning of an
+  ambiguous name is a candidate ("Amazon"); articles that the other best passages link to get a bonus; a list
+  that is about the question isn't penalised; "second-largest" doesn't match "largest"; title lookups and word
+  counts are cached, so a search takes about half the time. `Wiki.is_disambiguation` now takes a path.
+- **Reading:** a focused read with no matching section takes the first sections up to half its room, and long
+  tables keep their last rows (22 first, 8 last), so "smallest country" finds Vatican City in the list.
+- **Measuring:** `devtools/retrieval_check.py` runs several question files. New: `retrieval_questions.json` (53,
+  used for tuning with `eval_questions.json`) and `retrieval_heldout.json` (34, written after the rewrite; looked
+  at twice to fix general flaws, so add fresh ones before trusting it again).
+
+  | answer in the app's lookups / in the first three results | 2.8.1 | now |
+  |---|---|---|
+  | eval_questions.json (42) | 41 / 27 | 42 / 29 |
+  | retrieval_questions.json (53) | 50 / 40 | 53 / 43 |
+  | retrieval_heldout.json (34) | 31 / 25 | 33 / 23 |
+
+  About 1.0 s a question instead of 2.0. These are from the last full run, before the "second-largest" fix: its
+  run was interrupted, so run `retrieval_check.py` again. A sweep of the weights (`SENTENCE_BONUS`, `TITLE_BONUS`,
+  `LEAD_BONUS`, `LINKED_BONUS`, `SIZE_BONUS`) moved results by one or two questions at most: they aren't touchy.
+- **Thirteen bugs from a review** (all Mac-tested by pytest only): the model picked in Setup is now the one
+  questions go to; the server refuses requests that don't come from its own window (`only_this_computer`: Host and
+  Origin must be this computer's); bad request bodies get a 400 instead of a crash; a bad edition isn't saved; the
+  folder can't change during a download; a download that can't start says why; an Ollama hiccup no longer
+  switches the model (`list_models` returns None when Ollama doesn't answer); `OLLAMA_HOST` is read the way Ollama
+  reads it; memory is rounded up (7.4 GB "usable" is an 8 GB computer); a link to a missing Wikipedia file no
+  longer stops the app; repairing a damaged download needs no second copy's worth of space; a failed save of the
+  download record (Windows) no longer ends the progress loop; JSON saves retry on Windows (`paths.write_json`);
+  `[[Schrödinger's cat]]` displays correctly; Setup says why tool calls couldn't be enabled.
+
+**Not done yet:**
+
+- Score real models on the new search (`devtools/eval.py`, compare with "Scoring"), and save the results.
+- "Make the AI smarter": nothing tried yet. Ideas are in "Research" (DeepSeek's own search template, one worked
+  example of a tool call, Qwen at its own temperature, a bigger context).
+- Tidy `agent.py` (`Session.run` is one 200-line function) and the rest; `zimwiki.py` is done.
+- The app's UI (`wikiai/web/index.html`) restyled with design tokens, as the website has (`docs/tokens.json`).
+  The release zips leave `docs/` out, so the app needs its own tokens file.
+- Bump the version, update this file's "Search" paragraph, LESSONS.md, the READMEs and `docs/assets/versions.js`.
+
 ## What it is
 
 A desktop app for Mac and Windows with two halves:

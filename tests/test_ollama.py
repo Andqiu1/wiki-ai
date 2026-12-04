@@ -174,3 +174,28 @@ def test_models_are_unloaded_when_the_app_closes(fake_ollama):
 def test_release_without_ollama_running_is_harmless():
     ollama._used.add("deepseek-r1:8b")
     assert ollama.release_models(timeout=1) == []
+
+
+@pytest.mark.parametrize("value, url", [
+    (None, "http://127.0.0.1:11434"), ("", "http://127.0.0.1:11434"), ("127.0.0.1", "http://127.0.0.1:11434"),
+    ("0.0.0.0", "http://127.0.0.1:11434"), ("0.0.0.0:8080", "http://127.0.0.1:8080"),
+    ("http://192.168.1.5:11434/", "http://192.168.1.5:11434"), ("localhost:1234", "http://localhost:1234"),
+    ("https://ollama.example", "https://ollama.example:443"), ("[::1]:11434", "http://[::1]:11434"),
+])
+def test_ollama_host_is_read_the_way_ollama_reads_it(value, url):
+    assert ollama.host_url(value) == url
+
+
+def test_memory_is_rounded_up_to_what_the_computer_was_sold_with(monkeypatch):
+    monkeypatch.setattr(ollama.sys, "platform", "linux")
+    for reported, expected in ((7.35, 8), (8.0, 8), (15.6, 16), (16.0, 16)):
+        monkeypatch.setattr(ollama.os, "sysconf", lambda key, r=reported: 4096 if key == "SC_PAGE_SIZE"
+                            else int(r * 2 ** 30 / 4096))
+        assert ollama.total_memory_gb() == expected
+
+
+def test_list_models_says_when_ollama_did_not_answer(monkeypatch):
+    def down(*a, **k):
+        raise requests.ConnectionError("refused")
+    monkeypatch.setattr(ollama.requests, "get", down)
+    assert ollama.list_models() is None and ollama.has_model("deepseek-r1:8b") is False

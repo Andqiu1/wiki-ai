@@ -6,6 +6,7 @@ import re
 import threading
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import unquote
 
 from bs4 import BeautifulSoup
@@ -13,12 +14,15 @@ from libzim.reader import Archive
 from libzim.search import Query, Searcher
 from libzim.suggestion import SuggestionSearcher
 
+from wikiai import search
+
 SKIP_SECTIONS = {
     "references", "notes", "external links", "see also", "further reading",
     "bibliography", "sources", "citations", "footnotes", "notes and references",
     "works cited", "general and cited references", "explanatory notes",
 }
 FLAVOUR_RANK = {"maxi": 3, "nopic": 2, "mini": 1}
+TABLE_ROWS, TABLE_LAST_ROWS = 30, 8  # rows of a table given to the model, and how many of them from its end
 
 
 def norm_ws(s):
@@ -45,38 +49,28 @@ def safe_snippet(s):
     return "".join(p if p in ("<b>", "</b>") else html.escape(html.unescape(p)) for p in parts)
 
 
-# Words a question uses for what an article says another way ("tallest mountain" / "the highest mountain").
-SYNONYMS = {
-    "tallest": ["highest"], "highest": ["tallest"], "tall": ["high", "height"], "high": ["height"],
-    "height": ["tall", "high"], "biggest": ["largest"], "largest": ["biggest"], "big": ["large", "size"],
-    "smallest": ["least"], "longest": ["length"], "long": ["length"], "born": ["birth"], "die": ["death"],
-    "died": ["death"], "invented": ["invention", "inventor"], "invent": ["invention", "inventor"],
-    "discovered": ["discovery"], "discover": ["discovery"], "wrote": ["written", "author"], "write": ["author"],
-    "painted": ["painting", "painter"], "founded": ["founder", "established"], "built": ["construction"],
-    "country": ["state", "nation"], "people": ["population", "inhabitants"], "population": ["inhabitants"],
-    "currency": ["money"], "stand": ["abbreviation", "short"], "capital": ["seat"], "end": ["ended", "ending"],
-    "moon": ["lunar"], "walk": ["step", "walked", "moonwalk"], "sun": ["solar"], "first": ["earliest"],
-}
-QUESTION_WORDS = {"what", "which", "who", "whom", "whose", "when", "where", "why", "how", "the", "and", "was", "were",
-                  "is", "are", "does", "did", "do", "its", "his", "her", "their", "that", "this", "with", "for", "from",
-                  "about", "into", "than", "then", "can", "could", "would", "should", "much", "many", "you", "tell"}
-TITLE_STOPWORDS = {"of", "the", "a", "an", "and", "in", "on", "for", "to", "by", "at", "from", "with", "de", "la"}
-# What a passage answering a question of this kind tends to say.
-QUESTION_CUES = {"why": ["because", "due to", "caused by", "result of", "reason"],
-                 "how": ["by ", "through", "using", "process"]}
 LINK_RE = re.compile(r'<a\s[^>]*href="([^"]+)"', re.I)
 PARA_RE = re.compile(r"(?is)<(p|li|dd)\b[^>]*>(.*?)</\1>")
+FIRST_PARAS_RE = re.compile(r"(?is)<p\b[^>]*>(.*?)</p>")
 INFOBOX_RE = re.compile(r'(?is)<table[^>]*class="[^"]*infobox.*?</table>')
 ROW_RE = re.compile(r"(?is)<tr\b[^>]*>(.*?)</tr>")
+STYLE_SCRIPT_RE = re.compile(r"(?is)<(style|script)[^>]*>.*?</\1>")
+SMALL_TITLE_WORDS = {"of", "the", "a", "an", "and", "in", "on", "for", "to", "by", "at", "de", "la"}
 
 
-def stem(word):
-    word = word.lower()
-    return re.sub(r"(ies|es|s|ing|ed)$", "", word) if len(word) > 4 else word
+class Paragraph(NamedTuple):
+    """A paragraph of an article as the search scores it."""
+    text: str
+    low: str          # lowercased once: it is searched for every term of every query
+    sentences: tuple  # of `low`
+    links: tuple      # paths of the articles it links to
+    position: int     # how far down the article it is (0: the opening paragraph; an infobox row counts as 1)
 
 
-def term_patterns(stems):
-    return [re.compile(r"\b" + re.escape(st)) for st in stems]
+def title_case(text):
+    """ "great pyramid of giza" -> "Great Pyramid of Giza": how Wikipedia capitalises a title typed in lowercase."""
+    words = text.split()
+    return " ".join(w if i and w.lower() in SMALL_TITLE_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words))
 
 
 # ----------------------------------------------------------------------------
@@ -92,6 +86,14 @@ class Wiki:
         self.title = self.meta("Title") or Path(self.path).stem
         self.date = self.meta("Date") or "unknown date"
         self.name = self.meta("Name") or Path(self.path).stem
+        # Caches belong to this file: a new snapshot gets a new Wiki, and the old one's go with it.
+        self.count = lru_cache(maxsize=8192)(self._count)
+        self.exact_title = lru_cache(maxsize=4096)(self._exact_title)
+        self.paragraphs = lru_cache(maxsize=2048)(self._paragraphs)
+        self.sections = lru_cache(maxsize=128)(self._sections)
+        self.is_disambiguation = lru_cache(maxsize=4096)(self._is_disambiguation)
+
+    clean_snippet = staticmethod(clean_snippet)
 
     def meta(self, key):
         try:
@@ -170,119 +172,71 @@ class Wiki:
             res = [(r.path, r.title, r.snippet) for r in s.get_results(start, n)]
         return total, [{"path": p, "title": t, "snippet": sn or ""} for p, t, sn in res]
 
-    def count(self, q):
+    def _count(self, q):
         """About how many articles match a full-text query."""
         if not q.strip() or self.searcher is None:
             return 0
         with self.lock:
             return self.searcher.search(Query().set_query(q)).get_estimated_matches()
 
-    # --- passages: the part of an article that answers a question -------------------
-    @lru_cache(maxsize=4096)
     def word_weight(self, word):
-        """How telling a word is (inverse document frequency): "the" ~0, "kilimanjaro" high."""
-        n = max(self.zim.article_count, 1)
-        return math.log((n + 1) / (self.count(word) + 1))
+        """How telling a word is (inverse document frequency): "the" about 1, "kilimanjaro" about 8."""
+        return math.log((max(self.zim.article_count, 1) + 1) / (self.count(word) + 1))
 
-    def terms(self, words):
-        """[(patterns, weight)] for the distinct stems of these words, each with its synonyms as alternatives."""
-        out, seen = [], set()
-        for w in words:
-            st = stem(w)
-            if len(st) < 2 or st in seen:
-                continue
-            seen.add(st)
-            alts = [st] + [stem(x) for x in SYNONYMS.get(w.lower(), [])]
-            out.append((term_patterns(alts), self.word_weight(w.lower())))
-        return out
+    def lookup_for_model(self, query, n=8, question="", entities=()):
+        """Search results for the model, best first: see wikiai/search.py."""
+        return search.lookup(self, query, n, question, entities)
 
-    @lru_cache(maxsize=1024)
+    # --- an article's text, the quick way (regular expressions, no full parse) ---------
     def _paragraphs(self, path):
-        """An article as (plain-text paragraph, the articles it links to), infobox rows first. Quick: no full parse."""
+        """An article as Paragraphs, infobox rows first."""
         entry = self.entry(path)
         if entry is None:
             return ()
-        h = re.sub(r"(?is)<(style|script)[^>]*>.*?</\1>", " ", self.html_of(entry))
-        out = []
+        h = STYLE_SCRIPT_RE.sub(" ", self.html_of(entry))
+        found = []  # (text, links, position)
         box = INFOBOX_RE.search(h)
         if box:
             rows = [clean_snippet(r) for r in ROW_RE.findall(box.group(0))]
             rows = [r for r in rows if 3 < len(r) < 200]
-            out += [("; ".join(rows[i:i + 4]), ()) for i in range(0, len(rows), 4)]
+            found += [("; ".join(rows[i:i + 4]), (), 1) for i in range(0, len(rows), 4)]
+        position = 0
         for m in PARA_RE.finditer(h):
-            t = clean_snippet(m.group(2))
-            if len(t) > 40 and not t.startswith(("^", "↑")):  # a footnote, not the article's text
+            text = clean_snippet(m.group(2))
+            if len(text) > 40 and not text.startswith(("^", "↑")):  # not a footnote
                 links = tuple(dict.fromkeys(unquote(x).split("#")[0].removeprefix("./")
                                             for x in LINK_RE.findall(m.group(2)) if not x.startswith(("#", "http"))))
-                out.append((t, links))
-            if len(out) >= 400:
+                found.append((text, links, position))
+                position += 1
+            if len(found) >= 400:
                 break
-        return tuple(out)
+        return tuple(Paragraph(text, text.lower(), tuple(search.SENTENCE_RE.split(text.lower())), links, position)
+                     for text, links, position in found)
 
-    def paragraphs(self, path):
-        return tuple(t for t, _ in self._paragraphs(path))
-
-    @staticmethod
-    def score_text(text, terms):
-        low = text.lower()
-        return sum(w for pats, w in terms if any(p.search(low) for p in pats))
-
-    @staticmethod
-    def score_passage(text, terms):
-        """The terms in a paragraph, plus half again for those found together in one sentence (a sentence that
-        says "the tallest building in the world" beats a paragraph that mentions the words far apart)."""
-        sc = Wiki.score_text(text, terms)
-        if sc:
-            sc += 0.5 * max(Wiki.score_text(x, terms) for x in re.split(r"(?<=[.!?;])\s+", text))
-        return sc
-
-    def best_passage(self, path, terms, title="", with_links=False):
-        """(score, passage) of the paragraph that best matches the terms. Words in the title count for every
-        paragraph (an article about Vatican City needn't repeat "Vatican" in the sentence that answers).
-        with_links: (score, passage, the articles that passage links to)."""
-        best = (0.0, "", ())
-        if terms:
-            in_title = [(pats, w) for pats, w in terms if any(p.search(title.lower()) for p in pats)]
-            # a word in the title counts, but less than a passage that says it
-            weighted = [(pats, w * 0.5 if (pats, w) in in_title else w) for pats, w in terms]
-            for i, (para, links) in enumerate(self._paragraphs(path)):
-                sc = self.score_passage(para, weighted)
-                sc += sum(w * 0.5 for pats, w in in_title if not any(p.search(para.lower()) for p in pats))
-                sc -= i * 0.002  # earlier paragraphs win ties
-                if sc > best[0]:
-                    best = (sc, para, links)
-        return best if with_links else best[:2]
-
-    @staticmethod
-    def excerpt(passage, terms, limit=320):
-        """The sentences of a passage that carry the most terms, up to `limit` characters."""
-        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(\"])", passage)
-        if len(passage) <= limit:
-            return passage
-        scored = sorted(range(len(sentences)), key=lambda i: (-Wiki.score_text(sentences[i], terms), i))
-        keep, used = set(), 0
-        for i in scored:
-            if used + len(sentences[i]) > limit and keep:
+    def opening(self, entry, limit=400):
+        """The first words of an article's text."""
+        h = STYLE_SCRIPT_RE.sub(" ", self.html_of(entry))
+        out = ""
+        for m in FIRST_PARAS_RE.finditer(h):
+            out = (out + " " + clean_snippet(m.group(1))).strip()
+            if len(out) >= limit:
                 break
-            keep.add(i)
-            used += len(sentences[i]) + 1
-        text = " ".join(sentences[i] for i in sorted(keep))
-        return text[:limit] + ("..." if len(text) > limit else "")
-
-    # --- article text for the model ----------------------------------------------
-    def html_of(self, entry):
-        return bytes(self.resolve(entry).get_item().content).decode("utf-8", "replace")
+        return out[:limit]
 
     def lead(self, entry, limit=300):
-        h = re.sub(r"(?is)<(style|script)[^>]*>.*?</\1>", " ", self.html_of(entry))
-        for m in re.finditer(r"(?is)<p[^>]*>(.*?)</p>", h):
+        """An article's first real paragraph, as a snippet."""
+        h = STYLE_SCRIPT_RE.sub(" ", self.html_of(entry))
+        for m in FIRST_PARAS_RE.finditer(h):
             text = clean_snippet(m.group(1))
             if len(text) > 40:
                 return text[:limit] + ("..." if len(text) > limit else "")
         return ""
 
-    @lru_cache(maxsize=128)
-    def sections(self, path):
+    # --- article text for the model ----------------------------------------------
+    def html_of(self, entry):
+        return bytes(self.resolve(entry).get_item().content).decode("utf-8", "replace")
+
+    def _sections(self, path):
         """Parse an article into [(level, heading, text)], plus infobox text."""
         entry = self.entry(path)
         soup = BeautifulSoup(self.html_of(entry), "lxml")
@@ -312,8 +266,14 @@ class Wiki:
             t.decompose()
 
         for t in root.find_all("table"):  # other tables become pipe-separated rows
+            trs = t.find_all("tr")
+            if len(trs) > TABLE_ROWS:  # a long table: its top and its bottom ("largest" and "smallest" are both there)
+                trs = trs[:TABLE_ROWS - TABLE_LAST_ROWS] + [None] + trs[-TABLE_LAST_ROWS:]
             rows = []
-            for tr in t.find_all("tr")[:40]:
+            for tr in trs:
+                if tr is None:
+                    rows.append("...")
+                    continue
                 cells = [norm_ws(c.get_text(" ")) for c in tr.find_all(["th", "td"])]
                 if any(cells):
                     rows.append(" | ".join(cells))
@@ -364,30 +324,24 @@ class Wiki:
         bar = "=" * max(2, level)
         return f"{bar} {name} {bar}" + (f"\n{text}" if text else "")
 
-    def is_disambiguation(self, entry):
+    def _is_disambiguation(self, path):
         """A page listing the different meanings of a name ("Capital may refer to: ...")."""
+        entry = self.entry(path)
+        if entry is None:
+            return False
         entry = self.resolve(entry)
         if entry.title.endswith("(disambiguation)"):
             return True
-        secs, _ = self.sections(entry.path)
-        opening = secs[0][2][:400] if secs else ""
-        return bool(re.search(r"\b(may|can|might) (also )?refer to\b|\bis a list of\b", opening))
+        return bool(re.search(r"\b(may|can|might) (also )?refer to\b", self.opening(entry)))
 
     FOCUSED_CHARS = 4500   # an article read for a question: the infobox, the introduction and the sections it's about
     INTRO_CHARS = 2000
 
     @staticmethod
-    def _stem(word):
-        return re.sub(r"(ies|es|s|ing|ed)$", "", word) if len(word) > 4 else word
-
-    def _focus_score(self, name, text, stems):
+    def _focus_score(name, text, patterns):
         """How much a section is about the question's words: a word in the heading counts most."""
         name, text = name.lower(), text.lower()
-        score = 0
-        for st in stems:
-            pat = re.compile(r"\b" + re.escape(st))
-            score += 4 * bool(pat.search(name)) + min(len(pat.findall(text)), 5)
-        return score
+        return sum(4 * bool(pat.search(name)) + min(len(pat.findall(text)), 5) for pat in patterns)
 
     def read_for_model(self, title, section="", read_chars=6000, focus=()):
         """
@@ -425,10 +379,12 @@ class Wiki:
                 body = body[:budget] + "\n[section truncated]"
             return f"{head}\n\n{body}", entry
 
-        title_words = {self._stem(w) for w in re.findall(r"\w+", entry.title.lower())}
-        stems = [st for st in dict.fromkeys(self._stem(w.lower()) for w in focus) if st not in title_words and len(st) > 2]
-        if stems:
-            return self._focused(head, entry, secs, infobox, stems), entry
+        # the question's words that the title doesn't already say: those tell the sections apart
+        in_title = {search.stem(w) for w in search.words_of(entry.title)}
+        words = {search.stem(w): w for w in focus if len(w) > 2 and search.stem(w) not in in_title}
+        if words:
+            patterns = [re.compile(rf"\b(?:{search.word_pattern(w)})\b") for w in words.values()]
+            return self._focused(head, entry, secs, infobox, patterns), entry
 
         parts, used, rest = [head], len(head), []
         if infobox:
@@ -452,7 +408,7 @@ class Wiki:
                          f"section name): " + ", ".join(rest))
         return "\n\n".join(parts), entry
 
-    def _focused(self, head, entry, secs, infobox, stems):
+    def _focused(self, head, entry, secs, infobox, patterns):
         budget = self.FOCUSED_CHARS
         parts, used = [head], len(head)
         if infobox:
@@ -469,11 +425,14 @@ class Wiki:
                 parts.append(intro)
             used += min(len(intro), self.INTRO_CHARS)
         others = [(i, s) for i, s in enumerate(secs) if s[1] != "Introduction"]
-        scored = sorted(((self._focus_score(s[1], s[2], stems), i) for i, s in others), key=lambda x: (-x[0], x[1]))
-        chosen = {}
+        scored = sorted(((self._focus_score(s[1], s[2], patterns), i) for i, s in others), key=lambda x: (-x[0], x[1]))
+        chosen, chosen_matched = {}, False
         for score, i in scored:
-            if score <= 0:
+            # Sections that mention the question's words. When none does, the first ones, up to half the room (a
+            # short article, or a list whose table is the whole point).
+            if score <= 0 and (chosen_matched or used >= budget / 2):
                 break
+            chosen_matched = chosen_matched or score > 0
             lvl, name, text = secs[i]
             block = self.block(lvl, name, text)
             room = budget - used
@@ -496,198 +455,59 @@ class Wiki:
                          f"section name): " + ", ".join(rest))
         return "\n\n".join(parts)
 
-    def exact_title(self, title):
-        """The article with exactly this title (ignoring case), or None."""
-        for cand in dict.fromkeys([title, title[:1].upper() + title[1:], title.title()]):
+    # --- articles by name ---------------------------------------------------------
+    def _exact_title(self, title, fuzzy=True):
+        """
+        The article with exactly this title, however it was capitalised ("eiffel tower", "great pyramid of giza"),
+        or None. `fuzzy` also asks the title index, which finds odd capitalisations ("iPhone") but is slow.
+        """
+        for cand in dict.fromkeys([title, title[:1].upper() + title[1:], title_case(title), title.title()]):
             try:
                 return self.resolve(self.zim.get_entry_by_title(cand))
             except KeyError:
                 pass
-        for hit in self.suggest(title, 5):
+        for hit in self.suggest(title, 5) if fuzzy else []:
             if hit["title"].lower() == title.lower():
                 return self.entry(hit["path"])
         return None
 
     def key_articles(self, q, limit=2):
         """
-        Articles named by part of a query: "Emu" for "emu history Australia", "Ada Lovelace" for "Ada Lovelace
-        Bernoulli". A full-text search often ranks the main article on a subject below pages that merely
-        repeat the words, so these are put at the top of the results. Longer names win; among single words,
-        only the rarest one (the most specific) is used.
+        (name, article) for the articles named by part of a query or question: "Emu" for "emu history Australia",
+        "Great Pyramid of Giza" for "who built the great pyramid of giza". A full-text search often ranks the main article on a subject
+        below pages that merely repeat the words, so the search adds these itself. Longer names win; among single
+        words, only the rarest one (the most specific) is used.
         """
-        words = re.findall(r"[\w'\-]+", q)
+        words = search.words_of(q)
         if len(words) < 2:
             return []  # a one-word query already gets its title matches
         found, used = [], set()
-        for size in (3, 2):
+        for size in (4, 3, 2):
             for i in range(len(words) - size + 1):
-                if size == len(words) or used & set(range(i, i + size)):
+                span = set(range(i, i + size))
+                if size == len(words) or used & span or words[i + size - 1].lower() in SMALL_TITLE_WORDS:
                     continue  # the whole query is handled by the title search; no overlapping names
-                e = self.exact_title(" ".join(words[i:i + size]))
+                name = " ".join(words[i:i + size])
+                e = self.exact_title(name, False)
                 if e is not None:
-                    found.append(e)
-                    used |= set(range(i, i + size))
+                    found.append((name, e))
+                    used |= span
         # The rarest word is the query's most specific one ("emu", not "history"): use it if an article has that name.
         singles = [(self.count(w), i, w) for i, w in enumerate(words) if len(w) >= 3]
         if singles:
             _, i, rarest = min(singles)
-            e = self.exact_title(rarest) if i not in used else None
+            e = (self.exact_title(rarest) or self.exact_title(search.singular(rarest))) if i not in used else None
             if e is not None:
-                found.append(e)
+                found.append((rarest, e))
         return found[:limit]
-
-    def lookup_for_model(self, q, n=8, names="", entities=()):
-        """
-        What the model gets back from search_wikipedia, best first. Candidates: title matches for the whole query,
-        articles named by part of it (or by `names`, the question's own wording), full-text hits for the query and
-        for its most telling pairs of words, and the articles linked from the best-matching passages of those
-        (Wikipedia's own full-text ranking prefers titles that repeat the words: "Red Planet Hotels" for "red
-        planet", lists of mountains for "tallest mountain africa"). Each is scored by its best passage, and that
-        passage is its snippet, like a web search, so the answer is often right there. "via" says how it was
-        found ("title", "name", "text" or "link"); "score" how well it matched. `entities` are the names the question
-        is about (capitalised in it: "Ada Lovelace", "Emu War"): their own articles get a head start.
-        """
-        words = re.findall(r"[\w'\-]+", q)
-        terms = self.terms(words)
-        if not terms:
-            return self._lookup(q, n)
-        # The question's other words count too, at half weight: a search for "person walk moon" made for "Who was
-        # the first person to walk on the Moon?" should still prefer the passage that says "first".
-        have = {stem(w) for w in words}
-        extra = [w for w in re.findall(r"[\w'\-]+", names.lower())
-                 if w not in QUESTION_WORDS and len(w) > 2 and stem(w) not in have]
-        terms += [(pats, w * 0.5) for pats, w in self.terms(extra) if w > 1.0]
-        cue = QUESTION_CUES.get((re.findall(r"[a-z]+", names.lower()) or [""])[0])
-        if cue:  # "why ...?" is answered by a passage that says "because"
-            terms.append((term_patterns(cue), 3.0))
-        pool = {}
-
-        def add(entry, via, snippet=""):
-            if entry is None:
-                return
-            e = self.resolve(entry)
-            if e.path in pool or e.path.startswith("-/") or not e.title:
-                return
-            pool[e.path] = {"title": e.title, "path": e.path, "snippet": snippet, "via": via}
-
-        for hit in self._lookup(q, n):
-            add(self.entry(hit["path"]), hit["via"], hit["snippet"])
-        for e in self.key_articles(names, limit=3) if names else []:
-            add(e, "name")
-        for w in dict.fromkeys(words):  # each word's own article ("Gold" for "chemical symbol gold atomic")
-            if len(w) > 2:
-                add(self.exact_title(w), "word")
-        entity_bonus, entity_names = {}, []
-        for name in entities:
-            e = self.exact_title(name)
-            if e is not None and self.is_disambiguation(e):
-                # a page of meanings ("Red Planet may refer to: Mars, ..."): the first meaning is usually the main one
-                first = next((link for _, links in self._paragraphs(self.resolve(e).path) for link in links), None)
-                e = self.entry(first) if first else None
-            if e is not None:
-                add(e, "name")
-                # "Ada Lovelace" is what the question is about; "Earth" in "how long does sunlight take to reach
-                # Earth?" only sets the scene: the more distinctive the name, the bigger the head start
-                weight = sum(self.word_weight(w.lower()) for w in re.findall(r"[\w'\-]+", name)
-                             if w.lower() not in TITLE_STOPWORDS)
-                entity_bonus[self.resolve(e).path] = min(8.0, 0.6 * weight)
-                entity_names.append((name.lower(), min(8.0, 0.6 * weight)))
-        top = [w for w, _ in sorted(((w, self.word_weight(w.lower())) for w in dict.fromkeys(words)
-                                     if len(w) > 2), key=lambda x: -x[1])][:4]
-        for a in range(len(top)):
-            for b in range(a + 1, len(top)):
-                for r in self.fulltext(f"{top[a]} {top[b]}", 4)[1]:
-                    add(self.entry(r["path"]), "part", clean_snippet(r["snippet"])[:250])
-
-        stems = {stem(w) for w in words} | {stem(x) for w in words for x in SYNONYMS.get(w.lower(), [])}
-
-        query_weight = sum(w for _, w in terms[:len(self.terms(words))]) or 1.0
-
-        def score(hit):
-            sc, passage, links = self.best_passage(hit["path"], terms, hit["title"], with_links=True)
-            # how much of the query the passage (with the title) covers: the app reads a result only if it's real
-            covered = sum(w for pats, w in terms[:len(self.terms(words))]
-                          if any(p.search((passage + " " + hit["title"]).lower()) for p in pats))
-            hit["match"] = covered / query_weight
-            if sc <= 0:
-                hit["score"], hit["passage"], hit["links"] = 0.0, "", ()
-                return 0.0
-            # Among articles whose passages match equally, prefer the one the question is about (its title is
-            # made of the question's words) and a substantial article over a stub or a list.
-            title_words = [t for t in re.findall(r"[\w'\-]+", re.sub(r"\s*\(.*\)$", "", hit["title"]).lower())
-                           if t not in TITLE_STOPWORDS]
-            if title_words:
-                hits = sum(stem(t) in stems for t in title_words)
-                sc += 3 * hits / len(title_words) + max(0, hits - 1)  # "History of the Internet" over "Internet"
-                if len(have) > 1 and all(st in {stem(t) for t in title_words} for st in have):
-                    sc += 3  # every word of the query is in the title
-            sc += min(4.0, math.log2(1 + len(self._paragraphs(hit["path"])) / 10))
-            if hit["via"] == "name":
-                sc += 2
-            # the article about a name in the question, or one more specific about it ("History of the Internet")
-            sc += entity_bonus.get(hit["path"]) or max(
-                (b for name, b in entity_names if re.search(r"\b" + re.escape(name) + r"\b", hit["title"].lower())
-                 and not re.search(r"\(", hit["title"])), default=0.0)
-            if hit["title"].startswith("List of"):
-                sc *= 0.8  # a main article answers better than a list
-            if re.search(r"\((disambiguation|name|surname|given name|first name)\)$", hit["title"]):
-                sc *= 0.5  # a page of meanings or of people with that name
-            if re.search(r"\b(may|can) (also )?refer to\b", passage[:200]):
-                sc *= 0.5
-            hit["score"], hit["passage"], hit["links"] = sc, passage, links
-            return sc
-
-        ranked = sorted(pool.values(), key=lambda h: -score(h))
-        for h in ranked[:6]:  # one hop: what the best passages point to
-            for link in h["links"][:5]:
-                before = len(pool)
-                add(self.entry(link), "link")
-                if len(pool) > before:
-                    score(list(pool.values())[-1])
-        ranked = sorted(pool.values(), key=lambda h: -h["score"])[:n]
-        best = max((w for _, w in terms), default=0)
-        for h in ranked:
-            if h["passage"] and h["score"] >= best * 0.99:
-                h["snippet"] = self.excerpt(h["passage"], terms)
-            elif not h["snippet"]:
-                h["snippet"] = self.lead(self.entry(h["path"]), 250)
-            del h["passage"], h["links"]
-            h.setdefault("match", 0.0)
-        return ranked
-
-    def _lookup(self, q, n=8):
-        out, seen = [], set()
-        for hit in self.suggest(q, 3):
-            if hit["path"] in seen:
-                continue
-            seen.add(hit["path"])
-            e = self.entry(hit["path"])
-            out.append({"title": hit["title"], "path": hit["path"], "snippet": self.lead(e, 250), "via": "title"})
-        for e in self.key_articles(q):
-            if e.path not in seen:
-                seen.add(e.path)
-                out.append({"title": e.title, "path": e.path, "snippet": self.lead(e, 250), "via": "name"})
-        _, ft = self.fulltext(q, n)
-        for r in ft:
-            if len(out) >= n:
-                break
-            e = self.entry(r["path"])
-            if e is None:
-                continue
-            e = self.resolve(e)
-            if e.path in seen:
-                continue
-            seen.add(e.path)
-            out.append({"title": e.title, "path": e.path, "snippet": clean_snippet(r["snippet"])[:250], "via": "text"})
-        return out
 
 
 def find_newest_zim(folder):
     """Pick the newest wikipedia_en_*_YYYY-MM.zim (maxi preferred over nopic over mini)."""
     best, best_key = None, None
     for f in Path(folder).expanduser().glob("*.zim"):
-        if Path(str(f) + ".aria2").exists():
-            continue  # still downloading
+        if Path(str(f) + ".aria2").exists() or not f.exists():
+            continue  # still downloading, or a link to a drive that isn't there
         m = re.match(r"wikipedia_en_(.*?)_?(maxi|nopic|mini)?_(\d{4}-\d{2})\.zim$", f.name)
         if m:
             is_all = m.group(1) == "all"

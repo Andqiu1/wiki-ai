@@ -1,25 +1,24 @@
 """The local web server behind the app window: setup, Wikipedia pages, search, and questions."""
 
+import datetime as dt
 import html
 import json
 import logging
+import re
 import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from flask import Flask, Response, jsonify, redirect, request, send_file, stream_with_context
-
-import datetime as dt
-import re
-import time
 
 from wikiai import __version__, chats, install, kiwix, ollama
 from wikiai.agent import Session
 from wikiai.home import build_home
 from wikiai.paths import EDITION, PACKAGE_DIR, load_settings, save_settings
-from wikiai.zimwiki import Wiki, find_newest_zim
+from wikiai.zimwiki import Wiki, find_newest_zim, safe_snippet
 
 log = logging.getLogger("wikiai.server")
 
@@ -35,12 +34,45 @@ OLLAMA_INSTALL = install.OllamaInstall()
 MEMORY_GB = ollama.total_memory_gb()
 
 
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+@app.before_request
+def only_this_computer():
+    """
+    The app's window is the only thing meant to talk to this server. A web page open in the user's browser could
+    otherwise post to http://127.0.0.1:8765 (starting a 120 GB download, say) or, with DNS rebinding, read the
+    saved chats: so the address asked for must be this computer's, and so must the page that is asking.
+    """
+    origin = request.headers.get("Origin")
+    if urlsplit("//" + request.host).hostname not in LOCAL_HOSTS or (
+            origin and urlsplit(origin).hostname not in LOCAL_HOSTS):
+        return jsonify(error="Wiki AI only answers its own window."), 403
+    return None
+
+
+def body():
+    """The request's JSON object ({} when it isn't one)."""
+    data = request.get_json(force=True, silent=True)
+    return data if isinstance(data, dict) else {}
+
+
+def text_field(data, key):
+    """A string field of a request, stripped ("" when it's missing or not a string)."""
+    value = data.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
 # ---------------------------------------------------------------------------
 # State helpers
 # ---------------------------------------------------------------------------
 def load_wiki(force=False):
     settings = load_settings()
-    newest = find_newest_zim(settings["zim_dir"])
+    try:
+        newest = find_newest_zim(settings["zim_dir"])
+    except OSError:
+        log.exception("could not look in %s", settings["zim_dir"])
+        newest = None
     with STATE_LOCK:
         if newest is None:
             STATE["wiki"], STATE["wiki_path"] = None, None
@@ -175,28 +207,28 @@ def api_info():
 def setup_status():
     settings = load_settings()
     ost = ollama.status()
-    models = ollama.list_models() if ost["running"] else []
-    bases = [m for m in models if "-wiki:" not in m]
-    if ost["running"]:
+    models = ollama.list_models() if ost["running"] else None
+    known = models is not None  # Ollama answered: an empty list then really means no models
+    bases = [m for m in models or [] if "-wiki:" not in m]
+    if known:
         adopt_existing_model(bases)
         settings = load_settings()
     base = settings["base_model"]
-    if ost["running"] and not settings.get("model_chosen") and not ollama.has_model(base):
+    if known and not settings.get("model_chosen") and not ollama.has_model(base, models):
         # Nothing picked and nothing to use yet (a fresh install): start from the model suggested for this computer.
         pick = next((o["name"] for o in ollama.model_options(bases, MEMORY_GB) if o["suggested"]), None)
         if pick and pick != base:
             settings = save_settings(base_model=pick)
             base = pick
     pull = PULL.snapshot()
-    model_present = ost["running"] and ollama.has_model(base)
-    tm = None
+    model_present = known and ollama.has_model(base, models)
+    tm, model_error = None, None
     if model_present and ost["version_ok"]:
         try:
             tm = tool_model(base)
         except Exception as e:
             log.exception("tool model setup failed")
-            tm = None
-            pull = dict(pull, error=f"Couldn't enable tool calls: {e}")
+            model_error = f"Couldn't enable tool calls: {e}"
     w = wiki()
     cached_latest = kiwix._latest_cache.get(settings["flavour"])
     latest = cached_latest[1] if cached_latest else None
@@ -208,7 +240,7 @@ def setup_status():
         ollama=dict(ost, install=OLLAMA_INSTALL.snapshot(), can_install=sys.platform in ("darwin", "win32")),
         model={"base": base, "present": bool(model_present), "installed": bases, "memory": MEMORY_GB,
                "options": ollama.model_options(bases, MEMORY_GB),
-               "using": tm[0] if tm else None, "tools": tm[1] if tm else None, "pull": pull},
+               "using": tm[0] if tm else None, "tools": tm[1] if tm else None, "pull": pull, "error": model_error},
         wiki={"dir": settings["zim_dir"], "flavour": settings["flavour"], "flavours": kiwix.FLAVOURS,
               "current": current, "current_date": w.date if w else None,
               "local": kiwix.local_files(settings["zim_dir"]), "latest": latest,
@@ -236,8 +268,8 @@ def setup_install_ollama():
 
 @app.post("/api/setup/model")
 def setup_model():
-    data = request.get_json(force=True) or {}
-    base = (data.get("base") or "").strip()
+    data = body()
+    base = text_field(data, "base")
     if not base:
         return jsonify(error="no model"), 400
     if ollama.has_model(base):
@@ -252,8 +284,10 @@ def setup_model():
 
 @app.post("/api/setup/wiki/check")
 def setup_wiki_check():
-    data = request.get_json(force=True) or {}
+    data = body()
     flavour = data.get("flavour") or load_settings()["flavour"]
+    if not isinstance(flavour, str) or flavour not in kiwix.FLAVOURS:
+        return jsonify(error="That isn't a Wikipedia edition."), 400
     save_settings(flavour=flavour)
     try:
         return jsonify(latest=kiwix.latest(flavour, refresh=bool(data.get("refresh"))))
@@ -283,8 +317,11 @@ def setup_wiki_download():
             info = kiwix.file_info(parts[-1]) if parts else kiwix.latest(settings["flavour"])
     except Exception as e:
         return jsonify(error=_kiwix_error(e), offline=kiwix.is_connection_error(e)), 502
-    DOWNLOAD.start(info, settings["zim_dir"], verify=settings.get("verify_download", True),
-                   on_complete=lambda dest: load_wiki())
+    try:
+        DOWNLOAD.start(info, settings["zim_dir"], verify=settings.get("verify_download", True),
+                       on_complete=lambda dest: load_wiki())
+    except OSError as e:  # the folder can't be made or written to (a drive that was unplugged, say)
+        return jsonify(error=f"The download could not start: {e}"), 500
     return jsonify(ok=True)
 
 
@@ -296,13 +333,15 @@ def setup_wiki_pause():
 
 @app.post("/api/setup/folder")
 def setup_folder():
-    folder = (request.get_json(force=True).get("zim_dir") or "").strip()
+    folder = text_field(body(), "zim_dir")
     if not folder:
         return jsonify(error="no folder"), 400
-    p = Path(folder).expanduser()
+    if DOWNLOAD.running():  # the download would finish in the old folder, where the app no longer looks
+        return jsonify(error="Wikipedia is downloading into the current folder. Pause it before changing folders."), 409
     try:
+        p = Path(folder).expanduser()
         p.mkdir(parents=True, exist_ok=True)
-    except OSError as e:
+    except (OSError, RuntimeError) as e:  # RuntimeError: "~nosuchuser"
         return jsonify(error=str(e)), 400
     save_settings(zim_dir=str(p), folder_chosen=True)
     load_wiki(force=True)
@@ -317,7 +356,7 @@ def setup_reload():
 
 @app.post("/api/open-external")
 def open_external():
-    url = (request.get_json(force=True).get("url") or "")
+    url = text_field(body(), "url")
     if url.startswith(("http://", "https://")):
         webbrowser.open(url)
         return jsonify(ok=True)
@@ -340,9 +379,8 @@ def api_search():
     w = wiki()
     if w is None:
         return not_ready()
-    from wikiai.zimwiki import safe_snippet
     try:
-        start = max(0, int(request.args.get("start", 0)))
+        start = min(max(0, int(request.args.get("start", 0))), 100_000)
     except ValueError:
         start = 0
     total, res = w.fulltext(request.args.get("q", ""), 25, start)
@@ -438,7 +476,7 @@ def chats_get(chat_id):
 @app.patch("/api/chats/<chat_id>")
 def chats_rename(chat_id):
     try:
-        c = chats.rename(chat_id, (request.get_json(force=True) or {}).get("title", ""))
+        c = chats.rename(chat_id, text_field(body(), "title"))
         return jsonify(id=c["id"], title=c["title"])
     except KeyError:
         return jsonify(error="not found"), 404
@@ -461,20 +499,20 @@ def api_ask():
     w = wiki()
     if w is None:
         return not_ready()
-    data = request.get_json(force=True)
-    question = (data.get("question") or "").strip()
+    data = body()
+    question = text_field(data, "question")
     if not question:
         return jsonify(error="empty question"), 400
     settings = load_settings()
-    base = data.get("model") or settings["base_model"]
+    base = text_field(data, "model") or settings["base_model"]
     chat = None
-    if data.get("chat_id"):
+    if text_field(data, "chat_id"):
         try:
-            chat = chats.load(data["chat_id"])
+            chat = chats.load(text_field(data, "chat_id"))
         except KeyError:
             chat = None
     history = chats.history_for_model(chat) if chat else []
-    page = data.get("page")
+    page = text_field(data, "page") or None
     auto = data.get("auto", True) is not False
 
     def run_session():

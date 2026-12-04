@@ -8,7 +8,7 @@ import time
 import uuid
 
 from wikiai import prompts
-from wikiai.paths import app_data_dir
+from wikiai.paths import app_data_dir, write_json
 
 _lock = threading.Lock()
 
@@ -26,10 +26,7 @@ def _path(chat_id):
 
 
 def _write(chat):
-    p = _path(chat["id"])
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(chat, ensure_ascii=False), "utf-8")
-    os.replace(tmp, p)
+    write_json(_path(chat["id"]), chat, ensure_ascii=False)
 
 
 def make_title(question):

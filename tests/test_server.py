@@ -167,7 +167,7 @@ def test_the_app_window_uses_nothing_from_the_internet():
 
 def test_picking_a_model_that_isnt_downloaded_downloads_nothing(app, monkeypatch):
     started = []
-    monkeypatch.setattr(ollama, "has_model", lambda name: name == "deepseek-r1:8b")
+    monkeypatch.setattr(ollama, "has_model", lambda name, models=None: name == "deepseek-r1:8b")
     monkeypatch.setattr(server.PULL, "start", started.append)
     r = app.post("/api/setup/model", json={"base": "deepseek-r1:14b", "download": False})
     assert r.status_code == 409 and not started
@@ -195,7 +195,7 @@ def test_model_options_say_what_fits_this_computer():
 def _status_with(monkeypatch, models, memory):
     monkeypatch.setattr(ollama, "version", lambda: "0.40.16")
     monkeypatch.setattr(ollama, "list_models", lambda: list(models))
-    monkeypatch.setattr(ollama, "has_model", lambda name: name in models)
+    monkeypatch.setattr(ollama, "has_model", lambda name, _models=None: name in models)
     monkeypatch.setattr(server, "MEMORY_GB", memory)
 
 
@@ -217,3 +217,89 @@ def test_a_model_already_in_use_or_picked_is_kept(app, monkeypatch):
     _status_with(monkeypatch, [], 16)
     app.get("/api/setup/status")
     assert load_settings()["base_model"] == "deepseek-r1:14b"
+
+
+# ----------------------------------------------------------------------------------------------
+# Found by a review on 2026-12-04
+# ----------------------------------------------------------------------------------------------
+def test_a_web_page_cannot_drive_the_app(app, monkeypatch):
+    started = []
+    monkeypatch.setattr(server.PULL, "start", started.append)
+    # a page on another site posting to this computer, and a request for this server under another name
+    r = app.post("/api/setup/model", data='{"base": "llama3:8b"}', content_type="text/plain",
+                 headers={"Origin": "https://evil.example"})
+    assert r.status_code == 403 and not started and load_settings()["base_model"] == R1
+    assert app.get("/api/chats", headers={"Host": "evil.example:8765"}).status_code == 403
+    # the app's own window
+    assert app.get("/api/chats", headers={"Host": "127.0.0.1:8765", "Origin": "http://127.0.0.1:8765"}).status_code == 200
+
+
+@pytest.mark.parametrize("method, url, payload", [
+    ("post", "/api/ask", []), ("post", "/api/ask", {"question": 5}), ("post", "/api/setup/model", {"base": 5}),
+    ("post", "/api/setup/folder", None), ("post", "/api/setup/folder", {"zim_dir": "~nosuchuser-wikiai/x"}),
+    ("post", "/api/setup/wiki/check", {"flavour": ["maxi"]}), ("post", "/api/open-external", {"url": 7}),
+])
+def test_odd_requests_get_a_plain_refusal_not_a_crash(app, method, url, payload):
+    r = getattr(app, method)(url, json=payload)
+    assert r.status_code == 400 and r.get_json()["error"]
+
+
+def test_a_bad_edition_is_not_saved(app):
+    before = load_settings()["flavour"]
+    app.post("/api/setup/wiki/check", json={"flavour": "huge"})
+    assert load_settings()["flavour"] == before
+    assert app.get("/api/setup/status").status_code == 200
+
+
+def test_search_with_an_absurd_start_still_answers(app):
+    assert app.get("/api/search?q=emu&start=99999999999999999999").status_code == 200
+
+
+def test_renaming_a_chat_with_no_title_is_refused_politely(app, fake_model):
+    fake_model(stream("Hello."))
+    chat_id = ask(app, "Hi there")[0]["id"]
+    assert app.patch(f"/api/chats/{chat_id}", json={"title": None}).status_code == 200
+
+
+def test_the_folder_cannot_change_while_wikipedia_downloads(app, monkeypatch, tmp_path):
+    monkeypatch.setattr(server.DOWNLOAD, "running", lambda: True)
+    before = load_settings()["zim_dir"]
+    r = app.post("/api/setup/folder", json={"zim_dir": str(tmp_path / "elsewhere")})
+    assert r.status_code == 409 and load_settings()["zim_dir"] == before
+
+
+def test_a_download_that_cannot_start_says_why(app, monkeypatch):
+    monkeypatch.setattr(server.kiwix, "latest", lambda flavour: {"name": "wikipedia_en_all_mini_2026-09.zim"})
+
+    def no_folder(*a, **k):
+        raise OSError("No such device")
+    monkeypatch.setattr(server.DOWNLOAD, "start", no_folder)
+    r = app.post("/api/setup/wiki/download", json={})
+    assert r.status_code == 500 and "No such device" in r.get_json()["error"]
+
+
+def test_ollama_not_answering_for_a_moment_does_not_switch_the_model(app, monkeypatch):
+    save_settings(base_model="deepseek-r1:14b", model_chosen=False)  # adopted from an earlier setup
+    monkeypatch.setattr(ollama, "version", lambda: "0.40.16")
+    monkeypatch.setattr(ollama, "list_models", lambda: None)  # /api/tags failed this once
+    monkeypatch.setattr(server, "MEMORY_GB", 16)
+    status = app.get("/api/setup/status").get_json()
+    assert load_settings()["base_model"] == "deepseek-r1:14b" and not status["model"]["present"]
+
+
+def test_why_tool_calls_could_not_be_enabled_is_reported(app, monkeypatch):
+    _status_with(monkeypatch, [R1], 16)
+
+    def broken(base):
+        raise RuntimeError("timed out")
+    monkeypatch.setattr(server, "tool_model", broken)
+    assert "timed out" in app.get("/api/setup/status").get_json()["model"]["error"]
+
+
+def test_a_link_to_a_missing_wikipedia_file_does_not_stop_the_app(app, tmp_path):
+    folder = tmp_path / "linked"
+    folder.mkdir()
+    (folder / "wikipedia_en_all_maxi_2026-08.zim").symlink_to(tmp_path / "unplugged-drive" / "wikipedia.zim")
+    save_settings(zim_dir=str(folder))
+    assert server.load_wiki(force=True) is None
+    assert app.get("/api/setup/status").get_json()["wiki"]["local"] == []

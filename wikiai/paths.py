@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 APP_NAME = "WikiAI"
@@ -57,10 +58,29 @@ def settings_path() -> Path:
     return app_data_dir() / "settings.json"
 
 
+def write_json(path: Path, data, **dumps_options):
+    """
+    Save JSON so that a reader never sees half a file: write a temporary file, then put it in place. Windows
+    refuses the swap while another thread has the file open for reading, so it is tried a few times.
+    """
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, **dumps_options), "utf-8")
+    for attempt in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
 def load_settings() -> dict:
     s = dict(DEFAULTS)
     try:
-        s.update(json.loads(settings_path().read_text("utf-8")))
+        saved = json.loads(settings_path().read_text("utf-8"))
+        if isinstance(saved, dict):
+            s.update(saved)
     except (OSError, ValueError):
         pass
     return s
@@ -70,7 +90,5 @@ def save_settings(**changes) -> dict:
     with _lock:
         s = load_settings()
         s.update({k: v for k, v in changes.items() if k in DEFAULTS})
-        tmp = settings_path().with_suffix(".tmp")
-        tmp.write_text(json.dumps(s, indent=2), "utf-8")
-        os.replace(tmp, settings_path())
+        write_json(settings_path(), s, indent=2)
         return s

@@ -1,0 +1,478 @@
+{
+ "about": "A second set of questions for devtools/retrieval_check.py only (no model is scored on these): does the app's own lookup put the answer in front of the model? Kept apart from eval_questions.json so that search changes tuned on one set can be checked on the other. Same format: 'must' is a list of facts, each a regular expression or a list of them (any counts). Written for the English Wikipedia snapshots of 2026.",
+ "questions": [
+  {
+   "id": "mona-lisa",
+   "kind": "fact",
+   "q": "Who painted the Mona Lisa?",
+   "must": [
+    "Leonardo"
+   ]
+  },
+  {
+   "id": "canada-capital",
+   "kind": "place",
+   "q": "What is the capital of Canada?",
+   "must": [
+    "Ottawa"
+   ]
+  },
+  {
+   "id": "berlin-wall",
+   "kind": "date",
+   "q": "When did the Berlin Wall fall?",
+   "must": [
+    "1989"
+   ]
+  },
+  {
+   "id": "1984",
+   "kind": "fact",
+   "q": "Who wrote the novel Nineteen Eighty-Four?",
+   "must": [
+    "Orwell"
+   ]
+  },
+  {
+   "id": "magna-carta",
+   "kind": "date",
+   "q": "When was the Magna Carta signed?",
+   "must": [
+    "1215"
+   ]
+  },
+  {
+   "id": "printing-press",
+   "kind": "fact",
+   "q": "Who invented the printing press?",
+   "must": [
+    "Gutenberg"
+   ]
+  },
+  {
+   "id": "washington",
+   "kind": "fact",
+   "q": "Who was the first President of the United States?",
+   "must": [
+    "Washington"
+   ]
+  },
+  {
+   "id": "brazil-language",
+   "kind": "fact",
+   "q": "What language is spoken in Brazil?",
+   "must": [
+    "Portuguese"
+   ]
+  },
+  {
+   "id": "chernobyl",
+   "kind": "date",
+   "q": "When did the Chernobyl disaster happen?",
+   "must": [
+    "1986"
+   ]
+  },
+  {
+   "id": "vivaldi",
+   "kind": "fact",
+   "q": "Who composed The Four Seasons?",
+   "must": [
+    "Vivaldi"
+   ]
+  },
+  {
+   "id": "salk",
+   "kind": "fact",
+   "q": "Who developed the first polio vaccine?",
+   "must": [
+    "Salk"
+   ]
+  },
+  {
+   "id": "kazakhstan",
+   "kind": "place",
+   "q": "What is the capital of Kazakhstan?",
+   "must": [
+    "Astana"
+   ]
+  },
+  {
+   "id": "french-revolution",
+   "kind": "date",
+   "q": "What year did the French Revolution begin?",
+   "must": [
+    "1789"
+   ]
+  },
+  {
+   "id": "jaws",
+   "kind": "fact",
+   "q": "Who directed the film Jaws?",
+   "must": [
+    "Spielberg"
+   ]
+  },
+  {
+   "id": "microsoft",
+   "kind": "fact",
+   "q": "Who founded Microsoft?",
+   "must": [
+    "Gates"
+   ]
+  },
+  {
+   "id": "origin-species",
+   "kind": "fact",
+   "q": "Who is the author of On the Origin of Species?",
+   "must": [
+    "Darwin"
+   ]
+  },
+  {
+   "id": "olympics-1936",
+   "kind": "place",
+   "q": "In which city were the 1936 Summer Olympics held?",
+   "must": [
+    "Berlin"
+   ]
+  },
+  {
+   "id": "http",
+   "kind": "definition",
+   "q": "What does HTTP stand for?",
+   "must": [
+    [
+     "Hypertext Transfer Protocol",
+     "HyperText Transfer Protocol"
+    ]
+   ]
+  },
+  {
+   "id": "booth",
+   "kind": "fact",
+   "q": "Who shot Abraham Lincoln?",
+   "must": [
+    "Booth"
+   ]
+  },
+  {
+   "id": "great-wall",
+   "kind": "number",
+   "q": "How long is the Great Wall of China?",
+   "must": [
+    [
+     "21,?196",
+     "8,?850",
+     "13,?171"
+    ]
+   ]
+  },
+  {
+   "id": "moon-distance",
+   "kind": "number",
+   "q": "How far is the Moon from Earth?",
+   "must": [
+    [
+     "38[0-9],?[0-9]{3}",
+     "23[0-9],?[0-9]{3}"
+    ]
+   ]
+  },
+  {
+   "id": "titanic-wreck",
+   "kind": "date",
+   "q": "When was the wreck of the Titanic found?",
+   "must": [
+    "1985"
+   ]
+  },
+  {
+   "id": "pacific",
+   "kind": "not named",
+   "q": "What is the largest ocean on Earth?",
+   "must": [
+    "Pacific"
+   ]
+  },
+  {
+   "id": "tereshkova",
+   "kind": "not named",
+   "q": "Who was the first woman in space?",
+   "must": [
+    "Tereshkova"
+   ]
+  },
+  {
+   "id": "bones",
+   "kind": "number, not named",
+   "q": "How many bones are in the adult human body?",
+   "must": [
+    "206"
+   ]
+  },
+  {
+   "id": "amazon",
+   "kind": "not named",
+   "q": "What is the longest river in South America?",
+   "must": [
+    "Amazon"
+   ]
+  },
+  {
+   "id": "desert",
+   "kind": "not named",
+   "q": "What is the largest desert in the world?",
+   "must": [
+    [
+     "Antarctic",
+     "Sahara"
+    ]
+   ]
+  },
+  {
+   "id": "deepest",
+   "kind": "not named",
+   "q": "What is the deepest point in the ocean?",
+   "must": [
+    [
+     "Challenger Deep",
+     "Mariana"
+    ]
+   ]
+  },
+  {
+   "id": "gold-79",
+   "kind": "not named",
+   "q": "Which element has the atomic number 79?",
+   "must": [
+    [
+     "\\bgold\\b",
+     "\\bAu\\b"
+    ]
+   ]
+  },
+  {
+   "id": "angel-falls",
+   "kind": "not named",
+   "q": "What is the tallest waterfall in the world?",
+   "must": [
+    "Angel Falls"
+   ]
+  },
+  {
+   "id": "most-moons",
+   "kind": "not named",
+   "q": "Which planet has the most moons?",
+   "must": [
+    "Saturn"
+   ]
+  },
+  {
+   "id": "churchill",
+   "kind": "not named",
+   "q": "Who was the British prime minister during most of World War II?",
+   "must": [
+    "Churchill"
+   ]
+  },
+  {
+   "id": "stapes",
+   "kind": "not named",
+   "q": "What is the smallest bone in the human body?",
+   "must": [
+    "stapes"
+   ]
+  },
+  {
+   "id": "diamond",
+   "kind": "not named",
+   "q": "What is the hardest natural substance?",
+   "must": [
+    "diamond"
+   ]
+  },
+  {
+   "id": "titan",
+   "kind": "not named",
+   "q": "What is the largest moon of Saturn?",
+   "must": [
+    "Titan"
+   ]
+  },
+  {
+   "id": "unicorn",
+   "kind": "not named",
+   "q": "What is the national animal of Scotland?",
+   "must": [
+    "unicorn"
+   ]
+  },
+  {
+   "id": "time-zones",
+   "kind": "not named",
+   "q": "Which country has the most time zones?",
+   "must": [
+    "France"
+   ]
+  },
+  {
+   "id": "kelvin",
+   "kind": "number",
+   "q": "What is the freezing point of water in kelvin?",
+   "must": [
+    "273"
+   ]
+  },
+  {
+   "id": "sound",
+   "kind": "number",
+   "q": "What is the speed of sound in air?",
+   "must": [
+    [
+     "34[0-9]",
+     "33[0-9]",
+     "76[0-9]",
+     "1,?12[0-9]"
+    ]
+   ]
+  },
+  {
+   "id": "lc-ww1",
+   "kind": "lowercase",
+   "q": "when did world war 1 start",
+   "must": [
+    "1914"
+   ]
+  },
+  {
+   "id": "lc-eiffel",
+   "kind": "lowercase",
+   "q": "how tall is the eiffel tower",
+   "must": [
+    [
+     "3[0-3][0-9](\\.[0-9]+)? ?(m|metres|meters)",
+     "1,?0[0-9]{2} ?(ft|feet)"
+    ]
+   ]
+  },
+  {
+   "id": "lc-nz",
+   "kind": "lowercase",
+   "q": "capital of new zealand",
+   "must": [
+    "Wellington"
+   ]
+  },
+  {
+   "id": "lc-einstein",
+   "kind": "lowercase",
+   "q": "who is albert einstein",
+   "must": [
+    [
+     "physicist",
+     "relativity"
+    ]
+   ]
+  },
+  {
+   "id": "lc-mona",
+   "kind": "lowercase",
+   "q": "mona lisa painter",
+   "must": [
+    "Leonardo"
+   ]
+  },
+  {
+   "id": "lc-canada",
+   "kind": "lowercase",
+   "q": "population of canada",
+   "must": [
+    [
+     "4[0-2](\\.[0-9])? million",
+     "4[0-2],[0-9]{3},[0-9]{3}"
+    ]
+   ]
+  },
+  {
+   "id": "lc-shakespeare",
+   "kind": "lowercase",
+   "q": "where was william shakespeare born",
+   "must": [
+    "Stratford"
+   ]
+  },
+  {
+   "id": "lc-pyramids",
+   "kind": "lowercase",
+   "q": "who built the great pyramid of giza",
+   "must": [
+    "Khufu"
+   ]
+  },
+  {
+   "id": "leaves",
+   "kind": "explanation",
+   "q": "Why do leaves change color in autumn?",
+   "must": [
+    [
+     "chlorophyll",
+     "carotenoid",
+     "anthocyanin"
+    ]
+   ]
+  },
+  {
+   "id": "vaccine",
+   "kind": "explanation",
+   "q": "How does a vaccine work?",
+   "must": [
+    [
+     "immun"
+    ]
+   ]
+  },
+  {
+   "id": "earthquakes",
+   "kind": "explanation",
+   "q": "What causes earthquakes?",
+   "must": [
+    [
+     "tectonic",
+     "fault"
+    ]
+   ]
+  },
+  {
+   "id": "airplanes",
+   "kind": "explanation",
+   "q": "How do airplanes fly?",
+   "must": [
+    [
+     "\\blift\\b"
+    ]
+   ]
+  },
+  {
+   "id": "tides",
+   "kind": "explanation",
+   "q": "What causes the tides?",
+   "must": [
+    [
+     "gravit"
+    ]
+   ]
+  },
+  {
+   "id": "rainbow",
+   "kind": "explanation",
+   "q": "How is a rainbow formed?",
+   "must": [
+    [
+     "refract",
+     "dispers"
+    ]
+   ]
+  }
+ ]
+}

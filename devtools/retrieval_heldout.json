@@ -1,0 +1,333 @@
+{
+ "about": "Held-out questions for devtools/retrieval_check.py: written on 2026-12-04 after the search rewrite and never used to tune it. Run this file to check that a search change that helps the other two sets also helps questions it wasn't tuned on. Don't tune on these; add new ones instead.",
+ "questions": [
+  {
+   "id": "hamlet",
+   "kind": "fact",
+   "q": "Who wrote Hamlet?",
+   "must": [
+    "Shakespeare"
+   ]
+  },
+  {
+   "id": "spain-capital",
+   "kind": "place",
+   "q": "What is the capital of Spain?",
+   "must": [
+    "Madrid"
+   ]
+  },
+  {
+   "id": "moon-landing",
+   "kind": "date",
+   "q": "When did Apollo 11 land on the Moon?",
+   "must": [
+    "1969"
+   ]
+  },
+  {
+   "id": "starry-night",
+   "kind": "fact",
+   "q": "Who painted The Starry Night?",
+   "must": [
+    [
+     "van Gogh",
+     "Van Gogh"
+    ]
+   ]
+  },
+  {
+   "id": "pearl-harbor",
+   "kind": "date",
+   "q": "When was the attack on Pearl Harbor?",
+   "must": [
+    "1941"
+   ]
+  },
+  {
+   "id": "www",
+   "kind": "fact",
+   "q": "Who invented the World Wide Web?",
+   "must": [
+    "Berners-Lee"
+   ]
+  },
+  {
+   "id": "egypt-river",
+   "kind": "fact",
+   "q": "Which river flows through Cairo?",
+   "must": [
+    "Nile"
+   ]
+  },
+  {
+   "id": "beethoven",
+   "kind": "number",
+   "q": "How many symphonies did Beethoven write?",
+   "must": [
+    [
+     "nine",
+     "\\b9\\b"
+    ]
+   ]
+  },
+  {
+   "id": "oxygen",
+   "kind": "number",
+   "q": "What is the atomic number of oxygen?",
+   "must": [
+    [
+     "\\b8\\b",
+     "eight"
+    ]
+   ]
+  },
+  {
+   "id": "amazon-founder",
+   "kind": "fact",
+   "q": "Who founded Amazon?",
+   "must": [
+    "Bezos"
+   ]
+  },
+  {
+   "id": "un",
+   "kind": "date",
+   "q": "When was the United Nations founded?",
+   "must": [
+    "1945"
+   ]
+  },
+  {
+   "id": "marathon",
+   "kind": "number",
+   "q": "How long is a marathon?",
+   "must": [
+    [
+     "42\\.195",
+     "26\\.2",
+     "26 miles"
+    ]
+   ]
+  },
+  {
+   "id": "largest-planet",
+   "kind": "not named",
+   "q": "What is the largest planet in the Solar System?",
+   "must": [
+    "Jupiter"
+   ]
+  },
+  {
+   "id": "longest-bone",
+   "kind": "not named",
+   "q": "What is the longest bone in the human body?",
+   "must": [
+    "femur"
+   ]
+  },
+  {
+   "id": "fastest-animal",
+   "kind": "not named",
+   "q": "What is the fastest land animal?",
+   "must": [
+    "cheetah"
+   ]
+  },
+  {
+   "id": "largest-country",
+   "kind": "not named",
+   "q": "What is the largest country in the world by area?",
+   "must": [
+    "Russia"
+   ]
+  },
+  {
+   "id": "first-man-space",
+   "kind": "not named",
+   "q": "Who was the first human in space?",
+   "must": [
+    "Gagarin"
+   ]
+  },
+  {
+   "id": "largest-lake",
+   "kind": "not named",
+   "q": "What is the largest lake in Africa?",
+   "must": [
+    "Victoria"
+   ]
+  },
+  {
+   "id": "closest-star",
+   "kind": "not named",
+   "q": "What is the closest star to the Sun?",
+   "must": [
+    [
+     "Proxima",
+     "Alpha Centauri"
+    ]
+   ]
+  },
+  {
+   "id": "most-spoken",
+   "kind": "not named",
+   "q": "What is the most spoken language in the world?",
+   "must": [
+    [
+     "English",
+     "Mandarin",
+     "Chinese"
+    ]
+   ]
+  },
+  {
+   "id": "highest-waterfall-na",
+   "kind": "not named",
+   "q": "What is the largest island in the world?",
+   "must": [
+    "Greenland"
+   ]
+  },
+  {
+   "id": "coldest",
+   "kind": "not named",
+   "q": "What is the coldest continent?",
+   "must": [
+    "Antarctica"
+   ]
+  },
+  {
+   "id": "mother-tongue",
+   "kind": "not named",
+   "q": "Which country has the largest population?",
+   "must": [
+    [
+     "India",
+     "China"
+    ]
+   ]
+  },
+  {
+   "id": "lc-dna",
+   "kind": "lowercase",
+   "q": "who discovered the structure of dna",
+   "must": [
+    [
+     "Watson",
+     "Crick",
+     "Franklin"
+    ]
+   ]
+  },
+  {
+   "id": "lc-everest",
+   "kind": "lowercase",
+   "q": "first people to climb mount everest",
+   "must": [
+    [
+     "Hillary",
+     "Tenzing"
+    ]
+   ]
+  },
+  {
+   "id": "lc-rome",
+   "kind": "lowercase",
+   "q": "when was rome founded",
+   "must": [
+    [
+     "753"
+    ]
+   ]
+  },
+  {
+   "id": "lc-python",
+   "kind": "lowercase",
+   "q": "who created the python programming language",
+   "must": [
+    [
+     "Guido",
+     "van Rossum"
+    ]
+   ]
+  },
+  {
+   "id": "lc-tokyo",
+   "kind": "lowercase",
+   "q": "population of tokyo",
+   "must": [
+    [
+     "1[34](\\.[0-9])? million",
+     "1[34],[0-9]{3},[0-9]{3}",
+     "3[5-9](\\.[0-9])? million"
+    ]
+   ]
+  },
+  {
+   "id": "lc-gravity",
+   "kind": "lowercase",
+   "q": "who discovered gravity",
+   "must": [
+    "Newton"
+   ]
+  },
+  {
+   "id": "volcano",
+   "kind": "explanation",
+   "q": "What causes a volcano to erupt?",
+   "must": [
+    [
+     "magma"
+    ]
+   ]
+  },
+  {
+   "id": "rust",
+   "kind": "explanation",
+   "q": "Why does iron rust?",
+   "must": [
+    [
+     "oxid",
+     "oxygen"
+    ]
+   ]
+  },
+  {
+   "id": "moon-phases",
+   "kind": "explanation",
+   "q": "Why does the Moon have phases?",
+   "must": [
+    [
+     "orbit",
+     "illuminat",
+     "sunlit"
+    ]
+   ]
+  },
+  {
+   "id": "heart",
+   "kind": "explanation",
+   "q": "How does the human heart pump blood?",
+   "must": [
+    [
+     "ventricle",
+     "atri"
+    ]
+   ]
+  },
+  {
+   "id": "fall-rome",
+   "kind": "explanation",
+   "q": "Why did the Roman Empire fall?",
+   "must": [
+    [
+     "barbarian",
+     "Germanic",
+     "invasion",
+     "migration"
+    ]
+   ]
+  }
+ ]
+}

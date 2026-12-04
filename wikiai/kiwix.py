@@ -250,11 +250,14 @@ def local_files(folder):
     out = []
     if folder.is_dir():
         for f in sorted(folder.glob("wikipedia_en_*.zim")):
-            out.append({"name": f.name, "size": f.stat().st_size, "path": str(f)})
+            if f.exists():  # not a link to a drive that was unplugged
+                out.append({"name": f.name, "size": f.stat().st_size, "path": str(f)})
         for f in sorted(folder.glob("wikipedia_en_*.zim.part")):
             out.append({"name": f.name, "size": _have(f), "path": str(f), "partial": True})
         for f in sorted(folder.glob("wikipedia_en_*.zim.part.corrupt")):  # repaired piece by piece on the next try
-            out.append({"name": f.name, "size": f.stat().st_size, "path": str(f), "partial": True, "corrupt": True})
+            if f.exists():
+                out.append({"name": f.name, "size": f.stat().st_size, "path": str(f), "partial": True,
+                            "corrupt": True})
     return out
 
 
@@ -490,6 +493,9 @@ class Download:
             self._set(status="error", name=info["name"], error=LOCKED_MESSAGE)
             return
         have = _have(part)
+        corrupt = part.with_name(part.name + ".corrupt")
+        if not part.exists() and corrupt.exists():
+            have = corrupt.stat().st_size  # a repair rewrites the damaged file in place: no second copy is needed
         need = max(0, (info.get("size") or 0) - have) + (1 << 30)
         free = shutil.disk_usage(folder).free
         if info.get("size") and free < need:
@@ -666,8 +672,15 @@ class Download:
                     with file_lock:
                         f.flush()
                         os.fsync(f.fileno())
-                    _save_state(part, size, plen, hashes, snapshot)
+                    try:
+                        _save_state(part, size, plen, hashes, snapshot)
+                    except OSError as e:
+                        # Windows refuses to replace the record while Setup is reading it: the next save will do
+                        log.warning("couldn't save the download's record this time: %s", e)
                     last_save = now
+        except BaseException as e:
+            shared["fatal"] = shared["fatal"] or e  # tell the workers to stop: nobody is watching them any more
+            raise
         finally:
             for w in workers:
                 w.join()
