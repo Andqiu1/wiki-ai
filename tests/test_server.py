@@ -178,6 +178,15 @@ def test_picking_a_model_that_isnt_downloaded_downloads_nothing(app, monkeypatch
     assert load_settings()["base_model"] == "deepseek-r1:8b" and started == ["deepseek-r1:14b"]
 
 
+def test_lookup_limit_sliders(app):
+    r = app.post("/api/setup/limits", json={"max_steps": 10, "app_reads": 0})
+    assert r.status_code == 200 and r.get_json()["max_steps"] == 10
+    assert load_settings()["max_steps"] == 10 and load_settings()["app_reads"] == 0
+    for bad in ({"max_steps": 0}, {"max_steps": 13}, {"app_reads": 2.5}, {"app_reads": "3"}, {"app_reads": True}, {}):
+        assert app.post("/api/setup/limits", json=bad).status_code == 400
+    assert load_settings()["max_steps"] == 10 and load_settings()["app_reads"] == 0
+
+
 def test_model_options_say_what_fits_this_computer():
     opts = {o["name"]: o for o in ollama.model_options(["deepseek-r1:8b", "llama3:8b", "deepseek-r1-wiki:8b"], 16)}
     assert opts["deepseek-r1:8b"]["installed"] and opts["qwen3.5:9b"]["suggested"]  # best in devtools/eval.py

@@ -8,6 +8,7 @@ import re
 import time
 
 from wikiai import __version__, ollama, prompts
+from wikiai.paths import lookup_limit
 
 log = logging.getLogger("wikiai.agent")
 
@@ -362,7 +363,8 @@ def _norm_words(s):
     return " " + re.sub(r"[^\w]+", " ", s.lower()).strip() + " "
 
 
-MAX_APP_READS = 2  # articles the app reads for a question before the model starts (besides the page you're reading)
+MAX_APP_READS = 2  # default for the articles the app reads before the model starts (besides the page you're reading);
+                   # set in Setup as "app_reads"
 NAME_RE = re.compile(r"[A-Z][\w'’\-]*(?:[ \t]+(?:(?:of|the|de|von|van|la|le|du|del|da|upon|on)[ \t]+)?[A-Z0-9][\w'’\-]*)*")
 
 
@@ -584,7 +586,8 @@ class Session:
         self.mode = mode  # "native" or "prompted"
         self.fallback_model = fallback_model or model  # used in prompted mode if Ollama refuses tool calls
         self.num_ctx = int(settings.get("num_ctx", 16384))
-        self.max_steps = int(settings.get("max_steps", 6))
+        self.max_steps = lookup_limit(settings, "max_steps")
+        self.app_reads = lookup_limit(settings, "app_reads")
         self.question = question
         self.history = history or []
         self.page_path = page_path
@@ -831,7 +834,7 @@ class Session:
                      if hit["title"] not in self.read and not self.wiki.is_disambiguation(hit["path"])
                      and self.match.get(hit["path"], 1.0) >= 0.5), None)  # only a real match is worth reading
         chosen = []
-        if best:
+        if best and self.app_reads > 0:
             t = _norm_words(best["title"])
             reason = ("an article named in your question" if t in _norm_words(self.question) else
                       "what the conversation is about" if subject and t in _norm_words(" ".join(subject)) else
@@ -842,7 +845,7 @@ class Session:
         # answer doesn't rest on one article and a guess. Names inside a title already read don't count again
         # ("Internet" after "History of the Internet").
         for name in self.entities:
-            if len(chosen) >= MAX_APP_READS:
+            if len(chosen) >= self.app_reads:
                 break
             if any(_norm_words(name) in _norm_words(t) for t in chosen):
                 continue

@@ -127,7 +127,8 @@ def main():
         try:
             import webview
             api = JsApi()
-            window = webview.create_window(f"Wiki AI {__version__}", url, width=1440, height=920, min_size=(900, 600), js_api=api)
+            window = webview.create_window(f"Wiki AI {__version__}", url, width=1440, height=920, min_size=(900, 600), js_api=api,
+                                           text_select=True)  # pywebview blocks selecting text unless told
             api._window = window
             window.events.closing += release_memory  # closing the window or quitting (Cmd-Q) frees DeepSeek's memory
             webview.start()  # returns when the window is closed

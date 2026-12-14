@@ -160,6 +160,8 @@
   .sbody p { margin: 4px 0; }
   .sactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
   .muted { color: var(--muted); }
+  .setup input.lim { display: block; width: min(320px, 100%); margin: 2px 0; accent-color: var(--accent); }
+  .setup .small { font-size: 12.5px; }
   .bar2 { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
   .bar2 > div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
   .setup label.f { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
@@ -248,6 +250,12 @@
         <div class="bar2" id="p-model" hidden><div></div></div>
         <p id="p-model-text" class="muted" hidden></p>
         <div class="sactions" id="a-model"></div>
+        <label class="f" for="lim-max_steps">Lookups the AI can make per question: <b id="v-max_steps"></b></label>
+        <input type="range" class="lim" id="lim-max_steps" data-key="max_steps" step="1">
+        <p class="muted small">Searches and article reads the AI makes itself. More can help with hard questions but take longer.</p>
+        <label class="f" for="lim-app_reads">Articles the app reads first: <b id="v-app_reads"></b></label>
+        <input type="range" class="lim" id="lim-app_reads" data-key="app_reads" step="1">
+        <p class="muted small">With "Search for me first" on, the app searches your question and reads this many articles before the AI starts. These don't count as the AI's lookups. 0 gives the AI the search results only.</p>
       </div>
     </div>
 
@@ -427,7 +435,7 @@ async function refreshSetup() {
   setupState = s;
   $('#editionnote').hidden = s.edition !== 'existing';
   if (s.version) { $('#setupversion').textContent = 'version ' + s.version; document.title = 'Wiki AI ' + s.version; }
-  renderOllama(s); renderModel(s); renderWiki(s);
+  renderOllama(s); renderModel(s); renderLimits(s); renderWiki(s);
   $('#opennow').disabled = !s.ready;
   $('#setupnote').textContent = s.ready ? 'Everything is ready.' : 'Finish the steps above to start.';
   if (!latestRequested) { latestRequested = true; checkLatest(false); }
@@ -522,6 +530,24 @@ function renderModel(s) {
       pendingModel = null; post('/api/setup/model', { base: want.name, download: true }).then(refreshSetup); }, true));
     if (pendingModel && m.present) a.append(btn(`Keep ${current}`, () => { pendingModel = null; sel.dataset.key = ''; refreshSetup(); }));
   }
+}
+function renderLimits(s) {
+  for (const el of document.querySelectorAll('input.lim')) {
+    const lim = (s.limits || {})[el.dataset.key];
+    if (!lim) continue;
+    el.min = lim.min; el.max = lim.max;
+    // the 1 s refresh must not move a slider the user is holding or has just set
+    if (document.activeElement !== el && !el.dataset.saving) el.value = lim.value;
+    $('#v-' + el.dataset.key).textContent = el.value;
+  }
+}
+for (const el of document.querySelectorAll('input.lim')) {
+  el.addEventListener('input', () => { $('#v-' + el.dataset.key).textContent = el.value; });
+  el.addEventListener('change', async () => {
+    el.dataset.saving = '1';
+    try { await post('/api/setup/limits', { [el.dataset.key]: Number(el.value) }); }
+    finally { delete el.dataset.saving; refreshSetup(); }
+  });
 }
 $('#basemodel').addEventListener('change', e => {
   const o = ((setupState && setupState.model.options) || []).find(x => x.name === e.target.value);

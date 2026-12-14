@@ -17,7 +17,7 @@ from flask import Flask, Response, jsonify, redirect, request, send_file, stream
 from wikiai import __version__, chats, install, kiwix, ollama
 from wikiai.agent import Session
 from wikiai.home import build_home
-from wikiai.paths import EDITION, PACKAGE_DIR, load_settings, save_settings
+from wikiai.paths import EDITION, LOOKUP_LIMITS, PACKAGE_DIR, load_settings, lookup_limit, save_settings
 from wikiai.zimwiki import Wiki, find_newest_zim, safe_snippet
 
 log = logging.getLogger("wikiai.server")
@@ -241,6 +241,8 @@ def setup_status():
         model={"base": base, "present": bool(model_present), "installed": bases, "memory": MEMORY_GB,
                "options": ollama.model_options(bases, MEMORY_GB),
                "using": tm[0] if tm else None, "tools": tm[1] if tm else None, "pull": pull, "error": model_error},
+        limits={key: {"value": lookup_limit(settings, key), "min": lo, "max": hi}
+                for key, (lo, hi) in LOOKUP_LIMITS.items()},
         wiki={"dir": settings["zim_dir"], "flavour": settings["flavour"], "flavours": kiwix.FLAVOURS,
               "current": current, "current_date": w.date if w else None,
               "local": kiwix.local_files(settings["zim_dir"]), "latest": latest,
@@ -280,6 +282,24 @@ def setup_model():
     else:
         return jsonify(error="not installed"), 409
     return jsonify(ok=True)
+
+
+@app.post("/api/setup/limits")
+def setup_limits():
+    """The lookup limits set with the sliders in Setup: {max_steps?, app_reads?}, whole numbers in their range."""
+    data = body()
+    changes = {}
+    for key, (lo, hi) in LOOKUP_LIMITS.items():
+        if key not in data:
+            continue
+        value = data[key]
+        if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= hi:
+            return jsonify(error=f"{key} must be a whole number from {lo} to {hi}"), 400
+        changes[key] = value
+    if not changes:
+        return jsonify(error="nothing to change"), 400
+    settings = save_settings(**changes)
+    return jsonify(ok=True, **{key: lookup_limit(settings, key) for key in LOOKUP_LIMITS})
 
 
 @app.post("/api/setup/wiki/check")

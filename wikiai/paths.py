@@ -44,12 +44,27 @@ DEFAULTS = {
     "base_model": "deepseek-r1:8b",
     "flavour": "maxi",
     "num_ctx": 16384,
-    "max_steps": 6,
+    "max_steps": 6,          # tool calls the model can make per question
+    "app_reads": 2,          # articles the app reads before the model starts ("Search for me first")
     "verify_download": True,
     "model_chosen": False,   # set once the user picks a model, so it's never changed automatically
     "folder_chosen": False,
     "adopted": False,
 }
+
+# The range each lookup limit can be set to in Setup (the sliders under the model).
+LOOKUP_LIMITS = {"max_steps": (1, 12), "app_reads": (0, 4)}
+
+
+def lookup_limit(settings, key):
+    """A lookup limit from settings, kept inside its range (a hand-edited settings.json can hold anything)."""
+    lo, hi = LOOKUP_LIMITS[key]
+    try:
+        value = int(settings.get(key, DEFAULTS[key]))
+    except (TypeError, ValueError):
+        value = DEFAULTS[key]
+    return min(hi, max(lo, value))
+
 
 _lock = threading.Lock()
 

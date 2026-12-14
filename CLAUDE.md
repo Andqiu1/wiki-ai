@@ -48,6 +48,12 @@ with design tokens. This commit holds the first part. `__version__` is still 2.8
   download record (Windows) no longer ends the progress loop; JSON saves retry on Windows (`paths.write_json`);
   `[[Schrödinger's cat]]` displays correctly; Setup says why tool calls couldn't be enabled.
 
+- **Lookup sliders (2026-12-14, the owner's request):** Setup's model step has two sliders: "Lookups the AI can
+  make per question" (`max_steps`, 1-12) and "Articles the app reads first" (`app_reads`, 0-4; 0 = the app's search
+  only). Ranges in `paths.LOOKUP_LIMITS`, read through `paths.lookup_limit` (clamped), saved by
+  `POST /api/setup/limits`, sent as `limits` in the setup status. Tested with pytest (295 pass) and in the browser
+  pane; no model run with other values yet.
+
 **Not done yet:**
 
 - Score real models on the new search (`devtools/eval.py`, compare with "Scoring"), and save the results.

@@ -801,6 +801,22 @@ def test_app_reads_at_most_two_named_articles(wiki, fake_model):
     assert len([c for c in of(evs, "tool_call") if c["name"] == "read_article"]) == 2
 
 
+def test_app_reads_follow_the_setup_slider(wiki, fake_model):
+    question = "Compare Ada Lovelace, Charles Babbage and the Analytical Engine."
+    for app_reads, expected in ((3, 3), (1, 1), (0, 0), (99, 3)):  # 99 (hand-edited settings) is held to the range
+        fake_model(stream(content="Answer."))
+        evs = events(session(wiki, question, auto=True, app_reads=app_reads))
+        calls = of(evs, "tool_call")
+        assert len([c for c in calls if c["name"] == "read_article"]) == expected
+        assert [c for c in calls if c["name"] == "search_wikipedia"]  # the app still searches with 0 reads
+
+
+def test_tool_call_limit_is_held_to_its_range(wiki):
+    assert session(wiki, "Who was Ada?", max_steps=0).max_steps == 1
+    assert session(wiki, "Who was Ada?", max_steps="lots").max_steps == 6
+    assert session(wiki, "Who was Ada?", max_steps=50).max_steps == 12
+
+
 def test_proper_names():
     assert agent.proper_names("Compare the populations of Tokyo and Delhi.") == ["Tokyo", "Delhi"]
     assert agent.proper_names("When did the Emu War happen?") == ["Emu War"]
