@@ -24,3 +24,7 @@ Thumbs.db
 
 # Python and uv fetched by the launchers
 .tools/
+
+# LoRA training: generated data, models, the training environment
+devtools/lora/work/
+devtools/lora/.venv/

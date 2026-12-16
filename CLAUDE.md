@@ -54,6 +54,13 @@ with design tokens. This commit holds the first part. `__version__` is still 2.8
   `POST /api/setup/limits`, sent as `limits` in the setup status. Tested with pytest (295 pass) and in the browser
   pane; no model run with other values yet.
 
+- **LoRA training tools (2026-12-15, the owner's request):** `devtools/lora/` (see its README): questions from random
+  articles (`make_questions.py`), option 2 "answering from passages" (`make_passages.py`, a scripted model walking to
+  the answer through the app's real lookups), option 3 "copying Qwen 9B" (`make_distill.py`, only answers passing the
+  app's checks), and `train.py` (mlx-lm QLoRA, export through GGUF to Ollama). Tested on 18 questions, and prepare, train and
+  export end to end with a 0.6B model; training the 8B is untested. Found on the way: Ollama 0.40.22 fails with "EOF" on any
+  `<tool_call>` text from Qwen 3.5, so the app's native-to-prompted fallback can't work for Qwen.
+
 **Not done yet:**
 
 - Score real models on the new search (`devtools/eval.py`, compare with "Scoring"), and save the results.

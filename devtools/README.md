@@ -53,6 +53,11 @@ searching; `--show ID` prints everything the model would get for one question.
 With a real Ollama running (on the Mac), the app itself is the best check: `python -m wikiai --browser` and ask
 questions; the line under each answer says which model, how many tool calls, how they were made and the version.
 
+## Training the model: `lora/`
+
+Data and scripts for LoRA training of DeepSeek-R1 8B on how to use the app's lookups (answering from passages, and
+copying Qwen 3.5 9B's checked answers), with mlx-lm on Apple silicon. See `lora/README.md`.
+
 ## Results
 
 `results/` keeps the scoring runs (`eval.py`, `retrieval_check.py`) and test logs, all from the second Mac
