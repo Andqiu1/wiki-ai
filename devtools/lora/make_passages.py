@@ -103,7 +103,8 @@ def main():
     wiki = open_wiki(args.zim_dir)
     rng = random.Random(args.seed)
     done = done_ids(args.out)
-    items = [x for x in read_jsonl(args.questions) if x["id"] not in done]
+    # the scripted model reads the question's subject from the question: only questions that name it
+    items = [x for x in read_jsonl(args.questions) if x["id"] not in done and x.get("style", "named") == "named"]
     kept = dropped = multi = examples = 0
     t0 = time.time()
     for n, item in enumerate(items, 1):

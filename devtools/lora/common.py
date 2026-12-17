@@ -173,12 +173,13 @@ def prompted_view(s):
     return view
 
 
-def run_question(wiki, model, question, reply=None, settings=None, search_first=True, mode="prompted"):
+def run_question(wiki, model, question, reply=None, settings=None, search_first=True, mode="prompted", history=()):
     """
     Run one question through the app's own loop ("Search for me first" on unless told), recording every step as
-    prompted-mode messages.
+    prompted-mode messages. `history`: earlier turns of the conversation, [{"q": ..., "a": ...}].
     """
-    s = agent.Session(wiki, dict(SETTINGS, **(settings or {})), model, mode, question, [], None, search_first)
+    s = agent.Session(wiki, dict(SETTINGS, **(settings or {})), model, mode, question, list(history), None,
+                      search_first)
     events, errors = [], []
     with Recorder(reply(s) if reply else None, view=prompted_view(s)) as rec:
         try:
@@ -237,6 +238,14 @@ def target(rec):
         head, _, tail = content.rpartition("</think>")
         thinking = (thinking + "\n" + head.replace("<think>", "")).strip()
         content = tail.strip()
+    if not rec.get("tool_calls") and "<tool_call>" not in content:
+        # DeepSeek's own replies often write a call loosely (JSON under a heading, its own call tokens): train on the
+        # call the app understood, written cleanly, so the student learns the format the app asks for
+        calls = [agent.normalize_call(c.get("name", ""), agent._args(c.get("arguments")))
+                 for c in agent.parse_text_tool_calls(content)]
+        calls = [(n, a) for n, a in calls if n in ("search_wikipedia", "read_article")]
+        if calls:
+            content = tool_call_text(*calls[0])
     end = content.find("</tool_call>")
     if end >= 0:  # the app runs the first complete call and drops anything after it
         content = content[:end + len("</tool_call>")]

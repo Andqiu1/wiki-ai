@@ -48,6 +48,14 @@ with design tokens. This commit holds the first part. `__version__` is still 2.8
   download record (Windows) no longer ends the progress loop; JSON saves retry on Windows (`paths.write_json`);
   `[[Schrödinger's cat]]` displays correctly; Setup says why tool calls couldn't be enabled.
 
+- **Search: answer kind and rerank by meaning (2026-12-16, the owner's request):** `search.answer_kind_term` (a "when"
+  question favours passages with a date, "how many/tall..." ones with a number; `ANSWER_KIND_WEIGHT` 4) and
+  `search.rerank` (the top 20 candidates' passages and the question embedded by `nomic-embed-text` in Ollama,
+  `ollama.embed`; `EMBED_WEIGHT` 50 x cosine; off when the model isn't installed). Measured with
+  `retrieval_check.py --workers 4 --set NAME=VALUE` on the three question sets and `retrieval_generated.json` (776
+  questions Qwen wrote for the LoRA data, each with its source article; easier than real ones): see
+  `devtools/results/2026-12-16_retrieval-check_rerank.txt`. Setup doesn't download nomic-embed-text yet (only this Mac
+  has it); embedding models are hidden from the model menu. Speed with the GPU free is unmeasured.
 - **Lookup sliders (2026-12-14, the owner's request):** Setup's model step has two sliders: "Lookups the AI can
   make per question" (`max_steps`, 1-12) and "Articles the app reads first" (`app_reads`, 0-4; 0 = the app's search
   only). Ranges in `paths.LOOKUP_LIMITS`, read through `paths.lookup_limit` (clamped), saved by
@@ -60,6 +68,14 @@ with design tokens. This commit holds the first part. `__version__` is still 2.8
   app's checks), and `train.py` (mlx-lm QLoRA, export through GGUF to Ollama). Tested on 18 questions, and prepare, train and
   export end to end with a 0.6B model; training the 8B is untested. Found on the way: Ollama 0.40.22 fails with "EOF" on any
   `<tool_call>` text from Qwen 3.5, so the app's native-to-prompted fallback can't work for Qwen.
+  `devtools/lora/run_all.sh` runs option 3 unattended and keeps the checkpoint with the lowest validation loss
+  (`adapters-best`, `best.json`). A Training screen in the app (`wikiai/training.py`, only from source on a Mac) shows
+  and starts or stops it. First overnight run started 2026-12-15.
+  Round 1 (2026-12-16): the best checkpoint passed 40/43 (original 41) in half the time, with 2 of 55 citations not
+  found (original 11 of 58). From round 2 (see devtools/lora/README.md, "Changes after the first run"): DeepSeek
+  answers first and Qwen only what it gets wrong, all layers, one pass with warm-up and taper, a learning-rate test,
+  indirect and follow-up questions, the checkpoint picked by score (`pick.py`), and every setting on the Training
+  screen (`work/settings.json`). Tested on the 0.6B model only; the 8B with these settings is untested.
 
 **Not done yet:**
 

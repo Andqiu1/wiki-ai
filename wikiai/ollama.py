@@ -419,6 +419,25 @@ def release_models(timeout=5):
 MAX_REPLY_TOKENS = 6144
 
 
+def embed(model, texts, timeout=30):
+    """Embedding vectors for texts (unit length), or None when Ollama or the model isn't there."""
+    try:
+        r = requests.post(f"{HOST}/api/embed", json={"model": model, "input": list(texts), "keep_alive": "10m"},
+                          timeout=timeout)
+        if r.status_code != 200:
+            return None
+        vectors = r.json().get("embeddings") or None
+    except (requests.RequestException, ValueError):
+        return None
+    if not vectors or len(vectors) != len(texts):
+        return None
+    out = []
+    for v in vectors:
+        n = sum(x * x for x in v) ** 0.5 or 1.0
+        out.append([x / n for x in v])
+    return out
+
+
 def chat_stream(model, messages, tools=None, num_ctx=16384, temperature=0.6):
     """Yield dicts with keys thinking, content, tool_calls (list), done, done_reason ("stop", "length"...)."""
     think = model not in _no_think

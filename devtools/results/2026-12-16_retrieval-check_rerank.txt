@@ -1,0 +1,972 @@
+Retrieval check, 2026-12-16, MacBook Air M5 24 GB, wikipedia_en_all_maxi_2026-08.zim, 4 workers.
+Timings are not comparable: the Mac was also running Qwen 3.5 9B (training data) and a scoring run.
+found = answer anywhere in the app's lookups; top3 = in the first three search results; read = the app read the article the answer came from (generated set only).
+
+== base: 
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 31/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 42/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 25/34
+retrieval_generated.json: answer in the app's lookups 729/776, in the first three search results 638/776, the app read the answer's article 660/776
+
+== kind2: ANSWER_KIND_WEIGHT=2
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 32/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 44/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 26/34
+retrieval_generated.json: answer in the app's lookups 733/776, in the first three search results 647/776, the app read the answer's article 664/776
+
+== kind4: ANSWER_KIND_WEIGHT=4
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 32/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 43/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 26/34
+retrieval_generated.json: answer in the app's lookups 734/776, in the first three search results 650/776, the app read the answer's article 666/776
+
+== nomic20: EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=20
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 33/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 46/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 27/34
+retrieval_generated.json: answer in the app's lookups 733/776, in the first three search results 640/776, the app read the answer's article 673/776
+
+== nomic50: EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=50
+eval_questions.json: answer in the app's lookups 41/42, in the first three search results 34/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 48/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 29/34
+retrieval_generated.json: answer in the app's lookups 736/776, in the first three search results 641/776, the app read the answer's article 682/776
+
+== nomic100: EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=100
+eval_questions.json: answer in the app's lookups 41/42, in the first three search results 35/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 50/53
+retrieval_heldout.json: answer in the app's lookups 33/34, in the first three search results 29/34
+retrieval_generated.json: answer in the app's lookups 739/776, in the first three search results 643/776, the app read the answer's article 691/776
+
+== qwen50: EMBED_MODEL=qwen3-embedding:0.6b, EMBED_WEIGHT=50
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 31/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 44/53
+retrieval_heldout.json: answer in the app's lookups 33/34, in the first three search results 29/34
+retrieval_generated.json: answer in the app's lookups 733/776, in the first three search results 641/776, the app read the answer's article 684/776
+
+== combo50: ANSWER_KIND_WEIGHT=4, EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=50
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 32/42
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 46/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 30/34
+retrieval_generated.json: answer in the app's lookups 739/776, in the first three search results 654/776, the app read the answer's article 683/776
+
+== combo50top10: ANSWER_KIND_WEIGHT=4, EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=50, EMBED_TOP=10
+eval_questions.json: answer in the app's lookups 41/42, in the first three search results 34/42
+retrieval_questions.json: answer in the app's lookups 52/53, in the first three search results 48/53
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 30/34
+retrieval_generated.json: answer in the app's lookups 739/776, in the first three search results 654/776, the app read the answer's article 683/776
+
+Kept: combo50 (ANSWER_KIND_WEIGHT=4, EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=50, EMBED_TOP=20).
+
+== per-question lines for combo50
+FOUND       ada               2/2   6827 chars  search_wikipedia {query: ada lovelace known} | read_article {title: Ada Lovelace}
+FOUND       ada-born          1/1   6932 chars  search_wikipedia {query: born ada lovelace} | read_article {title: Ada Lovelace}
+FOUND       emu               2/2   5924 chars  search_wikipedia {query: emu war end} | read_article {title: Emu War}
+FOUND TOP3  africa            2/2  10132 chars  search_wikipedia {query: tallest mountain africa tall} | read_article {title: Lesotho} | read_article {title: Africa}
+FOUND TOP3  tokyo-delhi       3/3  10978 chars  search_wikipedia {query: populations tokyo delhi} | read_article {title: Delhi} | read_article {title: Tokyo}
+FOUND TOP3  canberra          1/1   6866 chars  search_wikipedia {query: capital australia} | read_article {title: Australia}
+FOUND TOP3  austen            2/2   6631 chars  search_wikipedia {query: wrote pride prejudice published} | read_article {title: Pride and Prejudice}
+FOUND TOP3  gold              2/2   6951 chars  search_wikipedia {query: chemical symbol gold atomic} | read_article {title: Chemical symbol}
+FOUND TOP3  moon              2/2   6829 chars  search_wikipedia {query: first person walk moon} | read_article {title: A Walk on the Moon}
+FOUND TOP3  versailles        1/1   6852 chars  search_wikipedia {query: treaty versailles signed} | read_article {title: Treaty of Versailles}
+FOUND       penicillin        2/2   6764 chars  search_wikipedia {query: discovered penicillin} | read_article {title: Penicillin}
+FOUND TOP3  light             1/1   6927 chars  search_wikipedia {query: speed light vacuum} | read_article {title: Speed of light}
+FOUND TOP3  eiffel            1/1   6377 chars  search_wikipedia {query: eiffel tower completed} | read_article {title: Eiffel Tower}
+FOUND TOP3  eiffel-who        1/1   6432 chars  search_wikipedia {query: designed eiffel tower} | read_article {title: Eiffel Tower}
+FOUND TOP3  japan             1/1   6609 chars  search_wikipedia {query: capital japan} | read_article {title: Japan}
+FOUND TOP3  japan-there       1/1   6367 chars  search_wikipedia {query: people live japan} | read_article {title: Japan}
+FOUND TOP3  planets           3/3  11816 chars  search_wikipedia {query: bigger jupiter saturn} | read_article {title: Jupiter} | read_article {title: Saturn}
+FOUND TOP3  byron             2/2   6578 chars  search_wikipedia {query: ada lovelace father famous} | read_article {title: Ada Lovelace}
+FOUND TOP3  everest           1/1   7244 chars  search_wikipedia {query: tall mount everest} | read_article {title: Mount Everest}
+FOUND TOP3  sky               1/1   8295 chars  search_wikipedia {query: sky blue} | read_article {title: Sky Blue Sky}
+FOUND       titanic           2/2   6927 chars  search_wikipedia {query: titanic sink roughly died} | read_article {title: Titanic}
+FOUND       nile              1/1  11231 chars  search_wikipedia {query: longest river africa} | read_article {title: List of river systems by length} | read_article {title: Africa}
+FOUND TOP3  sun-light         1/1  12000 chars  search_wikipedia {query: sunlight take reach earth} | read_article {title: Sunlight} | read_article {title: Earth}
+FOUND TOP3  red-planet        1/1   6483 chars  search_wikipedia {query: planet known red} | read_article {title: Mars}
+FOUND TOP3  seasons           1/1   6797 chars  search_wikipedia {query: causes seasons earth} | read_article {title: Earth}
+FOUND TOP3  curie             1/1   6910 chars  search_wikipedia {query: woman win nobel prize} | read_article {title: Nobel Prize in Chemistry}
+FOUND TOP3  nigeria           1/1   6962 chars  search_wikipedia {query: country africa largest population} | read_article {title: Africa}
+FOUND       smallest          1/1   6197 chars  search_wikipedia {query: smallest country world} | read_article {title: List of countries and dependencies by area}
+FOUND TOP3  tallest-building  1/1   6724 chars  search_wikipedia {query: tallest building world} | read_article {title: List of tallest buildings}
+FOUND TOP3  relativity        2/2   6724 chars  search_wikipedia {query: developed theory general published} | read_article {title: General relativity}
+FOUND TOP3  telephone         1/1   7034 chars  search_wikipedia {query: invented telephone} | read_article {title: Telephone}
+FOUND       mars-moons        3/3   7062 chars  search_wikipedia {query: moons mars called} | read_article {title: Mars}
+FOUND TOP3  sistine           1/1   6687 chars  search_wikipedia {query: painted ceiling sistine chapel} | read_article {title: Sistine Chapel}
+FOUND TOP3  machu             1/1   4855 chars  search_wikipedia {query: country machu picchu} | read_article {title: Machu Picchu}
+FOUND       dna               1/1   6668 chars  search_wikipedia {query: dna stand} | read_article {title: DNA}
+FOUND       lincoln           1/1  12061 chars  search_wikipedia {query: president during civil war} | read_article {title: American Civil War} | read_article {title: United States}
+FOUND TOP3  darwin            1/1  11789 chars  search_wikipedia {query: charles darwin propose species} | read_article {title: Charles Darwin} | read_article {title: On the Origin of Species}
+FOUND TOP3  hendrix           1/1   6869 chars  search_wikipedia {query: instrument jimi hendrix play} | read_article {title: Jimi Hendrix}
+FOUND TOP3  iphone            1/1  11214 chars  search_wikipedia {query: year first iphone released} | read_article {title: IPhone (1st generation)} | read_article {title: Telephone}
+FOUND TOP3  photosynthesis    2/2   8579 chars  search_wikipedia {query: photosynthesis} | read_article {title: Photosynthesis}
+FOUND TOP3  yen               1/1   6563 chars  search_wikipedia {query: currency japan} | read_article {title: Japan}
+FOUND TOP3  ww2               1/1   6602 chars  search_wikipedia {query: world war ii end} | read_article {title: World War II}
+FOUND TOP3  mona-lisa         1/1   6389 chars  search_wikipedia {query: painted mona lisa} | read_article {title: Mona Lisa}
+FOUND TOP3  canada-capital    1/1   6638 chars  search_wikipedia {query: capital canada} | read_article {title: Canada}
+FOUND TOP3  berlin-wall       1/1   6994 chars  search_wikipedia {query: berlin wall fall} | read_article {title: Berlin Wall}
+FOUND TOP3  1984              1/1   7155 chars  search_wikipedia {query: wrote novel nineteen eighty-four} | read_article {title: Nineteen Eighty-Four}
+FOUND TOP3  magna-carta       1/1   5106 chars  search_wikipedia {query: magna carta signed} | read_article {title: Magna Carta}
+FOUND TOP3  printing-press    1/1   6743 chars  search_wikipedia {query: invented printing press} | read_article {title: Printing press}
+FOUND TOP3  washington        1/1   7129 chars  search_wikipedia {query: first president united states} | read_article {title: The Presidents of the United States of America (band)}
+FOUND TOP3  brazil-language   1/1   6885 chars  search_wikipedia {query: language spoken brazil} | read_article {title: Brazil}
+FOUND TOP3  chernobyl         1/1   9031 chars  search_wikipedia {query: chernobyl disaster} | read_article {title: Chernobyl disaster}
+FOUND TOP3  vivaldi           1/1   6797 chars  search_wikipedia {query: composed four seasons} | read_article {title: The Four Seasons (Vivaldi)}
+FOUND TOP3  salk              1/1   6765 chars  search_wikipedia {query: developed first polio vaccine} | read_article {title: Polio vaccine}
+FOUND       kazakhstan        1/1   6674 chars  search_wikipedia {query: capital kazakhstan} | read_article {title: Kazakhstan}
+FOUND TOP3  french-revolution 1/1   6734 chars  search_wikipedia {query: year french revolution begin} | read_article {title: French Revolution}
+FOUND TOP3  jaws              1/1   6450 chars  search_wikipedia {query: directed film jaws} | read_article {title: Jaws (ride)}
+FOUND TOP3  microsoft         1/1   6491 chars  search_wikipedia {query: founded microsoft} | read_article {title: Microsoft}
+FOUND TOP3  origin-species    1/1   6971 chars  search_wikipedia {query: author origin species} | read_article {title: On the Origin of Species}
+FOUND TOP3  olympics-1936     1/1   7195 chars  search_wikipedia {query: 1936 summer olympics held} | read_article {title: 1936 Summer Olympics}
+FOUND       http              1/1   4158 chars  search_wikipedia {query: http stand} | read_article {title: HTTP}
+FOUND TOP3  booth             1/1   6976 chars  search_wikipedia {query: shot abraham lincoln} | read_article {title: Abraham Lincoln}
+FOUND TOP3  great-wall        1/1   6585 chars  search_wikipedia {query: long great wall china} | read_article {title: Great Wall of China}
+FOUND TOP3  moon-distance     1/1  11744 chars  search_wikipedia {query: far moon earth} | read_article {title: Moon} | read_article {title: Earth}
+FOUND TOP3  titanic-wreck     1/1   6584 chars  search_wikipedia {query: wreck titanic found} | read_article {title: Wreck of the Titanic}
+FOUND TOP3  pacific           1/1   6767 chars  search_wikipedia {query: largest ocean earth} | read_article {title: Earth}
+FOUND TOP3  tereshkova        1/1   6521 chars  search_wikipedia {query: first woman space} | read_article {title: Women in space}
+FOUND TOP3  bones             1/1   6875 chars  search_wikipedia {query: bones adult human body} | read_article {title: Bone}
+FOUND TOP3  amazon            1/1  11161 chars  search_wikipedia {query: longest river south america} | read_article {title: List of river systems by length} | read_article {title: South America}
+FOUND TOP3  desert            1/1   6723 chars  search_wikipedia {query: largest desert world} | read_article {title: Sahara}
+FOUND TOP3  deepest           1/1   7043 chars  search_wikipedia {query: deepest point ocean} | read_article {title: Pacific Ocean}
+FOUND TOP3  gold-79           1/1   6758 chars  search_wikipedia {query: element atomic number 79} | read_article {title: Gold}
+FOUND TOP3  angel-falls       1/1   5818 chars  search_wikipedia {query: tallest waterfall world} | read_article {title: List of waterfalls by height}
+FOUND       most-moons        1/1   6902 chars  search_wikipedia {query: planet most moons} | read_article {title: Planetary-mass moon}
+FOUND TOP3  churchill         1/1   6731 chars  search_wikipedia {query: prime minister war ii} | read_article {title: World War II}
+FOUND TOP3  stapes            1/1   6856 chars  search_wikipedia {query: smallest bone human body} | read_article {title: Bone}
+FOUND TOP3  diamond           1/1   3819 chars  search_wikipedia {query: hardest natural substance} | read_article {title: Swiss Diamond International}
+FOUND TOP3  titan             1/1   6789 chars  search_wikipedia {query: largest moon saturn} | read_article {title: Moons of Saturn}
+FOUND TOP3  unicorn           1/1   6336 chars  search_wikipedia {query: national animal scotland} | read_article {title: Scotland}
+FOUND TOP3  time-zones        1/1   4593 chars  search_wikipedia {query: country most time zones} | read_article {title: List of time zones by country}
+FOUND       kelvin            1/1   6355 chars  search_wikipedia {query: freezing point water kelvin} | read_article {title: Kelvin}
+FOUND TOP3  sound             1/1   6903 chars  search_wikipedia {query: speed sound air} | read_article {title: Speed of sound}
+FOUND       lc-ww1            1/1   6575 chars  search_wikipedia {query: world war start} | read_article {title: World War II}
+FOUND TOP3  lc-eiffel         1/1   6107 chars  search_wikipedia {query: tall eiffel tower} | read_article {title: Eiffel Tower}
+FOUND TOP3  lc-nz             1/1   8158 chars  search_wikipedia {query: capital new zealand} | read_article {title: Capital of New Zealand}
+FOUND TOP3  lc-einstein       1/1   9198 chars  search_wikipedia {query: albert einstein} | read_article {title: Albert Einstein}
+FOUND TOP3  lc-mona           1/1   6603 chars  search_wikipedia {query: mona lisa painter} | read_article {title: Mona Lisa}
+FOUND TOP3  lc-canada         1/1   8421 chars  search_wikipedia {query: population canada} | read_article {title: Population of Canada}
+FOUND TOP3  lc-shakespeare    1/1   6931 chars  search_wikipedia {query: william shakespeare born} | read_article {title: William Shakespeare}
+FOUND TOP3  lc-pyramids       1/1   6912 chars  search_wikipedia {query: built great pyramid giza} | read_article {title: Great Pyramid of Giza}
+FOUND TOP3  leaves            1/1   6409 chars  search_wikipedia {query: leaves change color autumn} | read_article {title: Autumn leaf color}
+FOUND TOP3  vaccine           1/1   6888 chars  search_wikipedia {query: vaccine work} | read_article {title: Vaccine}
+FOUND TOP3  earthquakes       1/1   6651 chars  search_wikipedia {query: causes earthquakes} | read_article {title: Earthquake}
+FOUND       airplanes         1/1   6949 chars  search_wikipedia {query: airplanes fly} | read_article {title: Airplane}
+FOUND       tides             1/1   6865 chars  search_wikipedia {query: causes tides} | read_article {title: Tide}
+FOUND TOP3  rainbow           1/1   6830 chars  search_wikipedia {query: rainbow formed} | read_article {title: Rainbow}
+FOUND TOP3  hamlet            1/1   6413 chars  search_wikipedia {query: wrote hamlet} | read_article {title: Hamlet}
+FOUND TOP3  spain-capital     1/1   6942 chars  search_wikipedia {query: capital spain} | read_article {title: Spain}
+FOUND TOP3  moon-landing      1/1  11555 chars  search_wikipedia {query: apollo 11 land moon} | read_article {title: Apollo 11} | read_article {title: Moon}
+FOUND TOP3  starry-night      1/1   6339 chars  search_wikipedia {query: painted starry night} | read_article {title: The Starry Night}
+FOUND TOP3  pearl-harbor      1/1   8557 chars  search_wikipedia {query: attack pearl harbor} | read_article {title: Attack on Pearl Harbor}
+FOUND TOP3  www               1/1   6700 chars  search_wikipedia {query: invented world wide web} | read_article {title: World Wide Web}
+FOUND TOP3  egypt-river       1/1  11577 chars  search_wikipedia {query: river flows through cairo} | read_article {title: Ohio River} | read_article {title: Cairo}
+FOUND TOP3  beethoven         1/1   6927 chars  search_wikipedia {query: symphonies beethoven} | read_article {title: Ludwig van Beethoven}
+FOUND TOP3  oxygen            1/1   6963 chars  search_wikipedia {query: atomic number oxygen} | read_article {title: Oxygen}
+FOUND       amazon-founder    1/1   6857 chars  search_wikipedia {query: founded amazon} | read_article {title: Amazon (company)}
+FOUND TOP3  un                1/1   6880 chars  search_wikipedia {query: united nations founded} | read_article {title: United Nations}
+FOUND TOP3  marathon          1/1   6856 chars  search_wikipedia {query: long marathon} | read_article {title: Marathon}
+FOUND TOP3  largest-planet    1/1   7092 chars  search_wikipedia {query: largest planet solar system} | read_article {title: Solar System}
+FOUND TOP3  longest-bone      1/1   6776 chars  search_wikipedia {query: longest bone human body} | read_article {title: Largest body parts}
+FOUND TOP3  fastest-animal    1/1   6607 chars  search_wikipedia {query: fastest land animal} | read_article {title: Fastest animals}
+FOUND TOP3  largest-country   1/1   6397 chars  search_wikipedia {query: largest country world area} | read_article {title: List of countries and dependencies by area}
+FOUND TOP3  first-man-space   1/1   6849 chars  search_wikipedia {query: first human space} | read_article {title: Human spaceflight}
+FOUND TOP3  largest-lake      1/1  11831 chars  search_wikipedia {query: largest lake africa} | read_article {title: Rift Valley lakes} | read_article {title: Africa}
+FOUND TOP3  closest-star      1/1   6779 chars  search_wikipedia {query: closest star sun} | read_article {title: Sun}
+FOUND TOP3  most-spoken       1/1   3819 chars  search_wikipedia {query: most spoken language world} | read_article {title: List of languages by total number of speakers}
+FOUND TOP3  highest-waterfall-na 1/1   6683 chars  search_wikipedia {query: largest island world} | read_article {title: Baffin Island}
+FOUND TOP3  coldest           1/1   6721 chars  search_wikipedia {query: coldest continent} | read_article {title: Cold}
+FOUND       mother-tongue     1/1   6914 chars  search_wikipedia {query: country largest population} | read_article {title: New York City}
+FOUND TOP3  lc-dna            1/1   6591 chars  search_wikipedia {query: discovered structure dna} | read_article {title: Nucleic acid double helix}
+FOUND TOP3  lc-everest        1/1   6943 chars  search_wikipedia {query: first climb mount everest} | read_article {title: Mount Everest}
+FOUND TOP3  lc-rome           1/1   5993 chars  search_wikipedia {query: rome founded} | read_article {title: Rome}
+FOUND TOP3  lc-python         1/1   4729 chars  search_wikipedia {query: created python programming language} | read_article {title: Outline of the Python programming language}
+FOUND       lc-tokyo          1/1   6264 chars  search_wikipedia {query: population tokyo} | read_article {title: Tokyo}
+FOUND       lc-gravity        1/1   6206 chars  search_wikipedia {query: discovered gravity} | read_article {title: Gravity}
+FOUND TOP3  volcano           1/1   7242 chars  search_wikipedia {query: causes volcano erupt} | read_article {title: Volcano}
+FOUND TOP3  rust              1/1   6241 chars  search_wikipedia {query: iron rust} | read_article {title: Rust}
+FOUND TOP3  moon-phases       1/1   6679 chars  search_wikipedia {query: moon phases} | read_article {title: Moon}
+FOUND TOP3  heart             1/1   7034 chars  search_wikipedia {query: human heart pump blood} | read_article {title: Heart}
+FOUND TOP3  fall-rome         1/1   7635 chars  search_wikipedia {query: roman empire fall} | read_article {title: The History of the Decline and Fall of the Roman Empire}
+FOUND TOP3 READ  q1797397378630-1  1/1   2635 chars  search_wikipedia {query: population böğrek 2021} | read_article {title: Böğrek, Derik}
+FOUND TOP3 READ  q1797397387023-2  1/1   3392 chars  search_wikipedia {query: czesław śliwa father occupation} | read_article {title: Czesław Śliwa}
+FOUND TOP3 READ  q1797397389425-3  1/1   4221 chars  search_wikipedia {query: ruslaan mumtaz born} | read_article {title: Ruslaan Mumtaz}
+FOUND TOP3 READ  q1797397394301-4  1/1   4736 chars  search_wikipedia {query: jiamao speakers autonym} | read_article {title: Jiamao language}
+FOUND TOP3 READ  q1797397396559-5  1/1   3596 chars  search_wikipedia {query: towers walls falerii novi} | read_article {title: Falerii Novi}
+FOUND TOP3 READ  q1797397406763-6  1/1   3011 chars  search_wikipedia {query: veselin vuković born} | read_article {title: Veselin Vuković}
+FOUND      READ  q1797397409584-7  1/1   6881 chars  search_wikipedia {query: sir syed ahmad khan} | read_article {title: Syed Ahmad Khan}
+FOUND TOP3 READ  q1797397411661-8  1/1   2814 chars  search_wikipedia {query: released greedy ugly people} | read_article {title: The Greedy Ugly People}
+FOUND TOP3 READ  q1797397415052-9  1/1   6535 chars  search_wikipedia {query: rowan williams born} | read_article {title: Rowan Williams}
+FOUND TOP3 READ  q1797397417533-10 1/1   6356 chars  search_wikipedia {query: maximum alcohol palm wine} | read_article {title: Palm wine}
+FOUND TOP3 READ  q1797397419850-11 1/1   5502 chars  search_wikipedia {query: household size albion indiana} | read_article {title: Albion, Indiana}
+FOUND TOP3 READ  q1797397427144-12 1/1   2670 chars  search_wikipedia {query: yunus ceylan born} | read_article {title: Yunus Ceylan}
+MISS       OTHER q1797397429729-13 0/1   5523 chars  search_wikipedia {query: teams promoted ykkönen season} | read_article {title: 2017 Ykkönen}
+FOUND TOP3 OTHER q1797397432181-14 1/1   3810 chars  search_wikipedia {query: table tennis held commonwealth} | read_article {title: Table tennis at the 2010 Commonwealth Games}
+FOUND TOP3 READ  q1797397436823-15 1/1   8898 chars  search_wikipedia {query: tortoise cygnus falconeri malta} | read_article {title: Cygnus falconeri} | read_article {title: Malta}
+FOUND TOP3 READ  q1797397438973-16 1/1   7114 chars  search_wikipedia {query: deutsche bahn penzberg station} | read_article {title: Penzberg station} | read_article {title: Deutsche Bahn}
+FOUND TOP3 OTHER q1797397445579-17 1/1   2236 chars  search_wikipedia {query: zabala 6000 8000 kilograms}
+FOUND TOP3 READ  q1797397449287-18 1/1  11777 chars  search_wikipedia {query: commodore amiga 1000 computer} | read_article {title: Amiga 1000} | read_article {title: Commodore International}
+FOUND TOP3 READ  q1797397452343-19 1/1   6751 chars  search_wikipedia {query: desert eagle ejection chambering} | read_article {title: Desert Eagle}
+FOUND TOP3 READ  q1797397457609-20 1/1   3039 chars  search_wikipedia {query: population jayezan-e kohneh census} | read_article {title: Jayezan-e Kohneh}
+FOUND TOP3 READ  q1797397460343-21 1/1   6586 chars  search_wikipedia {query: ventilators roof pine shire} | read_article {title: Pine Rivers Shire Hall}
+FOUND TOP3 READ  q1797397462780-22 1/1   2210 chars  search_wikipedia {query: břetislav rychlík born} | read_article {title: Břetislav Rychlík}
+FOUND      READ  q1797397464758-23 1/1   2783 chars  search_wikipedia {query: mountain trade development bank} | read_article {title: Mountain Trade and Development Bank}
+FOUND TOP3 READ  q1797397467567-24 1/1   2982 chars  search_wikipedia {query: seat gmina baborów} | read_article {title: Gmina Baborów}
+FOUND TOP3 READ  q1797397469739-25 1/1   3038 chars  search_wikipedia {query: vein superior epigastric originate} | read_article {title: Superior epigastric vein}
+FOUND TOP3 READ  q1797397472537-26 1/1   2448 chars  search_wikipedia {query: suborder family arixeniidae included} | read_article {title: Arixeniidae}
+FOUND      READ  q1797397478190-28 1/1   3031 chars  search_wikipedia {query: described genus cafeteria} | read_article {title: Cafeteria (genus)}
+FOUND TOP3 READ  q1797397480743-29 1/1   5398 chars  search_wikipedia {query: dick linthicum inducted ucla} | read_article {title: Dick Linthicum} | read_article {title: UCLA Athletics Hall of Fame}
+FOUND TOP3 READ  q1797397484424-30 1/1   6693 chars  search_wikipedia {query: character introduced luna attracted} | read_article {title: L Is for Love}
+FOUND TOP3 OTHER q1797397487675-31 1/1   2095 chars  search_wikipedia {query: duration jimmy ban dismissal}
+FOUND TOP3 READ  q1797397491224-32 1/1   6200 chars  search_wikipedia {query: minuteman missiles secured 91st} | read_article {title: 91st Security Forces Group} | read_article {title: Minuteman III}
+FOUND TOP3 READ  q1797397497428-33 1/1   2462 chars  search_wikipedia {query: administrative district puszno godowskie} | read_article {title: Puszno Godowskie}
+FOUND TOP3 READ  q1797397511034-34 1/1   3652 chars  search_wikipedia {query: quechua ancash varieties belong} | read_article {title: Ancash Quechua}
+FOUND TOP3 READ  q1797397514212-35 1/1   6516 chars  search_wikipedia {query: scarf shawl shalwar kameez} | read_article {title: Shalwar kameez}
+FOUND TOP3 READ  q1797397516837-36 1/1   3627 chars  search_wikipedia {query: southern california lazers fold} | read_article {title: Southern California Lazers}
+FOUND TOP3 OTHER q1797397524792-37 1/1   5281 chars  search_wikipedia {query: seasons european seniors tour} | read_article {title: European Senior Tour}
+FOUND TOP3 OTHER q1797397528646-38 1/1   8343 chars  search_wikipedia {query: baseball grandson rankin sr} | read_article {title: Rankin Johnson Sr.} | read_article {title: Major League Baseball}
+FOUND TOP3 READ  q1797397534168-39 1/1  11681 chars  search_wikipedia {query: term power middle ages} | read_article {title: Universal power} | read_article {title: Middle Ages}
+FOUND TOP3 READ  q1797397537188-40 1/1   2593 chars  search_wikipedia {query: party lalmuanpuia punte belong} | read_article {title: Lalmuanpuia Punte}
+FOUND      READ  q1797397540138-41 1/1   3470 chars  search_wikipedia {query: pop romantique french classics} | read_article {title: Pop Romantique: French Pop Classics}
+FOUND TOP3 READ  q1797397543744-42 1/1   5740 chars  search_wikipedia {query: eclipse solar saros 128} | read_article {title: Solar Saros 128}
+FOUND TOP3 READ  q1797397547016-43 1/1   6672 chars  search_wikipedia {query: 1984 85 snooker take} | read_article {title: 1984–85 snooker season}
+MISS       OTHER q1797397549734-44 0/1   6116 chars  search_wikipedia {query: jeff released} | read_article {title: Jeff Buckley discography}
+FOUND TOP3 READ  q1797397553872-45 1/1   6865 chars  search_wikipedia {query: coombs rector nicholas nottingham} | read_article {title: Peter Coombs} | read_article {title: Nottingham}
+FOUND TOP3 READ  q1797397556842-46 1/1   5030 chars  search_wikipedia {query: larry foster skinner born} | read_article {title: Larry Skinner}
+FOUND TOP3 READ  q1797397562175-47 1/1   6457 chars  search_wikipedia {query: menes identified theories} | read_article {title: Menes}
+FOUND TOP3 READ  q1797397574453-49 1/1   6781 chars  search_wikipedia {query: frame rate synch sound} | read_article {title: High frame rate}
+FOUND      READ  q1797397578225-50 1/1   6636 chars  search_wikipedia {query: constitutional prime mauritius precedence} | read_article {title: Prime Minister of Mauritius}
+FOUND TOP3 READ  q1797397581447-51 1/1   2349 chars  search_wikipedia {query: olga szelc born} | read_article {title: Olga Szelc}
+FOUND      READ  q1797397588429-52 1/1   3897 chars  search_wikipedia {query: super modern artistic performance} | read_article {title: Super Modern Artistic Performance}
+FOUND TOP3 READ  q1797397591590-53 1/1   6837 chars  search_wikipedia {query: official name switzerland german} | read_article {title: Switzerland}
+FOUND TOP3 READ  q1797397594715-54 1/1   7247 chars  search_wikipedia {query: ding dang album cat} | read_article {title: Ding Dang (singer)} | read_article {title: Oliver in the Garden}
+FOUND      READ  q1797397597061-55 1/1   2141 chars  search_wikipedia {query: described odostomia silesui} | read_article {title: Odostomia silesui}
+FOUND TOP3 READ  q1797397606901-56 1/1   3213 chars  search_wikipedia {query: high eragrostis dielsii grow} | read_article {title: Eragrostis dielsii}
+FOUND TOP3 READ  q1797397613794-57 1/1   3983 chars  search_wikipedia {query: scientific name thick-billed flowerpecker} | read_article {title: Thick-billed flowerpecker}
+FOUND TOP3 READ  q1797397619554-58 1/1   3046 chars  search_wikipedia {query: chongwe east constituency created} | read_article {title: Chongwe East}
+FOUND      READ  q1797397623041-59 1/1   5746 chars  search_wikipedia {query: ned raggett haig rhythm} | read_article {title: Rhythm of Life}
+FOUND TOP3 READ  q1797397627198-60 1/1   1960 chars  search_wikipedia {query: bertil rönnmark born} | read_article {title: Bertil Rönnmark}
+FOUND TOP3 READ  q1797397629728-61 1/1   3276 chars  search_wikipedia {query: david bruce saltman born} | read_article {title: David Saltman}
+FOUND TOP3 READ  q1797397636335-62 1/1   4372 chars  search_wikipedia {query: coined term boson} | read_article {title: Boson}
+FOUND TOP3 READ  q1797397640451-63 1/1   8403 chars  search_wikipedia {query: mafia kiss go sicily} | read_article {title: Kiss of death (mafia)} | read_article {title: Sicily}
+FOUND      READ  q1797397644245-64 1/1   3911 chars  search_wikipedia {query: odditorium warlords mars released} | read_article {title: Odditorium or Warlords of Mars}
+FOUND TOP3 READ  q1797397649563-65 1/1  10403 chars  search_wikipedia {query: hakusensha move setting company} | read_article {title: Hakusensha} | read_article {title: November}
+FOUND TOP3 READ  q1797397653250-66 1/1   6383 chars  search_wikipedia {query: marianne-agnès falques subtitle abassaï} | read_article {title: Marianne-Agnès Falques}
+FOUND      READ  q1797397656038-67 1/1  11156 chars  search_wikipedia {query: uruguay 1930 fifa cup} | read_article {title: 1930 FIFA World Cup final} | read_article {title: Uruguay}
+FOUND TOP3 READ  q1797397659174-68 1/1   3903 chars  search_wikipedia {query: lee sung-jae born} | read_article {title: Lee Sung-jae}
+FOUND TOP3 READ  q1797397662966-69 1/1   5791 chars  search_wikipedia {query: luke 73 fullerton avenue} | read_article {title: St. Luke's Church (Montclair, New Jersey)} | read_article {title: Fullerton Avenue}
+FOUND TOP3 READ  q1797397666762-70 1/1   6700 chars  search_wikipedia {query: cryptogyps originally described eagle} | read_article {title: Cryptogyps}
+FOUND TOP3 READ  q1797397670405-71 1/1   5542 chars  search_wikipedia {query: marinid tombs located} | read_article {title: Marinid Tombs}
+FOUND TOP3 READ  q1797397673379-72 1/1   3604 chars  search_wikipedia {query: fusion live london recorded} | read_article {title: Fusion – Live in London}
+FOUND TOP3 READ  q1797397678741-73 1/1   3091 chars  search_wikipedia {query: 1984 pan pacific held} | read_article {title: 1984 Pan Pacific Open}
+MISS       OTHER q1797397689209-74 0/1   9626 chars  search_wikipedia {query: music media cease publication} | read_article {title: R&R (magazine)} | read_article {title: Music}
+FOUND TOP3 READ  q1797397693536-75 1/1   3334 chars  search_wikipedia {query: ornithologist arnold boyd} | read_article {title: Arnold Boyd}
+FOUND TOP3 READ  q1797397699465-76 1/1   7014 chars  search_wikipedia {query: round greek presidential election} | read_article {title: 2014–2015 Greek presidential election}
+FOUND TOP3 READ  q1797397703491-77 1/1   5318 chars  search_wikipedia {query: cyprien madawaska legislative assembly} | read_article {title: Cyprien Martin} | read_article {title: Madawaska County, New Brunswick}
+FOUND TOP3 READ  q1797397708125-78 1/1   3633 chars  search_wikipedia {query: proposals considered statute repeals} | read_article {title: Statute Law (Repeals) Act 1969}
+FOUND TOP3 READ  q1797397711174-79 1/1   6369 chars  search_wikipedia {query: drew emeric stanton born} | read_article {title: Drew Stanton}
+FOUND TOP3 READ  q1797397719985-80 1/1   3165 chars  search_wikipedia {query: thomas hastings score batting} | read_article {title: Thomas Hastings (cricketer)}
+FOUND TOP3 READ  q1797397723526-81 1/1   3614 chars  search_wikipedia {query: cylindrical castello ortona marsi} | read_article {title: Castello di Ortona dei Marsi}
+FOUND TOP3 OTHER q1797397729722-82 1/1   6735 chars  search_wikipedia {query: coached sydney sixers season} | read_article {title: Sydney Sixers}
+FOUND TOP3 READ  q1797397733251-83 1/1   8584 chars  search_wikipedia {query: tycho brahe observatory stjärneborg} | read_article {title: Stjärneborg} | read_article {title: Tycho Brahe}
+FOUND TOP3 READ  q1797397737001-84 1/1   7923 chars  search_wikipedia {query: johannes engelmann tenure professor} | read_article {title: Johannes Engelmann} | read_article {title: Tartu}
+FOUND TOP3 READ  q1797397740200-85 1/1   2963 chars  search_wikipedia {query: compilation album night spots} | read_article {title: Night Spots}
+FOUND TOP3 READ  q1797397743603-86 1/1   4098 chars  search_wikipedia {query: month beatles book cease} | read_article {title: The Beatles Book}
+FOUND TOP3 READ  q1797397747261-87 1/1  11477 chars  search_wikipedia {query: motorcycle samus hub metroid} | read_article {title: Metroid Prime 4: Beyond} | read_article {title: Samos}
+FOUND TOP3 READ  q1797397749564-88 1/1   4372 chars  search_wikipedia {query: word caracaraí} | read_article {title: Caracaraí}
+FOUND TOP3 READ  q1797397753124-89 1/1   2782 chars  search_wikipedia {query: erected genus calolamprodes} | read_article {title: Calolamprodes}
+FOUND TOP3 READ  q1797397756191-90 1/1   2835 chars  search_wikipedia {query: paulette implicated plot restore} | read_article {title: Paulette del Baye}
+FOUND TOP3 READ  q1797397763287-91 1/1  11658 chars  search_wikipedia {query: rural rehearsal jacksonville florida} | read_article {title: (Pronounced 'Lĕh-'nérd 'Skin-'nérd)} | read_article {title: Jacksonville, Florida}
+FOUND TOP3 READ  q1797397766400-92 1/1   2758 chars  search_wikipedia {query: river annone veneto near} | read_article {title: Annone Veneto}
+FOUND TOP3 READ  q1797397769357-93 1/1   4003 chars  search_wikipedia {query: san diego unified district} | read_article {title: San Diego Unified School District}
+FOUND TOP3 READ  q1797397772249-94 1/1   3866 chars  search_wikipedia {query: celestial sphere hexagon predominantly} | read_article {title: Winter Hexagon}
+FOUND TOP3 READ  q1797397780156-95 1/1   2792 chars  search_wikipedia {query: preached 000 pulpit firbank} | read_article {title: Firbank}
+FOUND TOP3 READ  q1797397793183-96 1/1   1953 chars  search_wikipedia {query: tristram shaw born} | read_article {title: Tristram Shaw}
+FOUND      OTHER q1797397796769-97 1/1   9039 chars  search_wikipedia {query: badminton summer olympics held} | read_article {title: List of Olympic venues in badminton} | read_article {title: Summer Olympic Games}
+FOUND TOP3 READ  q1797397801859-98 1/1  11558 chars  search_wikipedia {query: entered austin-healey sprites sebring} | read_article {title: Austin-Healey Sebring Sprite} | read_article {title: March 1959}
+FOUND      READ  q1797397808112-99 1/1   3852 chars  search_wikipedia {query: edsel ford retirement announced} | read_article {title: Edsel Ford II}
+FOUND TOP3 READ  q1797397814235-100 1/1   3929 chars  search_wikipedia {query: ethnic population susanlıq 1989} | read_article {title: Susanlıq}
+FOUND      READ  q1797397817425-101 1/1   6624 chars  search_wikipedia {query: sucking louse adapt environment} | read_article {title: Sucking louse}
+FOUND TOP3 READ  q1797397821720-102 1/1   2719 chars  search_wikipedia {query: jean vallée born} | read_article {title: Jean Vallée}
+FOUND TOP3 READ  q1797397825674-103 1/1   7463 chars  search_wikipedia {query: baş güneypəyə retaken azerbaijan} | read_article {title: Baş Güneypəyə} | read_article {title: Azerbaijan}
+FOUND TOP3 READ  q1797397828313-104 1/1  10682 chars  search_wikipedia {query: agostino tassi rape rome} | read_article {title: Agostino Tassi} | read_article {title: Rome}
+FOUND TOP3 READ  q1797397831518-105 1/1   4388 chars  search_wikipedia {query: inner circle 1912 film} | read_article {title: The Inner Circle (1912 film)}
+FOUND TOP3 READ  q1797397835191-106 1/1   7053 chars  search_wikipedia {query: fred goldsmith rice owls} | read_article {title: Rice Owls football}
+FOUND TOP3 READ  q1797397842108-107 1/1   4606 chars  search_wikipedia {query: johannes martin kränzle born} | read_article {title: Johannes Martin Kränzle}
+FOUND TOP3 READ  q1797397844290-108 1/1   2971 chars  search_wikipedia {query: australian electronic duo naations} | read_article {title: Naations}
+FOUND TOP3 READ  q1797397849801-109 1/1   3674 chars  search_wikipedia {query: artsy inc based} | read_article {title: Artsy (website)}
+FOUND TOP3 READ  q1797397852764-110 1/1   6951 chars  search_wikipedia {query: points touchdown grant scoring} | read_article {title: Touchdown}
+FOUND TOP3 READ  q1797397856281-111 1/1   6869 chars  search_wikipedia {query: ultraviolet photons electron volts} | read_article {title: Ultraviolet}
+FOUND TOP3 READ  q1797397861881-112 1/1   2454 chars  search_wikipedia {query: yoo chang-hyuk promoted dan} | read_article {title: Yoo Chang-hyuk}
+FOUND TOP3 READ  q1797397864608-113 1/1   3942 chars  search_wikipedia {query: keep fire released} | read_article {title: Keep the Fire}
+FOUND TOP3 READ  q1797397872160-114 1/1   2326 chars  search_wikipedia {query: year nooitgedacht dam established} | read_article {title: Nooitgedacht Dam}
+FOUND TOP3 READ  q1797397879836-115 1/1   6775 chars  search_wikipedia {query: population sumy according estimate} | read_article {title: Sumy}
+FOUND TOP3 READ  q1797397883774-116 1/1   6773 chars  search_wikipedia {query: tim tebow born} | read_article {title: Tim Tebow}
+FOUND TOP3 READ  q1797397886811-117 1/1   7997 chars  search_wikipedia {query: houghteling magna cum laude} | read_article {title: Sara Houghteling} | read_article {title: Harvard University}
+FOUND TOP3 READ  q1797397890933-118 1/1   2767 chars  search_wikipedia {query: probationibus conclusionum tractatus regularum} | read_article {title: William of Heytesbury}
+FOUND TOP3 READ  q1797397894231-119 1/1   3806 chars  search_wikipedia {query: werner erhard associates operate} | read_article {title: Werner Erhard and Associates}
+FOUND TOP3 READ  q1797397898293-120 1/1   6708 chars  search_wikipedia {query: analogue signal abs shut} | read_article {title: ABS (TV station)}
+FOUND      READ  q1797397912067-121 1/1   7356 chars  search_wikipedia {query: allmusic weather clear fast} | read_article {title: Weather Clear, Track Fast} | read_article {title: AllMusic}
+FOUND TOP3 READ  q1797397916385-122 1/1  11192 chars  search_wikipedia {query: ferdinand vi king spain} | read_article {title: Ferdinand VI} | read_article {title: Monarchy of Spain}
+FOUND TOP3 READ  q1797397923595-123 1/1   4798 chars  search_wikipedia {query: amazing adventures kavalier clay} | read_article {title: The Amazing Adventures of Kavalier & Clay}
+FOUND TOP3 READ  q1797397930088-124 1/1   6704 chars  search_wikipedia {query: boomerang roller coasters around} | read_article {title: Boomerang (roller coaster)} | read_article {title: January 2023}
+FOUND TOP3 OTHER q1797397933881-125 1/1   6642 chars  search_wikipedia {query: rosa luxemburg accumulation capital} | read_article {title: Rosa Luxemburg}
+FOUND TOP3 READ  q1797397937348-126 1/1   7214 chars  search_wikipedia {query: writer devil daniel webster} | read_article {title: The Devil and Daniel Webster}
+FOUND TOP3 READ  q1797397949608-127 1/1   4375 chars  search_wikipedia {query: ida wüst born} | read_article {title: Ida Wüst}
+FOUND TOP3 READ  q1797397956902-128 1/1   3209 chars  search_wikipedia {query: first settlement site adıyaman} | read_article {title: Adıyaman}
+FOUND TOP3 READ  q1797397965328-129 1/1   3423 chars  search_wikipedia {query: range boreal digging frog} | read_article {title: Boreal digging frog}
+FOUND TOP3 READ  q1797397973752-130 1/1  11559 chars  search_wikipedia {query: jean-baptiste tavernier diamond xiv} | read_article {title: Jean-Baptiste Tavernier} | read_article {title: Tavernier Blue}
+FOUND TOP3 READ  q1797397977260-131 1/1   3700 chars  search_wikipedia {query: yaravirus discovered} | read_article {title: Yaravirus}
+FOUND TOP3 READ  q1797397988770-132 1/1   6893 chars  search_wikipedia {query: given florida 500 enters} | read_article {title: Florida State Road 500}
+FOUND TOP3 READ  q1797397995749-133 1/1   8468 chars  search_wikipedia {query: vlassara advanced glycation disease} | read_article {title: Glycation} | read_article {title: Advanced Party}
+FOUND TOP3 READ  q1797398001754-134 1/1  11220 chars  search_wikipedia {query: lucía garcía goal monterrey} | read_article {title: Lucía García} | read_article {title: Monterrey}
+FOUND TOP3 READ  q1797398005067-135 1/1   8927 chars  search_wikipedia {query: parliament riding yorkshire constituency} | read_article {title: Southern West Riding of Yorkshire} | read_article {title: Member of parliament}
+FOUND      READ  q1797398008490-136 1/1   3196 chars  search_wikipedia {query: sakakibara yasukatsu die} | read_article {title: Sakakibara Yasukatsu}
+FOUND TOP3 READ  q1797398012210-137 1/1   3061 chars  search_wikipedia {query: norwegian kvinner og klær} | read_article {title: Kvinner og Klær}
+FOUND TOP3 READ  q1797398015630-138 1/1   4183 chars  search_wikipedia {query: charles van de veegaete} | read_article {title: Charles Van de Veegaete}
+FOUND TOP3 READ  q1797398019133-139 1/1   4024 chars  search_wikipedia {query: levi stockbridge born} | read_article {title: Levi Stockbridge}
+FOUND TOP3 READ  q1797398029590-140 1/1   4315 chars  search_wikipedia {query: river flows western švėkšna} | read_article {title: Švėkšna}
+FOUND      READ  q1797398033056-141 1/1   9065 chars  search_wikipedia {query: terms wets dries conservative} | read_article {title: Wets and dries} | read_article {title: Conservative Party}
+FOUND TOP3 READ  q1797398055788-142 1/1   3592 chars  search_wikipedia {query: robin hood inn grade} | read_article {title: Robin Hood Inn, Monmouth} | read_article {title: Grade II}
+MISS       READ  q1797398069731-143 0/1   9476 chars  search_wikipedia {query: factor cranbury classified jersey} | read_article {title: Cranbury School District} | read_article {title: District Factor Group}
+FOUND TOP3 OTHER q1797398076730-144 1/1   4120 chars  search_wikipedia {query: kibbeh safarjaliyeh largely local} | read_article {title: Kibbeh}
+FOUND TOP3 READ  q1797398079978-145 1/1  11423 chars  search_wikipedia {query: emilio díaz colón superintendent} | read_article {title: Emilio Díaz Colón} | read_article {title: Puerto Rico Police}
+FOUND TOP3 READ  q1797398083279-146 1/1   6120 chars  search_wikipedia {query: tallest peak lotus mountain} | read_article {title: Lotus Mountain Range}
+FOUND TOP3 READ  q1797398091797-147 1/1   2747 chars  search_wikipedia {query: bokwidi located} | read_article {title: Bokwidi}
+FOUND TOP3 READ  q1797398096812-148 1/1   5801 chars  search_wikipedia {query: far metal-rich g3-type k2-24} | read_article {title: K2-24}
+FOUND TOP3 READ  q1797398103257-149 1/1   4630 chars  search_wikipedia {query: natc motorcycle trials begin} | read_article {title: 2016 NATC Motorcycle Trials season}
+FOUND TOP3 READ  q1797398108366-150 1/1   3968 chars  search_wikipedia {query: concentration hilary paweł januszewski} | read_article {title: Hilary Paweł Januszewski}
+MISS       READ  q1797398112097-151 0/1   6703 chars  search_wikipedia {query: first triathlon race start} | read_article {title: Triathlon}
+FOUND TOP3 READ  q1797398115129-152 1/1   2973 chars  search_wikipedia {query: sagapool created} | read_article {title: Sagapool}
+FOUND TOP3 READ  q1797398119656-153 1/1   6553 chars  search_wikipedia {query: intent melbourne australia temple} | read_article {title: Melbourne Australia Temple}
+FOUND TOP3 OTHER q1797398124671-154 1/1   2345 chars  search_wikipedia {query: word enteroscopy idiomatically refer}
+FOUND TOP3 READ  q1797398130383-155 1/1   6943 chars  search_wikipedia {query: eino oksanen boston marathon} | read_article {title: Eino Oksanen} | read_article {title: Boston Marathon}
+FOUND TOP3 OTHER q1797398134732-156 1/1   7146 chars  search_wikipedia {query: trust album lonely neutral} | read_article {title: The Lonely Position of Neutral}
+FOUND TOP3 READ  q1797398143786-157 1/1   5733 chars  search_wikipedia {query: pete nelson play t-rac} | read_article {title: T-Rac} | read_article {title: Pete Nelson}
+FOUND      READ  q1797398155673-158 1/1   5612 chars  search_wikipedia {query: clínicas universidade são paulo} | read_article {title: Hospital das Clínicas da Universidade de São Paulo}
+FOUND TOP3 READ  q1797398160241-159 1/1   6656 chars  search_wikipedia {query: fleet review hosted conducted} | read_article {title: International Fleet Review 2026}
+FOUND      READ  q1797398164614-160 1/1   4962 chars  search_wikipedia {query: years edith hilder live} | read_article {title: Edith Hilder}
+FOUND TOP3 READ  q1797398168705-161 1/1   6827 chars  search_wikipedia {query: must every defendant action} | read_article {title: Joinder}
+FOUND TOP3 READ  q1797398171666-162 1/1   2496 chars  search_wikipedia {query: operating visual eiffel run} | read_article {title: Visual Eiffel}
+FOUND TOP3 OTHER q1797398179514-163 1/1   5019 chars  search_wikipedia {query: far kamlak shebalino road} | read_article {title: Dogras} | read_article {title: Shebalino}
+FOUND TOP3 READ  q1797398187900-164 1/1   4103 chars  search_wikipedia {query: battle nipe bay take} | read_article {title: Battle of Nipe Bay}
+FOUND      OTHER q1797398191395-165 1/1   5749 chars  search_wikipedia {query: qf 7-inch mk naval} | read_article {title: QF 4.7-inch Mk I–IV naval gun}
+MISS       OTHER q1797398194910-166 0/1   4425 chars  search_wikipedia {query: date spirit released} | read_article {title: Blithe Spirit (2020 film)}
+FOUND TOP3 READ  q1797398199224-167 1/1   7518 chars  search_wikipedia {query: iata code taraz airport} | read_article {title: Taraz Airport} | read_article {title: International Air Transport Association}
+FOUND TOP3 READ  q1797398201953-168 1/1   6794 chars  search_wikipedia {query: coached houston gamblers seasons} | read_article {title: Houston Gamblers}
+FOUND TOP3 READ  q1797398219003-171 1/1   2840 chars  search_wikipedia {query: ngô thị doãn thanh} | read_article {title: Ngô Thị Doãn Thanh}
+MISS       OTHER q1797398230051-172 0/1   4967 chars  search_wikipedia {query: infrastructure known} | read_article {title: Infrastructure}
+FOUND TOP3 READ  q1797398233017-173 1/1   2754 chars  search_wikipedia {query: described species contained palaeoargyra} | read_article {title: Palaeoargyra}
+FOUND TOP3 READ  q1797398236563-174 1/1   2812 chars  search_wikipedia {query: mandeep mehra born} | read_article {title: Mandeep R. Mehra}
+FOUND TOP3 READ  q1797398241158-175 1/1   6673 chars  search_wikipedia {query: nokia 5800 xpressmusic touchscreen} | read_article {title: Nokia 5800 XpressMusic}
+FOUND TOP3 READ  q1797398244616-176 1/1   6318 chars  search_wikipedia {query: ribbon eels natural habitat} | read_article {title: Ribbon eel}
+FOUND TOP3 READ  q1797398248159-177 1/1   5050 chars  search_wikipedia {query: john radford young born} | read_article {title: John Radford Young}
+FOUND TOP3 READ  q1797398253737-178 1/1   5803 chars  search_wikipedia {query: proclamation declare grounds caraga} | read_article {title: Caraga State University}
+FOUND TOP3 READ  q1797398257406-179 1/1   3973 chars  search_wikipedia {query: fernando giner grima born} | read_article {title: Fernando Giner (politician)}
+FOUND TOP3 READ  q1797398262975-180 1/1   9776 chars  search_wikipedia {query: miles coryat journey venice} | read_article {title: Coryat's Crudities} | read_article {title: Thomas Coryat}
+FOUND TOP3 READ  q1797398267213-181 1/1   5553 chars  search_wikipedia {query: museum air force located} | read_article {title: National Museum of the United States Air Force}
+FOUND TOP3 OTHER q1797398270285-182 1/1   1778 chars  search_wikipedia {query: ian bruce profession besides}
+FOUND TOP3 READ  q1797398274385-183 1/1   6895 chars  search_wikipedia {query: example compositing window manager} | read_article {title: Compositing manager}
+FOUND      READ  q1797398278533-184 1/1   6712 chars  search_wikipedia {query: chml go off air} | read_article {title: CHML}
+MISS       OTHER q1797398281997-185 0/1   6296 chars  search_wikipedia {query: janus originally written} | read_article {title: Janus}
+FOUND TOP3 READ  q1797398293998-186 1/1   2979 chars  search_wikipedia {query: kim t'ongjŏng die} | read_article {title: Kim T'ongjŏng}
+FOUND TOP3 READ  q1797398298575-187 1/1  11625 chars  search_wikipedia {query: sheikh mujibur rahman speech} | read_article {title: 7 March Speech of Sheikh Mujibur Rahman} | read_article {title: Memory}
+FOUND TOP3 READ  q1797398302931-188 1/1   5504 chars  search_wikipedia {query: diamond platnumz first single} | read_article {title: Diamond Platnumz}
+FOUND TOP3 READ  q1797398306341-189 1/1   9147 chars  search_wikipedia {query: susan wish miracle 34th} | read_article {title: Miracle on 34th Street (1994 film)} | read_article {title: Susan}
+FOUND TOP3 READ  q1797398309721-190 1/1   4887 chars  search_wikipedia {query: tsushima-fuchū domain defined feudal} | read_article {title: Tsushima-Fuchū Domain}
+FOUND TOP3 READ  q1797398318962-191 1/1   4310 chars  search_wikipedia {query: money saints go p3} | read_article {title: When Saints Go Machine}
+FOUND TOP3 READ  q1797398334684-192 1/1   5277 chars  search_wikipedia {query: adapted ipse dixit ipse-dixitism} | read_article {title: Ipse dixit}
+FOUND TOP3 READ  q1797398341795-193 1/1   2532 chars  search_wikipedia {query: reginaia separated fusconaia} | read_article {title: Reginaia} | read_article {title: Fusconaia}
+FOUND      READ  q1797398346414-194 1/1   7869 chars  search_wikipedia {query: sherril huff hold eight} | read_article {title: Sherril Huff} | read_article {title: King County, Washington}
+FOUND TOP3 READ  q1797398349867-195 1/1   7209 chars  search_wikipedia {query: pacific lampreys grow adults} | read_article {title: Pacific lamprey}
+FOUND TOP3 READ  q1797398352329-196 1/1   2053 chars  search_wikipedia {query: sammy gallop born} | read_article {title: Sammy Gallop}
+FOUND TOP3 READ  q1797398360885-197 1/1   3964 chars  search_wikipedia {query: john o'connor triple jumper} | read_article {title: John O'Connor (triple jumper)}
+FOUND      OTHER q1797398364758-198 1/1   5521 chars  search_wikipedia {query: final fa vase played} | read_article {title: FA Vase}
+FOUND TOP3 READ  q1797398368308-199 1/1   2351 chars  search_wikipedia {query: dane mcdonald born} | read_article {title: Dane McDonald}
+FOUND TOP3 READ  q1797398372317-200 1/1  10873 chars  search_wikipedia {query: motherwell lift scottish cup} | read_article {title: Motherwell F.C.} | read_article {title: Scottish Cup}
+FOUND TOP3 READ  q1797398376519-201 1/1  11512 chars  search_wikipedia {query: restaurant british tv air} | read_article {title: The Restaurant (British TV series) series 2} | read_article {title: United Kingdom}
+FOUND TOP3 READ  q1797398381110-202 1/1   3580 chars  search_wikipedia {query: ostoja spuž settle šabac} | read_article {title: Ostoja Spuž}
+FOUND TOP3 READ  q1797398389315-204 1/1   7052 chars  search_wikipedia {query: 1st zealand air regiment} | read_article {title: New Zealand Special Air Service}
+MISS       READ  q1797398397234-205 0/1   6534 chars  search_wikipedia {query: basic multilingual plane private} | read_article {title: Private Use Areas}
+FOUND TOP3 READ  q1797398402094-206 1/1   5659 chars  search_wikipedia {query: britt grant supreme terminated} | read_article {title: Britt Grant}
+FOUND TOP3 READ  q1797398405906-207 1/1   6980 chars  search_wikipedia {query: philip josé farmer hugo} | read_article {title: Philip José Farmer}
+FOUND TOP3 READ  q1797398411422-208 1/1   3220 chars  search_wikipedia {query: kilometers jhansi bandra terminus} | read_article {title: Jhansi–Bandra Terminus Express}
+FOUND TOP3 READ  q1797398415831-209 1/1   3966 chars  search_wikipedia {query: naphtali goslar merome sadeh} | read_article {title: Naphtali Hirsch Goslar} | read_article {title: Merome Beard}
+FOUND TOP3 OTHER q1797398423444-210 1/1   3986 chars  search_wikipedia {query: half-life butalbital} | read_article {title: Butalbital}
+FOUND TOP3 READ  q1797398427695-211 1/1   5481 chars  search_wikipedia {query: story paper blue set} | read_article {title: The Paper Will Be Blue}
+MISS       OTHER q1797398431502-212 0/1   6776 chars  search_wikipedia {query: malcolm smith pass away} | read_article {title: John Malcolm Smith}
+FOUND TOP3 READ  q1797398434488-213 1/1   7475 chars  search_wikipedia {query: ecker graduate coast guard} | read_article {title: William J. Ecker} | read_article {title: United States Coast Guard Academy}
+FOUND TOP3 READ  q1797398438092-214 1/1  11320 chars  search_wikipedia {query: andy graduate california northridge} | read_article {title: Andy Summers} | read_article {title: California State University}
+FOUND TOP3 READ  q1797398445350-215 1/1   3566 chars  search_wikipedia {query: sergei yefimovich zakharov honorary} | read_article {title: Sergei Yefimovich Zakharov}
+MISS       OTHER q1797398452718-216 0/1   3112 chars  search_wikipedia {query: alex currently live} | read_article {title: Alex}
+FOUND TOP3 READ  q1797398456136-217 1/1   3018 chars  search_wikipedia {query: crib talk usually end} | read_article {title: Crib talk}
+FOUND TOP3 READ  q1797398459332-218 1/1   5842 chars  search_wikipedia {query: copyright symbol described} | read_article {title: Copyright symbol}
+FOUND TOP3 OTHER q1797398462945-219 1/1   6854 chars  search_wikipedia {query: abu bakker qassim detention} | read_article {title: Abu Bakker Qassim}
+FOUND TOP3 READ  q1797398467254-220 1/1   7144 chars  search_wikipedia {query: e-magazine anna technology tiruchirappalli} | read_article {title: Anna University Chennai – Regional Office, Tiruchirappalli}
+FOUND TOP3 READ  q1797398474151-221 1/1   3143 chars  search_wikipedia {query: henry anthony politz born} | read_article {title: Henry Anthony Politz}
+FOUND TOP3 READ  q1797398476954-222 1/1   8565 chars  search_wikipedia {query: jo palmer leave tasmania} | read_article {title: Jo Palmer} | read_article {title: Tasmania}
+FOUND TOP3 OTHER q1797398480889-223 1/1   1638 chars  search_wikipedia {query: arthur fagan born} | read_article {title: Arthur Fagan (fencer)}
+FOUND TOP3 READ  q1797398484787-224 1/1   5182 chars  search_wikipedia {query: okeford fitzpaine domesday 1086} | read_article {title: Okeford Fitzpaine}
+FOUND TOP3 READ  q1797398493257-225 1/1   6549 chars  search_wikipedia {query: duties manitoba instead sovereign} | read_article {title: Monarchy in Manitoba}
+FOUND TOP3 READ  q1797398496846-226 1/1   7092 chars  search_wikipedia {query: aboriginal spoken settlers labrador} | read_article {title: Labrador, Queensland}
+FOUND TOP3 READ  q1797398501860-227 1/1   5121 chars  search_wikipedia {query: trust tarzoor hoped re-contest} | read_article {title: Terhemen Tarzoor}
+FOUND TOP3 READ  q1797398512940-228 1/1  11241 chars  search_wikipedia {query: payments clash abolish cheques} | read_article {title: Payments Council} | read_article {title: Government}
+FOUND TOP3 READ  q1797398517012-229 1/1  11778 chars  search_wikipedia {query: islamic manuscripts manuscript zahiriyya} | read_article {title: Zahiriyya Library} | read_article {title: Islam}
+FOUND TOP3 READ  q1797398526198-230 1/1   2861 chars  search_wikipedia {query: student teacher} | read_article {title: Student teacher}
+FOUND TOP3 READ  q1797398529131-231 1/1   4254 chars  search_wikipedia {query: documents tapu resmi standardized} | read_article {title: Tapu resmi}
+FOUND TOP3 READ  q1797398538052-233 1/1   7048 chars  search_wikipedia {query: price hershey sell caramel} | read_article {title: The Hershey Company}
+FOUND TOP3 READ  q1797398549145-234 1/1   3436 chars  search_wikipedia {query: manhattan square park opened} | read_article {title: Manhattan Square Park}
+FOUND TOP3 READ  q1797398553787-235 1/1   2983 chars  search_wikipedia {query: countries tomeurus gracilis native} | read_article {title: Tomeurus}
+FOUND TOP3 READ  q1797398558934-236 1/1   4441 chars  search_wikipedia {query: 2026 croatia rally held} | read_article {title: 2026 Croatia Rally}
+FOUND TOP3 READ  q1797398563060-237 1/1   3975 chars  search_wikipedia {query: teunismolen cease working} | read_article {title: Teunismolen, De Heurne}
+FOUND      READ  q1797398566424-238 1/1   6521 chars  search_wikipedia {query: designed noyes building} | read_article {title: Itay Noy} | read_article {title: Noyes Building}
+FOUND TOP3 READ  q1797398571467-239 1/1   2936 chars  search_wikipedia {query: alternative transliterations john kaminiates} | read_article {title: John Kaminiates}
+FOUND TOP3 READ  q1797398576764-240 1/1   6804 chars  search_wikipedia {query: dmitry shultz born} | read_article {title: Dmitry Schultz}
+FOUND TOP3 READ  q1797398581172-241 1/1   6869 chars  search_wikipedia {query: statue famer bench unveiled} | read_article {title: Cincinnati Reds Hall of Fame and Museum}
+MISS       OTHER q1797398585118-242 0/1   6787 chars  search_wikipedia {query: sky released single} | read_article {title: Sky (Sonique song)}
+FOUND TOP3 READ  q1797398588463-243 1/1   8041 chars  search_wikipedia {query: northside independent school district} | read_article {title: Northside Independent School District}
+FOUND TOP3 READ  q1797398592090-244 1/1   5015 chars  search_wikipedia {query: outdoor water-use restriction often} | read_article {title: Outdoor water-use restriction}
+FOUND TOP3 READ  q1797398596013-245 1/1   2671 chars  search_wikipedia {query: rancho pasinogna located} | read_article {title: Pasinogna, California}
+FOUND      READ  q1797398604917-246 1/1   4761 chars  search_wikipedia {query: listed contemporary muhammad shafi} | read_article {title: Muhammad Shafi}
+FOUND TOP3 READ  q1797398612889-247 1/1   5560 chars  search_wikipedia {query: black enterprise ronald goldsberry} | read_article {title: Ronald E. Goldsberry} | read_article {title: Black Enterprise}
+FOUND TOP3 READ  q1797398617006-248 1/1   5715 chars  search_wikipedia {query: anne meara pass away} | read_article {title: Anne Meara}
+FOUND TOP3 READ  q1797398628314-249 1/1  11279 chars  search_wikipedia {query: manchu booi aha literally} | read_article {title: Booi Aha} | read_article {title: Manchu people}
+FOUND TOP3 READ  q1797398631933-250 1/1   2836 chars  search_wikipedia {query: local delicacy exported kenjakura} | read_article {title: Kenjakura}
+FOUND TOP3 READ  q1797398636511-251 1/1   6302 chars  search_wikipedia {query: treasury mohamed abul-khair qaeda} | read_article {title: Mohamed Abul-Khair} | read_article {title: Treasury}
+FOUND      READ  q1797398639970-252 1/1  11343 chars  search_wikipedia {query: manual mikha'il sabbagh vernacular} | read_article {title: Mikha'il Sabbagh} | read_article {title: Arabic}
+FOUND TOP3 READ  q1797398644976-253 1/1   7737 chars  search_wikipedia {query: penalty darcy dallas earn} | read_article {title: Darcy Dallas} | read_article {title: Northern Michigan University}
+FOUND TOP3 READ  q1797398651592-254 1/1  11198 chars  search_wikipedia {query: dubbed silvana mangano bitter} | read_article {title: Bitter Rice} | read_article {title: Silvana Mangano}
+FOUND TOP3 READ  q1797398659927-256 1/1   4494 chars  search_wikipedia {query: julia robinson born} | read_article {title: Julia Robinson}
+FOUND TOP3 READ  q1797398663514-257 1/1  11162 chars  search_wikipedia {query: nawab naarkali portraying nagesh} | read_article {title: Nawab Naarkali} | read_article {title: Nagesh}
+FOUND TOP3 READ  q1797398667605-258 1/1   3964 chars  search_wikipedia {query: 1895 allround speed skating} | read_article {title: 1895 World Allround Speed Skating Championships}
+FOUND TOP3 READ  q1797398670531-259 1/1   2472 chars  search_wikipedia {query: nicol anderson ordained} | read_article {title: Nicol Anderson}
+FOUND TOP3 OTHER q1797398674690-260 1/1   6406 chars  search_wikipedia {query: win-loss-tie providence steam roller} | read_article {title: Providence Steam Roller}
+FOUND TOP3 READ  q1797398677237-261 1/1   3577 chars  search_wikipedia {query: 86 irish league championship} | read_article {title: 1985–86 Irish League}
+FOUND TOP3 READ  q1797398680549-262 1/1   6658 chars  search_wikipedia {query: airport lies 49th parallel} | read_article {title: 49th parallel north}
+FOUND      READ  q1797398694935-264 1/1  10760 chars  search_wikipedia {query: syed refaat ahmed fellowship} | read_article {title: Syed Refaat Ahmed} | read_article {title: Honorary title (academic)}
+FOUND      READ  q1797398698793-265 1/1   4214 chars  search_wikipedia {query: kajaia european medal won} | read_article {title: Mikheil Kajaia}
+FOUND TOP3 READ  q1797398703778-266 1/1  11098 chars  search_wikipedia {query: anthony jeselnik stand-up bones} | read_article {title: Anthony Jeselnik} | read_article {title: Netflix}
+FOUND TOP3 READ  q1797398710370-267 1/1  11743 chars  search_wikipedia {query: marry dead body taiwan} | read_article {title: Marry My Dead Body} | read_article {title: Taiwan}
+FOUND      READ  q1797398713956-268 1/1   5277 chars  search_wikipedia {query: overall southwestern louisiana bulldogs} | read_article {title: 1941 Southwestern Louisiana Bulldogs football team}
+FOUND TOP3 READ  q1797398717685-269 1/1   4377 chars  search_wikipedia {query: richard o'dwyer born} | read_article {title: Richard O'Dwyer}
+FOUND TOP3 READ  q1797398721416-270 1/1   3840 chars  search_wikipedia {query: regional council jurisdiction telem} | read_article {title: Telem (Israeli settlement)}
+FOUND TOP3 READ  q1797398726518-271 1/1   4022 chars  search_wikipedia {query: hejaz mountains located} | read_article {title: Hejaz Mountains}
+FOUND TOP3 READ  q1797398737118-272 1/1   3034 chars  search_wikipedia {query: le renouveau first published} | read_article {title: Le Renouveau}
+FOUND TOP3 READ  q1797398740730-273 1/1   5936 chars  search_wikipedia {query: caf bank latin caribbean} | read_article {title: CAF – Development Bank of Latin America and the Caribbean}
+FOUND TOP3 READ  q1797398749850-274 1/1   4560 chars  search_wikipedia {query: city perfect circle set} | read_article {title: The Perfect Circle}
+FOUND      READ  q1797398753692-275 1/1   3385 chars  search_wikipedia {query: length saint-louis huningue railway} | read_article {title: Saint-Louis–Huningue railway}
+FOUND TOP3 READ  q1797398757827-276 1/1   5428 chars  search_wikipedia {query: township cramahe named after} | read_article {title: Cramahe, Ontario}
+FOUND TOP3 READ  q1797398762251-277 1/1   6810 chars  search_wikipedia {query: dallas morning news founded} | read_article {title: The Dallas Morning News}
+FOUND      READ  q1797398766005-278 1/1   6043 chars  search_wikipedia {query: berliner fc alemannia 1890} | read_article {title: Berliner FC Alemannia 1890}
+FOUND TOP3 READ  q1797398770050-279 1/1   2317 chars  search_wikipedia {query: xinjia qiao station start} | read_article {title: Xinjia Qiao station}
+FOUND TOP3 READ  q1797398774146-280 1/1   6795 chars  search_wikipedia {query: zealand pound parity sterling} | read_article {title: New Zealand pound}
+FOUND TOP3 OTHER q1797398779185-281 1/1   6665 chars  search_wikipedia {query: robyn album first released} | read_article {title: Robyn}
+FOUND TOP3 OTHER q1797398793665-282 1/1   6529 chars  search_wikipedia {query: approximate wingspan stenoma horocyma} | read_article {title: Stenoma}
+MISS       OTHER q1797398798349-283 0/1   5692 chars  search_wikipedia {query: wrestling dontaku occurred 2019} | read_article {title: Wrestling Dontaku}
+FOUND      READ  q1797398802355-284 1/1   5653 chars  search_wikipedia {query: founded vemac car company} | read_article {title: Vemac Car Company}
+FOUND TOP3 READ  q1797398813076-285 1/1   3189 chars  search_wikipedia {query: bongo compilation les disques} | read_article {title: Bongo Joe Records}
+FOUND TOP3 READ  q1797398817901-286 1/1  11428 chars  search_wikipedia {query: five dynasties shatuo ten} | read_article {title: Shatuo} | read_article {title: Five Dynasties and Ten Kingdoms period}
+FOUND TOP3 READ  q1797398837330-287 1/1   6757 chars  search_wikipedia {query: another term home advantage} | read_article {title: Home advantage}
+FOUND TOP3 READ  q1797398856011-288 1/1   2847 chars  search_wikipedia {query: service union united founded} | read_article {title: Service Union United}
+FOUND TOP3 READ  q1797398859503-289 1/1   2879 chars  search_wikipedia {query: hosts morocco embassy bangladesh} | read_article {title: Bangladesh–Morocco relations}
+FOUND TOP3 READ  q1797398864253-290 1/1   4959 chars  search_wikipedia {query: rating okayplayer mambo sauce} | read_article {title: Mambo Sauce (band)}
+FOUND TOP3 READ  q1797398875178-291 1/1  10528 chars  search_wikipedia {query: josé joaquín esquivel toulon} | read_article {title: José Joaquín Esquivel} | read_article {title: Maurice Revello Tournament}
+MISS       OTHER q1797398879047-292 0/1   6616 chars  search_wikipedia {query: date twins formed} | read_article {title: Twin}
+MISS       OTHER q1797398883002-293 0/1   6390 chars  search_wikipedia {query: wildcat aviation factory inglewood} | read_article {title: North American Aviation}
+FOUND TOP3 READ  q1797398885662-294 1/1   3996 chars  search_wikipedia {query: jimmy panetta born} | read_article {title: Jimmy Panetta}
+FOUND TOP3 READ  q1797398889466-295 1/1   2378 chars  search_wikipedia {query: hallock township peoria illinois} | read_article {title: Hallock Township, Peoria County, Illinois}
+FOUND TOP3 READ  q1797398892197-296 1/1   5177 chars  search_wikipedia {query: violet cynthia reed nolan} | read_article {title: Cynthia Reed Nolan}
+FOUND TOP3 READ  q1797398896119-297 1/1  11272 chars  search_wikipedia {query: betty mccollum elected minnesota} | read_article {title: Betty McCollum} | read_article {title: Minnesota House of Representatives}
+FOUND TOP3 READ  q1797398900895-298 1/1   2714 chars  search_wikipedia {query: uss lst-347 laid down} | read_article {title: USS LST-347}
+FOUND TOP3 READ  q1797398904279-299 1/1   5320 chars  search_wikipedia {query: nahum meïr schaikewitz born} | read_article {title: Nahum Meir Schaikewitz}
+FOUND      READ  q1797398908390-300 1/1   6610 chars  search_wikipedia {query: victoria park station toronto} | read_article {title: Victoria Park station (Toronto)}
+FOUND TOP3 READ  q1797398912073-301 1/1   8257 chars  search_wikipedia {query: whitworth rector trinity indianapolis} | read_article {title: Julia Whitworth} | read_article {title: Indianapolis}
+FOUND TOP3 READ  q1797398915407-302 1/1  11389 chars  search_wikipedia {query: william gibson novel spook} | read_article {title: Spook Country} | read_article {title: William Gibson}
+FOUND TOP3 READ  q1797398918449-303 1/1   2374 chars  search_wikipedia {query: seth winston die} | read_article {title: Seth Winston}
+FOUND TOP3 READ  q1797398921967-304 1/1   3778 chars  search_wikipedia {query: puerto rico highway 806} | read_article {title: Puerto Rico Highway 806}
+FOUND      READ  q1797398925502-305 1/1   3096 chars  search_wikipedia {query: eastman cottage built} | read_article {title: Eastman Cottage}
+FOUND TOP3 READ  q1797398927880-306 1/1   4747 chars  search_wikipedia {query: inhabitants slavkovice} | read_article {title: Slavkovice}
+FOUND TOP3 READ  q1797398931254-307 1/1   3345 chars  search_wikipedia {query: martin toporek born} | read_article {title: Martin Toporek}
+FOUND      READ  q1797398935301-308 1/1   6833 chars  search_wikipedia {query: vettri vizhaa frequently visit} | read_article {title: Vettri Vizhaa}
+FOUND TOP3 READ  q1797398944485-310 1/1   2971 chars  search_wikipedia {query: biographical register nathaniel harper} | read_article {title: Nat Harper}
+FOUND TOP3 READ  q1797398947419-311 1/1   4618 chars  search_wikipedia {query: polidocanol formed} | read_article {title: Polidocanol}
+FOUND      READ  q1797398957988-312 1/1   3782 chars  search_wikipedia {query: rotor ac andorinha autogyros} | read_article {title: Super Rotor Andorinha}
+FOUND TOP3 READ  q1797398963451-313 1/1   3079 chars  search_wikipedia {query: bernard granville minstrel al} | read_article {title: Bernard Granville}
+FOUND TOP3 READ  q1797398968117-314 1/1   3930 chars  search_wikipedia {query: designed haughwout building} | read_article {title: E. V. Haughwout Building}
+FOUND TOP3 READ  q1797398974460-315 1/1   7389 chars  search_wikipedia {query: tomteberget join lillestrøm sk} | read_article {title: Øivind Tomteberget} | read_article {title: Lillestrøm SK}
+FOUND TOP3 READ  q1797398994831-316 1/1   7782 chars  search_wikipedia {query: ousmane issoufi maïga mali} | read_article {title: Ousmane Issoufi Maïga} | read_article {title: List of prime ministers of Mali}
+FOUND TOP3 READ  q1797398999147-317 1/1   6756 chars  search_wikipedia {query: fewer become homeless japan} | read_article {title: Homelessness in Japan}
+FOUND TOP3 READ  q1797399014604-318 1/1   6796 chars  search_wikipedia {query: korean enclave sinhanch'on exist} | read_article {title: Sinhanch'on}
+FOUND TOP3 READ  q1797399018364-319 1/1   5732 chars  search_wikipedia {query: jane frances chantal buried} | read_article {title: Jane Frances de Chantal}
+FOUND TOP3 READ  q1797399025617-320 1/1   2747 chars  search_wikipedia {query: rafik haj yahia born} | read_article {title: Rafik Haj Yahia}
+FOUND TOP3 READ  q1797399030361-321 1/1   3426 chars  search_wikipedia {query: consortium research comprise eight} | read_article {title: European Consortium for Political Research}
+FOUND TOP3 READ  q1797399034729-322 1/1   2149 chars  search_wikipedia {query: villages commune greci mehedinți} | read_article {title: Greci, Mehedinți}
+FOUND TOP3 READ  q1797399040342-323 1/1   3146 chars  search_wikipedia {query: diplomatic austria saudi arabia} | read_article {title: Austria–Saudi Arabia relations}
+MISS       OTHER q1797399050128-324 0/1   7543 chars  search_wikipedia {query: given tier qatar league} | read_article {title: 2009–10 Qatar Stars League} | read_article {title: October 6}
+FOUND TOP3 OTHER q1797399053167-325 1/1   6714 chars  search_wikipedia {query: al spalding achieve 1875} | read_article {title: Albert Spalding}
+FOUND TOP3 READ  q1797399057013-326 1/1   6647 chars  search_wikipedia {query: martin matte félix comedy} | read_article {title: Martin Matte} | read_article {title: Félix Award}
+FOUND TOP3 READ  q1797399064511-327 1/1   2671 chars  search_wikipedia {query: karlheinz steinmüller born} | read_article {title: Karlheinz Steinmüller}
+FOUND TOP3 READ  q1797399068119-328 1/1   3518 chars  search_wikipedia {query: bistrica ob sotli municipality} | read_article {title: Municipality of Bistrica ob Sotli}
+FOUND      READ  q1797399072110-329 1/1   6662 chars  search_wikipedia {query: tensions pakistan border skirmishes} | read_article {title: 2014–2015 India–Pakistan border skirmishes}
+FOUND TOP3 READ  q1797399075163-330 1/1   2849 chars  search_wikipedia {query: contract dekanawida awarded} | read_article {title: Dekanawida (YTB-831)}
+FOUND      READ  q1797399079374-331 1/1   3145 chars  search_wikipedia {query: qarab-e olya according census} | read_article {title: Qarab-e Olya}
+FOUND TOP3 READ  q1797399082669-332 1/1   2685 chars  search_wikipedia {query: capacity bordj ghédir stadium} | read_article {title: AS Bordj Ghédir}
+FOUND TOP3 READ  q1797399093731-334 1/1   3941 chars  search_wikipedia {query: volumes rubble series} | read_article {title: Rubble series}
+FOUND      READ  q1797399101006-335 1/1   5151 chars  search_wikipedia {query: wayback burgers created} | read_article {title: Wayback Burgers}
+MISS       READ  q1797399104290-336 0/1   4874 chars  search_wikipedia {query: described contact blue-breasted fairywren} | read_article {title: Blue-breasted fairywren}
+FOUND TOP3 READ  q1797399111715-337 1/1   6639 chars  search_wikipedia {query: hassagers kollegium råben levetzau} | read_article {title: Hassagers Kollegium}
+FOUND TOP3 READ  q1797399115840-338 1/1  11460 chars  search_wikipedia {query: hong kong kitchee sc} | read_article {title: Kitchee SC} | read_article {title: Hong Kong First Division League}
+FOUND TOP3 READ  q1797399118442-339 1/1   6654 chars  search_wikipedia {query: telstra group limited} | read_article {title: Telstra}
+FOUND TOP3 READ  q1797399122166-340 1/1   6159 chars  search_wikipedia {query: tilapia mainly native} | read_article {title: Tilapia}
+FOUND TOP3 READ  q1797399125414-341 1/1   2476 chars  search_wikipedia {query: according census population keturvalakiai} | read_article {title: Keturvalakiai} | read_article {title: According}
+FOUND TOP3 READ  q1797399132594-342 1/1   3104 chars  search_wikipedia {query: elevations encephalartos cycadifolius found} | read_article {title: Encephalartos cycadifolius}
+FOUND TOP3 READ  q1797399136573-343 1/1   8518 chars  search_wikipedia {query: juanita wilson door academy} | read_article {title: Juanita Wilson} | read_article {title: Door}
+FOUND TOP3 READ  q1797399140316-344 1/1   4447 chars  search_wikipedia {query: lake mineral park trailway} | read_article {title: Lake Mineral Wells State Park & Trailway}
+FOUND TOP3 READ  q1797399143832-345 1/1   8931 chars  search_wikipedia {query: gavriil popov leningrad conservatory} | read_article {title: Gavriil Popov (composer)} | read_article {title: Saint Petersburg Conservatory}
+FOUND TOP3 READ  q1797399146183-346 1/1   6473 chars  search_wikipedia {query: dominant human migration globally} | read_article {title: Human migration}
+FOUND TOP3 READ  q1797399153292-347 1/1   6585 chars  search_wikipedia {query: luisa carvajal mendoza die} | read_article {title: Luisa Carvajal y Mendoza}
+FOUND TOP3 READ  q1797399159327-348 1/1   6435 chars  search_wikipedia {query: huayqueriana retrieved} | read_article {title: Huayqueriana}
+FOUND TOP3 READ  q1797399162772-349 1/1   2545 chars  search_wikipedia {query: clara hampson ueland born} | read_article {title: Clara Ueland}
+FOUND TOP3 READ  q1797399165362-350 1/1   2873 chars  search_wikipedia {query: snow creek glacier located} | read_article {title: Snow Creek Glacier}
+FOUND TOP3 READ  q1797399168639-351 1/1   6208 chars  search_wikipedia {query: holds consecutive lnh division} | read_article {title: LNH Division 1}
+FOUND      READ  q1797399172353-352 1/1   2840 chars  search_wikipedia {query: population tunuyán department} | read_article {title: Tunuyán Department}
+FOUND TOP3 READ  q1797399175259-353 1/1   5501 chars  search_wikipedia {query: episcopal diocese moulins located} | read_article {title: Diocese of Moulins}
+FOUND TOP3 READ  q1797399178798-354 1/1   6391 chars  search_wikipedia {query: eisenach cease wettin residence} | read_article {title: Eisenach}
+FOUND TOP3 READ  q1797399180926-355 1/1   5906 chars  search_wikipedia {query: janet reno born} | read_article {title: Janet Reno}
+FOUND      READ  q1797399184956-356 1/1   5712 chars  search_wikipedia {query: strikeouts hobie harris season} | read_article {title: Hobie Harris}
+FOUND TOP3 READ  q1797399187387-357 1/1   3745 chars  search_wikipedia {query: pierre lalonde release single} | read_article {title: Pierre Lalonde}
+FOUND TOP3 READ  q1797399193755-358 1/1   4814 chars  search_wikipedia {query: k17iv adopt kwvt-lp calls} | read_article {title: KWVT-LD}
+FOUND TOP3 READ  q1797399196980-359 1/1   7066 chars  search_wikipedia {query: hind al-eryani marriage abuse} | read_article {title: Hind Al-Eryani}
+FOUND TOP3 READ  q1797399200861-360 1/1   5706 chars  search_wikipedia {query: hannes wagner professor finance} | read_article {title: Hannes F. Wagner}
+FOUND TOP3 READ  q1797399203243-361 1/1   3122 chars  search_wikipedia {query: expo museum station open} | read_article {title: World Expo Museum station}
+FOUND TOP3 READ  q1797399206128-362 1/1   5477 chars  search_wikipedia {query: apparent magnitude alpha caeli} | read_article {title: Alpha Caeli}
+FOUND TOP3 READ  q1797399209213-363 1/1   2820 chars  search_wikipedia {query: length râul mare cugir} | read_article {title: Râul Mare (Cugir)}
+FOUND TOP3 READ  q1797399211878-364 1/1   2801 chars  search_wikipedia {query: mohammed gassid born} | read_article {title: Mohammed Gassid}
+FOUND      READ  q1797399214294-365 1/1  10267 chars  search_wikipedia {query: caps gary caldwell scotland} | read_article {title: Gary Caldwell} | read_article {title: Scotland}
+FOUND TOP3 READ  q1797399223728-366 1/1   9420 chars  search_wikipedia {query: battalions grenadier guards armistice} | read_article {title: Grenadier Guards} | read_article {title: Armistice}
+FOUND TOP3 READ  q1797399225898-367 1/1   3888 chars  search_wikipedia {query: students barishal enroll per} | read_article {title: Barishal Engineering College}
+FOUND TOP3 READ  q1797399232702-368 1/1   2652 chars  search_wikipedia {query: borough colegio hebreo maguen} | read_article {title: Colegio Hebreo Maguen David}
+MISS       OTHER q1797399236243-369 0/1   3842 chars  search_wikipedia {query: samson lane faison born} | read_article {title: S. Lane Faison}
+FOUND TOP3 READ  q1797399249568-370 1/1   4901 chars  search_wikipedia {query: bryant owl precipitation runoff} | read_article {title: Mount Turner (Alberta)} | read_article {title: Bryant Creek}
+FOUND TOP3 READ  q1797399252880-371 1/1   2969 chars  search_wikipedia {query: journal vertebrate paleontology established} | read_article {title: Journal of Vertebrate Paleontology}
+FOUND TOP3 READ  q1797399255601-372 1/1   3377 chars  search_wikipedia {query: neotropical proposed merged pachymenes} | read_article {title: Pachymenes} | read_article {title: Neotropical realm}
+FOUND TOP3 READ  q1797399265576-373 1/1   7352 chars  search_wikipedia {query: far tarahiki island waiheke} | read_article {title: Waiheke Island} | read_article {title: Tarahiki Island}
+FOUND TOP3 READ  q1797399272594-374 1/1   2723 chars  search_wikipedia {query: jarvis white born} | read_article {title: Jarvis White}
+FOUND TOP3 READ  q1797399286934-375 1/1   2709 chars  search_wikipedia {query: japanese version virtual soccer} | read_article {title: Virtual Soccer}
+FOUND      READ  q1797399291769-376 1/1   4346 chars  search_wikipedia {query: currently owns casino m8trix} | read_article {title: Casino M8trix}
+FOUND TOP3 READ  q1797399297803-377 1/1   6686 chars  search_wikipedia {query: joseph rothrock pennsylvania forestry} | read_article {title: Joseph Rothrock}
+FOUND TOP3 READ  q1797399303565-378 1/1   2792 chars  search_wikipedia {query: ton meijer profession} | read_article {title: Ton Meijer}
+FOUND TOP3 READ  q1797399306839-379 1/1   3559 chars  search_wikipedia {query: wildlands wilderness treasures walker} | read_article {title: Walker Mountain Cluster}
+FOUND TOP3 READ  q1797399310003-380 1/1   3313 chars  search_wikipedia {query: moses basena born} | read_article {title: Basena Moses}
+FOUND TOP3 READ  q1797399313457-381 1/1   2538 chars  search_wikipedia {query: collar-and-elbow position generally considered} | read_article {title: Collar-and-elbow position}
+FOUND      OTHER q1797399320247-382 1/1   8821 chars  search_wikipedia {query: artis win military cross} | read_article {title: William Artis} | read_article {title: Military Cross}
+FOUND      READ  q1797399323824-383 1/1   6806 chars  search_wikipedia {query: kijungluba ao padma shri} | read_article {title: L. Kijungluba Ao} | read_article {title: Padma Shri}
+FOUND TOP3 READ  q1797399327859-384 1/1   3351 chars  search_wikipedia {query: dutch share irish beer} | read_article {title: Dutch Gold}
+FOUND TOP3 READ  q1797399330128-385 1/1   2559 chars  search_wikipedia {query: emil stern born} | read_article {title: Emil Stern}
+FOUND TOP3 READ  q1797399333075-386 1/1   4222 chars  search_wikipedia {query: roberto fontanarrosa die} | read_article {title: Roberto Fontanarrosa}
+FOUND TOP3 READ  q1797399337208-387 1/1   9534 chars  search_wikipedia {query: magazine quo vadis les} | read_article {title: Quo Vadis (New York restaurant)} | read_article {title: Les Six}
+FOUND TOP3 OTHER q1797399340367-388 1/1   1975 chars  search_wikipedia {query: formally described streak-breasted treehunter}
+FOUND TOP3 READ  q1797399348346-389 1/1  10855 chars  search_wikipedia {query: ella feldman a-tisket a-tasket} | read_article {title: A-Tisket, A-Tasket} | read_article {title: Ella Fitzgerald}
+FOUND TOP3 READ  q1797399352243-390 1/1   6323 chars  search_wikipedia {query: viewers watched victoria derbyshire} | read_article {title: Victoria Derbyshire (TV programme)} | read_article {title: April 2015}
+FOUND      OTHER q1797399361436-391 1/1   4580 chars  search_wikipedia {query: benton township population census} | read_article {title: Benton Township, Franklin County, Illinois}
+FOUND TOP3 OTHER q1797399968813-392 1/1   3690 chars  search_wikipedia {query: described spilosoma latipennis year} | read_article {title: Spilosoma}
+FOUND      READ  q1797399972755-393 1/1   4001 chars  search_wikipedia {query: fereydoun tonekaboni flee country} | read_article {title: Fereydoun Tonekaboni}
+FOUND TOP3 READ  q1797399976716-394 1/1   5403 chars  search_wikipedia {query: zealand sevens tournament hamilton} | read_article {title: New Zealand Sevens (tournament)}
+FOUND TOP3 READ  q1797399982507-395 1/1   4614 chars  search_wikipedia {query: wok yan first produced} | read_article {title: Wok with Yan}
+FOUND TOP3 READ  q1797399990002-396 1/1   3385 chars  search_wikipedia {query: barbels brotula multibarbata} | read_article {title: Brotula multibarbata}
+FOUND TOP3 READ  q1797399993839-397 1/1   6631 chars  search_wikipedia {query: alaska at-large congressional election} | read_article {title: Alaska's at-large congressional district}
+FOUND TOP3 READ  q1797399999056-398 1/1  11678 chars  search_wikipedia {query: shoveler formally carl linnaeus} | read_article {title: Northern shoveler} | read_article {title: Carl Linnaeus}
+FOUND TOP3 READ  q1797400008384-399 1/1   3099 chars  search_wikipedia {query: waff championship tournament held} | read_article {title: 2011 WAFF Women's Championship}
+FOUND TOP3 READ  q1797400023220-400 1/1  10649 chars  search_wikipedia {query: gordon wright oregon department} | read_article {title: Gordon Wright (historian)} | read_article {title: University of Oregon}
+MISS       OTHER q1797400027911-401 0/1   6840 chars  search_wikipedia {query: mac basketball tournament take} | read_article {title: Mid-American Conference men's basketball tournament}
+FOUND TOP3 OTHER q1797400058047-403 1/1   6514 chars  search_wikipedia {query: rock stadium built} | read_article {title: Hard Rock Stadium}
+FOUND TOP3 READ  q1797400068127-405 1/1   3402 chars  search_wikipedia {query: lake gregory stocked trout} | read_article {title: Lake Gregory (Nuwara Eliya)}
+FOUND TOP3 READ  q1797400071186-406 1/1   2913 chars  search_wikipedia {query: hands air released} | read_article {title: Hands Up in the Air}
+FOUND TOP3 READ  q1797400075517-407 1/1   2273 chars  search_wikipedia {query: zé trovão born} | read_article {title: Zé Trovão}
+FOUND TOP3 READ  q1797400078824-408 1/1   2836 chars  search_wikipedia {query: seating capacity batakan stadium} | read_article {title: Batakan Stadium}
+FOUND TOP3 READ  q1797400091552-409 1/1   2671 chars  search_wikipedia {query: established d100 radio} | read_article {title: D100 Radio}
+FOUND TOP3 READ  q1797400094156-410 1/1   3996 chars  search_wikipedia {query: battles josiah given participate} | read_article {title: Josiah Given}
+FOUND TOP3 READ  q1797400099396-411 1/1   6673 chars  search_wikipedia {query: medical bright disease diabetic} | read_article {title: Bright's disease}
+FOUND TOP3 OTHER q1797400103665-412 1/1   4073 chars  search_wikipedia {query: depth range garymunida similis} | read_article {title: Garymunida}
+FOUND TOP3 READ  q1797400108098-413 1/1   3714 chars  search_wikipedia {query: john wemyss great-grandson born} | read_article {title: Clan Wemyss}
+FOUND TOP3 READ  q1797400111192-414 1/1   3072 chars  search_wikipedia {query: lord lieutenant longford recreated} | read_article {title: Lord Lieutenant of Longford}
+FOUND TOP3 READ  q1797400114985-415 1/1   6848 chars  search_wikipedia {query: al hamoud rule buraimi} | read_article {title: Al-Buraimi}
+FOUND TOP3 READ  q1797400118779-416 1/1  10679 chars  search_wikipedia {query: largest sciences fort valley} | read_article {title: Fort Valley State University} | read_article {title: College of arts and sciences}
+FOUND      READ  q1797400125880-417 1/1   2518 chars  search_wikipedia {query: ruslan ashuraliev die} | read_article {title: Ruslan Ashuraliev}
+FOUND TOP3 OTHER q1797400130856-418 1/1   9294 chars  search_wikipedia {query: volume liaoning provincial committee} | read_article {title: Party Secretary of Liaoning} | read_article {title: History}
+FOUND      READ  q1797400134005-419 1/1   5542 chars  search_wikipedia {query: month year hindi launched} | read_article {title: Hindi Wikipedia}
+FOUND      READ  q1797400148557-420 1/1   2800 chars  search_wikipedia {query: year vaugirard cemetery open} | read_article {title: Vaugirard Cemetery}
+FOUND TOP3 READ  q1797400151886-421 1/1   2027 chars  search_wikipedia {query: employees amprion gmbh} | read_article {title: Amprion}
+FOUND TOP3 READ  q1797400156129-422 1/1   6515 chars  search_wikipedia {query: commentator poker tour middle} | read_article {title: European Poker Tour}
+MISS       OTHER q1797400160774-423 0/1   3087 chars  search_wikipedia {query: liberty high school located} | read_article {title: Liberty High School (Brentwood, California)}
+FOUND TOP3 OTHER q1797400164640-424 1/1  10555 chars  search_wikipedia {query: oglio television greatest hits} | read_article {title: Television's Greatest Hits} | read_article {title: Oglio Records}
+FOUND      READ  q1797400167738-425 1/1   5065 chars  search_wikipedia {query: ministers antony first ministry} | read_article {title: First Antony ministry}
+FOUND TOP3 READ  q1797400172070-426 1/1   3243 chars  search_wikipedia {query: lyman burt peet wife} | read_article {title: Lyman Burt Peet}
+FOUND TOP3 READ  q1797400176165-427 1/1   6215 chars  search_wikipedia {query: geographical bounds investigations asiatic} | read_article {title: The Asiatic Society}
+FOUND TOP3 READ  q1797400179242-428 1/1   4122 chars  search_wikipedia {query: héctor vega retrieved} | read_article {title: Héctor Vega (footballer, born 1967)}
+FOUND TOP3 READ  q1797400183246-429 1/1   2827 chars  search_wikipedia {query: kelly caicedo born} | read_article {title: Kelly Caicedo}
+FOUND TOP3 READ  q1797400187642-430 1/1   6279 chars  search_wikipedia {query: understanding chador exact largely} | read_article {title: Chador}
+FOUND TOP3 READ  q1797400191614-431 1/1   6419 chars  search_wikipedia {query: 92 european cup winners} | read_article {title: 1991–92 European Cup Winners' Cup}
+FOUND TOP3 READ  q1797400194340-432 1/1   2627 chars  search_wikipedia {query: trigger alpert native} | read_article {title: Trigger Alpert}
+FOUND TOP3 READ  q1797400198391-433 1/1   6057 chars  search_wikipedia {query: mineral potassium chloride occurs} | read_article {title: Potassium chloride}
+FOUND      READ  q1797400209963-434 1/1   6095 chars  search_wikipedia {query: grace mcdougall pass away} | read_article {title: Grace McDougall}
+FOUND TOP3 READ  q1797400213154-435 1/1   5135 chars  search_wikipedia {query: henry winder die} | read_article {title: Henry Winder}
+FOUND TOP3 READ  q1797400222413-436 1/1   6711 chars  search_wikipedia {query: illustrated manga elemental gelade} | read_article {title: Elemental Gelade}
+FOUND TOP3 READ  q1797400225644-437 1/1   3034 chars  search_wikipedia {query: population eslamabad-e jalil census} | read_article {title: Eslamabad-e Jalil}
+FOUND TOP3 READ  q1797400232440-438 1/1   2632 chars  search_wikipedia {query: mv african spirit built} | read_article {title: African Spirit}
+FOUND TOP3 READ  q1797400236144-439 1/1   6125 chars  search_wikipedia {query: population housing census shahsavarlu} | read_article {title: Shahsavarlu} | read_article {title: General Population (album)}
+FOUND TOP3 READ  q1797400239660-440 1/1   3353 chars  search_wikipedia {query: avcen limited incorporated} | read_article {title: AVCEN Jetpod}
+FOUND TOP3 READ  q1797400243981-441 1/1   3513 chars  search_wikipedia {query: george aristotle economou born} | read_article {title: George Economou (scientist)}
+FOUND TOP3 READ  q1797400246946-442 1/1   6850 chars  search_wikipedia {query: blue return republic records} | read_article {title: Blue October} | read_article {title: Universal Republic Records}
+FOUND TOP3 OTHER q1797400251445-443 1/1   2374 chars  search_wikipedia {query: king louis property okolicsányi}
+FOUND TOP3 READ  q1797400255093-444 1/1   3395 chars  search_wikipedia {query: john patrick sears die} | read_article {title: John Sears (political strategist)}
+FOUND TOP3 READ  q1797400271807-445 1/1  11071 chars  search_wikipedia {query: bodensee toggenburg merge südostbahn} | read_article {title: Bodensee–Toggenburg railway} | read_article {title: Südostbahn}
+FOUND TOP3 READ  q1797400275280-446 1/1   6124 chars  search_wikipedia {query: platform tracks gunzenhausen station} | read_article {title: Gunzenhausen station}
+FOUND TOP3 READ  q1797400282703-447 1/1   5677 chars  search_wikipedia {query: land plumsted township jersey} | read_article {title: Plumsted Township, New Jersey}
+FOUND TOP3 READ  q1797400287672-448 1/1   6689 chars  search_wikipedia {query: chris brass bury excellence} | read_article {title: Chris Brass}
+FOUND TOP3 READ  q1797400296360-449 1/1   6327 chars  search_wikipedia {query: uss jacksonville fairwater rudder} | read_article {title: USS Jacksonville}
+FOUND TOP3 READ  q1797400300334-450 1/1   3135 chars  search_wikipedia {query: neighbourhoods langley-willowbrook riding encompass} | read_article {title: Langley-Willowbrook}
+FOUND TOP3 READ  q1797400305171-451 1/1   5965 chars  search_wikipedia {query: involved overall alpine skiing} | read_article {title: 2020 Alpine Skiing World Cup – Women's overall}
+FOUND TOP3 READ  q1797400313367-452 1/1  10739 chars  search_wikipedia {query: jeamie deacon player season} | read_article {title: Jeamie Deacon} | read_article {title: Season}
+FOUND TOP3 READ  q1797400316324-453 1/1   7225 chars  search_wikipedia {query: sankt am wimberg austria} | read_article {title: Sankt Peter am Wimberg} | read_article {title: Austria}
+FOUND TOP3 READ  q1797400318863-454 1/1   2724 chars  search_wikipedia {query: roger manwood called bar} | read_article {title: Roger Manwood}
+FOUND TOP3 READ  q1797400335776-455 1/1   2065 chars  search_wikipedia {query: william xalxo born} | read_article {title: William Xalco}
+FOUND TOP3 READ  q1797400339930-456 1/1   6283 chars  search_wikipedia {query: flower bulbs planted keukenhof} | read_article {title: Keukenhof}
+FOUND TOP3 READ  q1797400344886-457 1/1   4169 chars  search_wikipedia {query: femoral greater trochanter adult} | read_article {title: Greater trochanter}
+FOUND TOP3 READ  q1797400354462-458 1/1   6986 chars  search_wikipedia {query: rubén toribio díaz championships} | read_article {title: Rubén Toribio Díaz} | read_article {title: Sporting Cristal}
+FOUND TOP3 READ  q1797400372897-459 1/1   4921 chars  search_wikipedia {query: marius clarén born} | read_article {title: Marius Clarén}
+FOUND TOP3 READ  q1797400377308-460 1/1  11724 chars  search_wikipedia {query: quebec uapishka biodiversity reserve} | read_article {title: Uapishka Biodiversity Reserve} | read_article {title: Quebec}
+FOUND TOP3 OTHER q1797400384896-461 1/1   6554 chars  search_wikipedia {query: revised north genus tetracis} | read_article {title: Tetracis} | read_article {title: North America}
+FOUND TOP3 READ  q1797400388338-462 1/1   4888 chars  search_wikipedia {query: gminas nowy sącz county} | read_article {title: Nowy Sącz County}
+FOUND TOP3 READ  q1797400391885-463 1/1   8721 chars  search_wikipedia {query: raphael botti transfer fifa} | read_article {title: Raphael Botti} | read_article {title: FIFA Club World Cup}
+FOUND TOP3 READ  q1797400396192-464 1/1   6688 chars  search_wikipedia {query: severe attack düsseldorf occur} | read_article {title: Bombing of Düsseldorf in World War II}
+FOUND TOP3 READ  q1797400405040-465 1/1   2299 chars  search_wikipedia {query: donald serrell thomas born} | read_article {title: Donald Serrell Thomas}
+FOUND TOP3 READ  q1797400413092-466 1/1   5900 chars  search_wikipedia {query: discovered bones mammoth wissant} | read_article {title: Wissant}
+FOUND TOP3 READ  q1797400418097-467 1/1   6411 chars  search_wikipedia {query: shortboard competition olympics held} | read_article {title: Surfing at the 2024 Summer Olympics – Men's shortboard}
+FOUND TOP3 READ  q1797400423439-468 1/1   8957 chars  search_wikipedia {query: exmoor chamber choir bloc} | read_article {title: Exmoor Singers of London Chamber Choir} | read_article {title: Bloc Party}
+MISS       OTHER q1797400427284-469 0/1   6235 chars  search_wikipedia {query: afc asian cup held} | read_article {title: AFC Asian Cup}
+FOUND TOP3 READ  q1797400448252-471 1/1   3758 chars  search_wikipedia {query: thomas frowyk said educated} | read_article {title: Thomas Frowyk}
+FOUND TOP3 READ  q1797400452275-472 1/1   5100 chars  search_wikipedia {query: dedicated transmission gpmi configuration} | read_article {title: GPMI}
+FOUND TOP3 OTHER q1797400455126-473 1/1   3080 chars  search_wikipedia {query: ptilotus declinatus endemic} | read_article {title: Ptilotus}
+FOUND      OTHER q1797400458097-474 1/1   2972 chars  search_wikipedia {query: dehnow population according census} | read_article {title: Dehnow, Borujen}
+FOUND TOP3 READ  q1797400461358-475 1/1   4343 chars  search_wikipedia {query: year ss valdivia scrapped} | read_article {title: SS Valdivia (1886)}
+FOUND TOP3 READ  q1797400463884-476 1/1   4546 chars  search_wikipedia {query: iowa assembly convene annually} | read_article {title: Iowa General Assembly}
+FOUND TOP3 READ  q1797400467843-477 1/1  10868 chars  search_wikipedia {query: whiting borden enter yale} | read_article {title: William Whiting Borden} | read_article {title: Yale University}
+FOUND TOP3 READ  q1797400470916-478 1/1   3311 chars  search_wikipedia {query: ram singh dholpur born} | read_article {title: Ram Singh of Dholpur}
+FOUND TOP3 READ  q1797400474153-479 1/1   2941 chars  search_wikipedia {query: marlene simons represent 1979} | read_article {title: Marlene Simons}
+FOUND TOP3 READ  q1797400483970-480 1/1   3990 chars  search_wikipedia {query: ethnocultural gherța mică situated} | read_article {title: Gherța Mică}
+FOUND TOP3 READ  q1797400488651-481 1/1   9218 chars  search_wikipedia {query: huss stint nikolas cassadine} | read_article {title: Adam Huss} | read_article {title: Nikolas Cassadine}
+FOUND TOP3 READ  q1797400497949-482 1/1   4083 chars  search_wikipedia {query: grave relief eutaxia artemisios} | read_article {title: Grave Relief for Eutaxia and Artemisios}
+FOUND TOP3 READ  q1797400504305-483 1/1   4506 chars  search_wikipedia {query: composed music kōjō tsuki} | read_article {title: Kōjō no Tsuki}
+FOUND TOP3 READ  q1797400507535-484 1/1   2651 chars  search_wikipedia {query: george mortimer morris born} | read_article {title: George Mortimer Morris}
+FOUND TOP3 READ  q1797400510645-485 1/1   5697 chars  search_wikipedia {query: energy transfer founded} | read_article {title: Energy Transfer}
+FOUND TOP3 READ  q1797400515685-486 1/1   8965 chars  search_wikipedia {query: hip hop hoodíos murders} | read_article {title: Hip Hop Hoodíos} | read_article {title: Only Murders in the Building}
+FOUND TOP3 READ  q1797400520445-487 1/1   2872 chars  search_wikipedia {query: kåre langvik-johannessen born} | read_article {title: Kåre Langvik-Johannessen}
+FOUND TOP3 READ  q1797400524489-488 1/1   7501 chars  search_wikipedia {query: label little lover ribon} | read_article {title: My Little Lover} | read_article {title: Ribon}
+MISS       OTHER q1797400528932-489 0/1  11215 chars  search_wikipedia {query: indonesia utilized 1932 1942} | read_article {title: Indonesia} | read_article {title: Coordinated Universal Time}
+FOUND      READ  q1797400532862-490 1/1   2709 chars  search_wikipedia {query: bjørn ole gleditsch kroner} | read_article {title: Bjørn Ole Gleditsch}
+FOUND TOP3 READ  q1797400535977-491 1/1   2612 chars  search_wikipedia {query: films ricardo conord design} | read_article {title: Ricardo Conord}
+FOUND TOP3 READ  q1797400540023-492 1/1   4801 chars  search_wikipedia {query: presser illinois decided} | read_article {title: Presser v. Illinois}
+FOUND TOP3 READ  q1797400548189-493 1/1   6870 chars  search_wikipedia {query: term biological 1919 meeting} | read_article {title: Biological pest control}
+FOUND TOP3 READ  q1797400556577-494 1/1   3058 chars  search_wikipedia {query: 84 irish cup conclude} | read_article {title: 1983–84 Irish Cup}
+FOUND      READ  q1797400562131-495 1/1   7001 chars  search_wikipedia {query: emperor kōkō mausoleum unknown} | read_article {title: Emperor Kōkō}
+FOUND      READ  q1797400569845-496 1/1   8958 chars  search_wikipedia {query: cherry hebrew israelite movement} | read_article {title: Black Hebrew Israelites} | read_article {title: Frank Cherry}
+FOUND      READ  q1797400574534-497 1/1   6044 chars  search_wikipedia {query: length pennsylvania route 171} | read_article {title: Pennsylvania Route 171}
+FOUND      READ  q1797400577537-498 1/1   4503 chars  search_wikipedia {query: malagasy protectorate end} | read_article {title: Malagasy Protectorate}
+FOUND      READ  q1797400583103-499 1/1   6615 chars  search_wikipedia {query: tennis paris move premises} | read_article {title: Tennis Club de Paris}
+FOUND TOP3 READ  q1797400587389-500 1/1   4918 chars  search_wikipedia {query: oakland station corrected neighborhood} | read_article {title: West Oakland station}
+FOUND TOP3 READ  q1797400592203-501 1/1   6701 chars  search_wikipedia {query: mosque kalna ramadan 939} | read_article {title: Kalna, India}
+FOUND TOP3 OTHER q1797400596435-502 1/1   6681 chars  search_wikipedia {query: fet municipality merged lillestrøm} | read_article {title: Lillestrøm}
+FOUND TOP3 READ  q1797400601201-503 1/1   3147 chars  search_wikipedia {query: region pyrus betulifolia native} | read_article {title: Pyrus betulifolia}
+FOUND TOP3 READ  q1797400604620-504 1/1   8041 chars  search_wikipedia {query: jewish priestly clan shekhanya} | read_article {title: Jews} | read_article {title: Shekhanya}
+FOUND TOP3 READ  q1797400608584-505 1/1   9778 chars  search_wikipedia {query: xxxxix mountain corps 1941} | read_article {title: XXXXIX Mountain Corps (Wehrmacht)} | read_article {title: June 1941}
+FOUND TOP3 READ  q1797400612043-506 1/1   2938 chars  search_wikipedia {query: lionel hayes born} | read_article {title: Lionel Hayes}
+FOUND      READ  q1797400622117-507 1/1   8042 chars  search_wikipedia {query: ferdinand bestow györgy cseszneky} | read_article {title: Ferdinand I, Holy Roman Emperor} | read_article {title: György Cseszneky de Milvány et Csesznek}
+FOUND TOP3 OTHER q1797400626239-508 1/1   7915 chars  search_wikipedia {query: chronology railway passenger scotland} | read_article {title: Garnant railway station} | read_article {title: England}
+FOUND      READ  q1797400630187-509 1/1   6295 chars  search_wikipedia {query: joseph janse chiropractic usa} | read_article {title: Joseph Janse} | read_article {title: Council on Chiropractic Education – USA}
+FOUND TOP3 READ  q1797400646570-510 1/1   5188 chars  search_wikipedia {query: percentage households cimarron someone} | read_article {title: Cimarron Hills, Colorado}
+FOUND TOP3 READ  q1797400651084-511 1/1   3603 chars  search_wikipedia {query: goals antoninho santos 1941} | read_article {title: Antoninho (footballer, born 1921)}
+FOUND      READ  q1797400654869-512 1/1   6274 chars  search_wikipedia {query: scored tamil kizhakku cheemayile} | read_article {title: Kizhakku Cheemayile}
+MISS       OTHER q1797400663520-513 0/1  11750 chars  search_wikipedia {query: preview iphone ipad devices} | read_article {title: IPad 2} | read_article {title: Telephone}
+FOUND TOP3 READ  q1797400671685-514 1/1   6648 chars  search_wikipedia {query: games stonehill skyhawks basketball} | read_article {title: 2023–24 Stonehill Skyhawks women's basketball team}
+FOUND TOP3 READ  q1797400675509-515 1/1   2906 chars  search_wikipedia {query: indian state unchehara located} | read_article {title: Unchehara}
+FOUND TOP3 READ  q1797400683647-516 1/1   2545 chars  search_wikipedia {query: assago milanofiori forum terminus} | read_article {title: Assago Milanofiori Forum (Milan Metro)}
+MISS       OTHER q1797400688731-517 0/1   3165 chars  search_wikipedia {query: supervised uss massachusetts 1845} | read_article {title: USS Massachusetts}
+FOUND TOP3 READ  q1797400692883-518 1/1   2701 chars  search_wikipedia {query: environmental artwork umbrellas cost} | read_article {title: The Umbrellas (Christo and Jeanne-Claude)}
+FOUND TOP3 READ  q1797400704504-519 1/1   3938 chars  search_wikipedia {query: point de france developed} | read_article {title: Point de France}
+FOUND TOP3 READ  q1797400713289-520 1/1   5711 chars  search_wikipedia {query: battle tong pass fought} | read_article {title: Battle of Tong Pass}
+FOUND      READ  q1797400717597-521 1/1   6327 chars  search_wikipedia {query: triamcinolone contraindicated regarding vaccines} | read_article {title: Triamcinolone}
+FOUND TOP3 READ  q1797400722542-522 1/1   6826 chars  search_wikipedia {query: albert senior grade devonport} | read_article {title: Albert Laing}
+FOUND TOP3 READ  q1797400725983-523 1/1   3403 chars  search_wikipedia {query: coined phrase semiotic democracy} | read_article {title: Semiotic democracy}
+FOUND TOP3 READ  q1797400730015-524 1/1   5820 chars  search_wikipedia {query: duration cell multicellular thunderstorm} | read_article {title: Multicellular thunderstorm}
+FOUND      READ  q1797400761137-526 1/1   3126 chars  search_wikipedia {query: samuel horouta emery die} | read_article {title: Sam Emery}
+FOUND TOP3 READ  q1797400765973-527 1/1   3606 chars  search_wikipedia {query: mario lópez competitive goal} | read_article {title: Mario López (footballer)}
+FOUND TOP3 READ  q1797400770237-528 1/1   6667 chars  search_wikipedia {query: warhead nike hercules normally} | read_article {title: Nike Hercules}
+FOUND TOP3 READ  q1797400773882-529 1/1   4353 chars  search_wikipedia {query: shona laing born} | read_article {title: Shona Laing}
+FOUND TOP3 READ  q1797400785644-531 1/1   9116 chars  search_wikipedia {query: surat castle mentioned lloyd} | read_article {title: Surat Castle (1788 ship)} | read_article {title: Lloyd's List}
+FOUND TOP3 READ  q1797400789942-532 1/1   4624 chars  search_wikipedia {query: imbunche luke coles chiloe} | read_article {title: Imbunche}
+FOUND TOP3 READ  q1797400798895-533 1/1   3239 chars  search_wikipedia {query: bettina speckmann postdoctoral research} | read_article {title: Bettina Speckmann}
+FOUND TOP3 READ  q1797400803623-534 1/1   6758 chars  search_wikipedia {query: assumed presidency salle lipa} | read_article {title: De La Salle Lipa}
+FOUND TOP3 OTHER q1797400812551-535 1/1  11569 chars  search_wikipedia {query: pripyat evacuated chernobyl disaster} | read_article {title: Pripyat} | read_article {title: Chernobyl}
+MISS       OTHER q1797400816286-536 0/1   7133 chars  search_wikipedia {query: common coined phrynobatrachus parkeri} | read_article {title: Phrynobatrachus}
+FOUND TOP3 READ  q1797400826894-537 1/1   2156 chars  search_wikipedia {query: administrative district gwoźnica górna} | read_article {title: Gwoźnica Górna}
+FOUND TOP3 READ  q1797400830509-538 1/1   3449 chars  search_wikipedia {query: religion american culture established} | read_article {title: Religion and American Culture}
+FOUND TOP3 READ  q1797400834136-539 1/1   3536 chars  search_wikipedia {query: bluegrass parkway begin} | read_article {title: Bluegrass Parkway}
+FOUND TOP3 READ  q1797400848048-540 1/1   4442 chars  search_wikipedia {query: butler shine stern partners} | read_article {title: Butler, Shine, Stern & Partners}
+FOUND TOP3 OTHER q1797400852786-541 1/1   6990 chars  search_wikipedia {query: travis barker studio album} | read_article {title: Travis Barker}
+FOUND TOP3 READ  q1797400858423-542 1/1   6297 chars  search_wikipedia {query: wavelength extremely frequency waves} | read_article {title: Extremely high frequency}
+FOUND TOP3 READ  q1797400873458-543 1/1  11502 chars  search_wikipedia {query: honda quint integra japan} | read_article {title: Honda Integra} | read_article {title: Japan}
+FOUND TOP3 READ  q1797400878077-544 1/1   3301 chars  search_wikipedia {query: 13th caribbean games held} | read_article {title: 1978 Central American and Caribbean Games}
+FOUND TOP3 OTHER q1797400882743-545 1/1   6899 chars  search_wikipedia {query: abel castellano geisha handicap} | read_article {title: Geisha Stakes}
+FOUND TOP3 READ  q1797400888447-546 1/1   6031 chars  search_wikipedia {query: chronic inflation attributed interests} | read_article {title: Chronic inflation}
+FOUND      READ  q1797400897659-547 1/1  11104 chars  search_wikipedia {query: nes pin bot playfield} | read_article {title: Pin Bot (video game)} | read_article {title: Nintendo Entertainment System}
+FOUND TOP3 READ  q1797400902192-548 1/1   4173 chars  search_wikipedia {query: coronation virgin velázquez probably} | read_article {title: Coronation of the Virgin (Velázquez)}
+FOUND TOP3 READ  q1797400906878-549 1/1   5733 chars  search_wikipedia {query: herbert okun decision diplomat} | read_article {title: Herbert S. Okun}
+MISS       OTHER q1797400910108-550 0/1   6799 chars  search_wikipedia {query: robert shirley mp die} | read_article {title: Robert Shirley, 1st Earl Ferrers}
+FOUND      OTHER q1797400922535-551 1/1   2879 chars  search_wikipedia {query: mount pleasant township census} | read_article {title: Mount Pleasant Township, Labette County, Kansas}
+FOUND TOP3 READ  q1797400926542-552 1/1   3661 chars  search_wikipedia {query: harry windt laura arabella} | read_article {title: Harry de Windt}
+FOUND TOP3 READ  q1797400930054-553 1/1   3161 chars  search_wikipedia {query: vivi laurent-täckholm receive degree} | read_article {title: Vivi Laurent-Täckholm}
+FOUND TOP3 READ  q1797400938082-554 1/1   3826 chars  search_wikipedia {query: errand angels released} | read_article {title: The Errand of Angels}
+FOUND TOP3 OTHER q1797400942358-555 1/1   2909 chars  search_wikipedia {query: villages compose commune vânători} | read_article {title: Vânători, Mureș}
+FOUND TOP3 READ  q1797400951591-556 1/1   4027 chars  search_wikipedia {query: tetratricopeptide motifs sh3tc2 gene} | read_article {title: SH3TC2}
+FOUND TOP3 READ  q1797400961199-557 1/1   2723 chars  search_wikipedia {query: live lugașu de jos} | read_article {title: Lugașu de Jos}
+FOUND TOP3 READ  q1797400965425-558 1/1   5092 chars  search_wikipedia {query: way centraide movement begin} | read_article {title: United Way of Canada}
+FOUND TOP3 OTHER q1797400973172-559 1/1   4345 chars  search_wikipedia {query: sanda kilograms competition asian} | read_article {title: Wushu at the 2018 Asian Games – Men's sanda 70 kg}
+FOUND TOP3 READ  q1797400976561-560 1/1   6704 chars  search_wikipedia {query: year carl jung born} | read_article {title: Carl Jung}
+FOUND TOP3 READ  q1797400980698-561 1/1   3954 chars  search_wikipedia {query: ernesto caffo born} | read_article {title: Ernesto Caffo}
+FOUND TOP3 READ  q1797400989795-562 1/1   7438 chars  search_wikipedia {query: alexandre lauvergne medal c2} | read_article {title: Alexandre Lauvergne} | read_article {title: ICF Canoe Slalom World Championships}
+FOUND TOP3 READ  q1797400993334-563 1/1   3189 chars  search_wikipedia {query: grade ii buildings staining} | read_article {title: Listed buildings in Staining, Lancashire} | read_article {title: Grade II}
+FOUND      READ  q1797401002271-564 1/1   5314 chars  search_wikipedia {query: dolch word first published} | read_article {title: Dolch word list}
+FOUND TOP3 READ  q1797401007072-565 1/1   4395 chars  search_wikipedia {query: annual visitors slide attract} | read_article {title: Slide Rock State Park}
+FOUND TOP3 READ  q1797401023292-567 1/1   5029 chars  search_wikipedia {query: julio granda infant cup} | read_article {title: Julio Granda}
+FOUND TOP3 READ  q1797401026935-568 1/1   2442 chars  search_wikipedia {query: first described genus strandiellum} | read_article {title: Strandiellum}
+FOUND TOP3 READ  q1797401042721-569 1/1   3471 chars  search_wikipedia {query: religious leima jagoi dance} | read_article {title: Leima Jagoi}
+FOUND TOP3 READ  q1797401045890-570 1/1   5313 chars  search_wikipedia {query: rté sports award given} | read_article {title: RTÉ Sports Team of the Year Award}
+FOUND TOP3 READ  q1797401050592-571 1/1  10033 chars  search_wikipedia {query: mcrae win interstate scull} | read_article {title: James McRae} | read_article {title: Presidents Cup}
+FOUND TOP3 OTHER q1797401056493-572 1/1   7064 chars  search_wikipedia {query: competitive football manchester 1934} | read_article {title: Manchester City F.C.}
+MISS       READ  q1797401065635-573 0/1  11540 chars  search_wikipedia {query: keshub chandra brahma samaj} | read_article {title: Keshub Chandra Sen} | read_article {title: Brahmo Samaj}
+FOUND TOP3 OTHER q1797401070249-574 1/1   3271 chars  search_wikipedia {query: elections tennessee odd-numbered senate} | read_article {title: Tennessee's 7th Senate district}
+FOUND TOP3 OTHER q1797401075638-575 1/1   9742 chars  search_wikipedia {query: iucn entry chrysophyllum gonocarpum} | read_article {title: IUCN Red List} | read_article {title: Chrysophyllum}
+FOUND TOP3 READ  q1797401085647-576 1/1   6697 chars  search_wikipedia {query: scholars nahum hometown might} | read_article {title: Nahum}
+FOUND TOP3 READ  q1797401089442-577 1/1   2844 chars  search_wikipedia {query: status regiment highveld} | read_article {title: Regiment Highveld}
+FOUND TOP3 READ  q1797401094271-578 1/1   3081 chars  search_wikipedia {query: brian looney born} | read_article {title: Brian Looney}
+FOUND TOP3 READ  q1797401126841-579 1/1   2643 chars  search_wikipedia {query: fredericktown ferry cease operations} | read_article {title: Fredericktown Ferry}
+FOUND TOP3 READ  q1797401131398-580 1/1   6871 chars  search_wikipedia {query: appointed principal saudia aviation} | read_article {title: Saudia}
+FOUND TOP3 READ  q1797401135508-581 1/1   2616 chars  search_wikipedia {query: patomha according 2006 census} | read_article {title: Patomha}
+FOUND TOP3 OTHER q1797401139846-582 1/1   6821 chars  search_wikipedia {query: wle locomotives brewster shops} | read_article {title: Wheeling and Lake Erie Railway (1916–1988)}
+FOUND TOP3 READ  q1797401149324-583 1/1   3544 chars  search_wikipedia {query: michael barbieri lose election} | read_article {title: Michael Barbieri (politician)}
+FOUND TOP3 READ  q1797401153138-584 1/1   2172 chars  search_wikipedia {query: anna karin pilsater born} | read_article {title: Karin Pilsäter}
+FOUND      READ  q1797401157851-585 1/1   4726 chars  search_wikipedia {query: date john matha born} | read_article {title: John of Matha}
+FOUND      READ  q1797401162097-586 1/1   4517 chars  search_wikipedia {query: zhu xingyuan resign agency} | read_article {title: Zhu Xingyuan}
+MISS       OTHER q1797401167176-587 0/1  11478 chars  search_wikipedia {query: alessandria novara vercelli autonomous} | read_article {title: Alessandria} | read_article {title: Novara}
+FOUND TOP3 READ  q1797401170685-588 1/1   2652 chars  search_wikipedia {query: bells church michael wayford} | read_article {title: Church of St Michael, Wayford}
+FOUND TOP3 READ  q1797401181299-589 1/1   4764 chars  search_wikipedia {query: democratic indira congress karunakaran} | read_article {title: Democratic Indira Congress (Karunakaran)}
+FOUND      READ  q1797401189451-590 1/1   4470 chars  search_wikipedia {query: nuns sisters holy spirit} | read_article {title: Sisters of the Holy Spirit at Alsike Convent}
+FOUND TOP3 READ  q1797401194921-591 1/1   4753 chars  search_wikipedia {query: empress xiaogongren live} | read_article {title: Empress Xiaogongren}
+FOUND TOP3 READ  q1797401198890-592 1/1   2599 chars  search_wikipedia {query: tullpacocha located} | read_article {title: Tullpacocha}
+FOUND TOP3 READ  q1797401206641-593 1/1   3603 chars  search_wikipedia {query: label released album emerald} | read_article {title: Emerald City (John Abercrombie and Richie Beirach album)}
+FOUND TOP3 READ  q1797401210898-594 1/1   3972 chars  search_wikipedia {query: distance bahçeli kemerhisar} | read_article {title: Bahçeli, Niğde} | read_article {title: Kemerhisar}
+FOUND TOP3 READ  q1797401214891-595 1/1   6395 chars  search_wikipedia {query: bikaner founded} | read_article {title: Bikaner}
+FOUND TOP3 READ  q1797401219483-596 1/1   8508 chars  search_wikipedia {query: paley share ford foundation} | read_article {title: Paley Park} | read_article {title: Ford Foundation Center for Social Justice}
+FOUND TOP3 READ  q1797401224428-597 1/1   3419 chars  search_wikipedia {query: entry zebrowski zubovas vladimiras} | read_article {title: Thomas Zebrowski}
+FOUND TOP3 READ  q1797401228466-598 1/1   5693 chars  search_wikipedia {query: rházes hernández-lópez torres desprevenidas} | read_article {title: Rházes Hernández-López} | read_article {title: LAS}
+FOUND TOP3 READ  q1797401233456-599 1/1   2887 chars  search_wikipedia {query: round lake historic designated} | read_article {title: Round Lake Historic District (St. Petersburg, Florida)}
+FOUND TOP3 READ  q1797401237567-600 1/1   3489 chars  search_wikipedia {query: 1909 mid derbyshire by-election} | read_article {title: 1909 Mid Derbyshire by-election}
+FOUND TOP3 READ  q1797401243225-601 1/1   4293 chars  search_wikipedia {query: siaosi sovaleni born} | read_article {title: Siaosi Sovaleni}
+FOUND TOP3 READ  q1797401253016-602 1/1   3435 chars  search_wikipedia {query: jerónimo los barbosa census} | read_article {title: San Jerónimo (Los Barbosa)}
+FOUND TOP3 READ  q1797401256946-603 1/1   3039 chars  search_wikipedia {query: lúcia lobato born} | read_article {title: Lúcia Lobato}
+MISS       OTHER q1797401265770-604 0/1   5416 chars  search_wikipedia {query: khader born} | read_article {title: U. T. Khader}
+FOUND TOP3 READ  q1797401270290-605 1/1  11401 chars  search_wikipedia {query: joël matip liverpool transfer} | read_article {title: Joël Matip} | read_article {title: Liverpool}
+FOUND TOP3 READ  q1797401274243-606 1/1   2312 chars  search_wikipedia {query: peggy mcdowell curlin born} | read_article {title: Peggy McDowell Curlin}
+FOUND      READ  q1797401277337-607 1/1   3681 chars  search_wikipedia {query: brandon spikes born} | read_article {title: Brandon Spikes}
+FOUND TOP3 READ  q1797401281206-608 1/1   2111 chars  search_wikipedia {query: kongtong mountains located} | read_article {title: Kongtong Mountains}
+FOUND TOP3 READ  q1797401285721-609 1/1  10207 chars  search_wikipedia {query: songs hill cornell glee} | read_article {title: Cornell University Glee Club} | read_article {title: Song}
+FOUND TOP3 READ  q1797401289622-610 1/1   4258 chars  search_wikipedia {query: dolichandra unguis-cati commonly known} | read_article {title: Dolichandra unguis-cati}
+FOUND TOP3 READ  q1797401293686-611 1/1   3067 chars  search_wikipedia {query: matt mcginley born} | read_article {title: Matt McGinley}
+FOUND TOP3 READ  q1797401297053-612 1/1   6509 chars  search_wikipedia {query: next founded} | read_article {title: NeXT}
+FOUND TOP3 READ  q1797401301978-613 1/1   6455 chars  search_wikipedia {query: per-olov löwdin c12 c44} | read_article {title: Per-Olov Löwdin}
+FOUND TOP3 READ  q1797401305738-614 1/1   7905 chars  search_wikipedia {query: olga avigail mieleszczuk judaism} | read_article {title: Olga Avigail Mieleszczuk} | read_article {title: Orthodox Judaism}
+FOUND      READ  q1797401310044-615 1/1   3122 chars  search_wikipedia {query: subrat tarai born} | read_article {title: Subrat Tarai}
+FOUND TOP3 READ  q1797401314979-616 1/1   3789 chars  search_wikipedia {query: inhabitants recorded wangchuanchang subdistrict} | read_article {title: Wangchuanchang Subdistrict}
+FOUND TOP3 READ  q1797401321944-617 1/1   2281 chars  search_wikipedia {query: elevation palmer creek confluence} | read_article {title: Palmer Creek (Big Creek tributary)}
+FOUND TOP3 READ  q1797401326287-618 1/1   6485 chars  search_wikipedia {query: kprc replace berry afternoon} | read_article {title: Michael Berry (radio host)}
+FOUND TOP3 OTHER q1797401337007-619 1/1   5019 chars  search_wikipedia {query: hd 189733 discovered} | read_article {title: HD 189733 b}
+FOUND TOP3 READ  q1797401345798-620 1/1   4991 chars  search_wikipedia {query: jeroen blijlevens born} | read_article {title: Jeroen Blijlevens}
+FOUND TOP3 READ  q1797401349206-621 1/1  10758 chars  search_wikipedia {query: choctaw name atakapa} | read_article {title: Atakapa} | read_article {title: Choctaw}
+FOUND TOP3 READ  q1797401353073-622 1/1   3058 chars  search_wikipedia {query: population mazibaleh-ye sofla census} | read_article {title: Mazibaleh-ye Sofla}
+FOUND TOP3 READ  q1797401357162-623 1/1   5840 chars  search_wikipedia {query: 07 ohio bobcats basketball} | read_article {title: 2006–07 Ohio Bobcats women's basketball team}
+FOUND TOP3 READ  q1797401370951-624 1/1   6535 chars  search_wikipedia {query: bury bolton street railway} | read_article {title: Bury Bolton Street railway station}
+FOUND TOP3 READ  q1797401374240-625 1/1   2139 chars  search_wikipedia {query: georgios bonanos born} | read_article {title: Georgios Bonanos}
+FOUND TOP3 READ  q1797401383399-626 1/1   7002 chars  search_wikipedia {query: raúl tomás competitive debut} | read_article {title: Raúl de Tomás}
+FOUND TOP3 READ  q1797401387437-627 1/1   2785 chars  search_wikipedia {query: former german name suvorovo} | read_article {title: Suvorovo Microdistrict}
+FOUND TOP3 READ  q1797401392331-628 1/1   4464 chars  search_wikipedia {query: seeds juniperus deppeana mature} | read_article {title: Juniperus deppeana}
+FOUND TOP3 READ  q1797401402226-629 1/1   3420 chars  search_wikipedia {query: great falls depot built} | read_article {title: Great Falls station (South Carolina)}
+FOUND      READ  q1797401404762-630 1/1   3476 chars  search_wikipedia {query: patron national transport trust} | read_article {title: National Transport Trust}
+FOUND TOP3 READ  q1797401420150-631 1/1   3737 chars  search_wikipedia {query: arrivata la felicità set} | read_article {title: È arrivata la felicità}
+FOUND TOP3 READ  q1797401431084-633 1/1   3134 chars  search_wikipedia {query: rafael sánchez ferlosio born} | read_article {title: Rafael Sánchez Ferlosio}
+FOUND      READ  q1797401435340-634 1/1   3989 chars  search_wikipedia {query: rural localities bichursky district} | read_article {title: Bichursky District}
+FOUND TOP3 READ  q1797401439286-635 1/1   4737 chars  search_wikipedia {query: longwood medical academic area} | read_article {title: Longwood Medical and Academic Area}
+FOUND TOP3 READ  q1797401442026-636 1/1   2991 chars  search_wikipedia {query: hydrophis laboutei native} | read_article {title: Hydrophis laboutei}
+FOUND TOP3 READ  q1797401446329-637 1/1   4171 chars  search_wikipedia {query: reasons might someone handjob} | read_article {title: Handjob}
+FOUND TOP3 READ  q1797401453186-638 1/1   9631 chars  search_wikipedia {query: council asian pacific address} | read_article {title: Mr. Wong (web series)} | read_article {title: National Council of Asian Pacific Americans}
+FOUND TOP3 READ  q1797401456806-639 1/1   3321 chars  search_wikipedia {query: mina kim born} | read_article {title: Mina Kim}
+FOUND TOP3 READ  q1797401460511-640 1/1   6731 chars  search_wikipedia {query: ayotunde phillips attain judge} | read_article {title: Ayotunde Phillips} | read_article {title: High court}
+FOUND TOP3 READ  q1797401463538-641 1/1   6699 chars  search_wikipedia {query: medication treat trichuris trichiura} | read_article {title: Trichuris trichiura}
+FOUND TOP3 OTHER q1797401472539-642 1/1   6934 chars  search_wikipedia {query: igfa redtail catfish weight} | read_article {title: International Game Fish Association}
+FOUND TOP3 READ  q1797401494043-643 1/1   6288 chars  search_wikipedia {query: muscogee county board education} | read_article {title: Muscogee County School District}
+FOUND TOP3 READ  q1797401499744-644 1/1   5979 chars  search_wikipedia {query: yevgeny yevstigneyev born} | read_article {title: Yevgeny Yevstigneyev}
+FOUND TOP3 READ  q1797401520978-646 1/1   4276 chars  search_wikipedia {query: wrote directed three veils} | read_article {title: Three Veils}
+FOUND TOP3 READ  q1797401525234-647 1/1  10937 chars  search_wikipedia {query: renato martino diplomatic holy} | read_article {title: Renato Martino} | read_article {title: Holy See}
+FOUND TOP3 OTHER q1797401533523-648 1/1   6537 chars  search_wikipedia {query: year hurt report published} | read_article {title: Hurt Report}
+FOUND TOP3 READ  q1797401542582-649 1/1   3058 chars  search_wikipedia {query: sixth warenne academy become} | read_article {title: De Warenne Academy}
+FOUND TOP3 READ  q1797401547408-650 1/1   7017 chars  search_wikipedia {query: julio acuña racing montevideo} | read_article {title: Julio Acuña} | read_article {title: Racing Club de Montevideo}
+FOUND TOP3 READ  q1797401553084-651 1/1  10535 chars  search_wikipedia {query: goals joe enochs california} | read_article {title: Joe Enochs} | read_article {title: California State University}
+FOUND TOP3 READ  q1797401560420-652 1/1   2913 chars  search_wikipedia {query: ann helen nu'uali'itia birth} | read_article {title: Ann Helen Nu'uali'itia}
+FOUND TOP3 READ  q1797401565603-653 1/1   5441 chars  search_wikipedia {query: emphasis unconditional dimension income} | read_article {title: Universal basic income in Germany}
+FOUND TOP3 OTHER q1797401571471-654 1/1   4996 chars  search_wikipedia {query: met-enkephalin proenkephalin peptide cleavage} | read_article {title: Met-enkephalin}
+FOUND TOP3 READ  q1797401575782-655 1/1   3528 chars  search_wikipedia {query: archeparchial melkite archeparchy homs} | read_article {title: Melkite Greek Catholic Archeparchy of Homs}
+FOUND TOP3 READ  q1797401579933-656 1/1   5530 chars  search_wikipedia {query: henry benedict stuart born} | read_article {title: Henry Benedict Stuart}
+FOUND TOP3 READ  q1797401619492-657 1/1   5755 chars  search_wikipedia {query: thom willamette rukdiew pad} | read_article {title: Rukdiew Cafe}
+FOUND TOP3 READ  q1797401623541-658 1/1   8620 chars  search_wikipedia {query: roger baker confirmed senate} | read_article {title: Roger W. Baker} | read_article {title: United States Senate}
+FOUND TOP3 READ  q1797401630918-659 1/1   4416 chars  search_wikipedia {query: lana stefanac nationality} | read_article {title: Lana Stefanac}
+FOUND TOP3 READ  q1797401635891-660 1/1   8047 chars  search_wikipedia {query: distance gmina radziejowice warsaw} | read_article {title: Gmina Radziejowice} | read_article {title: Warsaw}
+FOUND TOP3 READ  q1797401640804-661 1/1   3394 chars  search_wikipedia {query: orlando román pagán rescued} | read_article {title: Orlando Román}
+FOUND TOP3 READ  q1797401644362-662 1/1   5800 chars  search_wikipedia {query: pakistan official name} | read_article {title: Pakistan}
+FOUND TOP3 READ  q1797401658101-663 1/1   4721 chars  search_wikipedia {query: tony thurmond younger mother} | read_article {title: Tony Thurmond}
+MISS       OTHER q1797401662527-664 0/1   6547 chars  search_wikipedia {query: first issue independent released} | read_article {title: The Independent}
+MISS       OTHER q1797401666779-665 0/1   6962 chars  search_wikipedia {query: before became social justice} | read_article {title: Social justice}
+FOUND TOP3 READ  q1797401670689-666 1/1  10624 chars  search_wikipedia {query: insurance company chartered vermont} | read_article {title: National Life Group} | read_article {title: Vermont General Assembly}
+FOUND TOP3 READ  q1797401675031-667 1/1   4648 chars  search_wikipedia {query: coach 1977 idaho bengals} | read_article {title: 1977 Idaho State Bengals football team}
+FOUND TOP3 READ  q1797401678784-668 1/1   5246 chars  search_wikipedia {query: diploid chromosome cerradomys marinhus} | read_article {title: Cerradomys marinhus}
+FOUND TOP3 READ  q1797401681886-669 1/1   2912 chars  search_wikipedia {query: hawaiian islands cyanea lobata} | read_article {title: Cyanea lobata}
+FOUND TOP3 READ  q1797401687803-670 1/1  11587 chars  search_wikipedia {query: year mek'leth developed curry} | read_article {title: Bat'leth} | read_article {title: Curry}
+FOUND TOP3 READ  q1797401692367-671 1/1  11217 chars  search_wikipedia {query: circular road cross thames} | read_article {title: North Circular Road} | read_article {title: River Thames}
+FOUND      READ  q1797401705051-672 1/1   6820 chars  search_wikipedia {query: founded movilla abbey} | read_article {title: Movilla Abbey}
+FOUND TOP3 READ  q1797401708510-673 1/1   4032 chars  search_wikipedia {query: pandox formed} | read_article {title: Pandox}
+FOUND TOP3 READ  q1797401721712-674 1/1   4439 chars  search_wikipedia {query: population sual according census} | read_article {title: Sual}
+FOUND TOP3 READ  q1797401731296-675 1/1   3309 chars  search_wikipedia {query: criteria must satisfy vietnam} | read_article {title: Order of Independence (Vietnam)}
+FOUND TOP3 READ  q1797401735845-676 1/1   6830 chars  search_wikipedia {query: played thorne forrester 1996} | read_article {title: Thorne Forrester}
+FOUND TOP3 READ  q1797401741134-677 1/1   3945 chars  search_wikipedia {query: german submarine u-413 laid} | read_article {title: German submarine U-413}
+MISS       OTHER q1797401747182-678 0/1  10850 chars  search_wikipedia {query: jiske griffioen aniek koot} | read_article {title: Aniek van Koot} | read_article {title: Jiske Griffioen}
+FOUND TOP3 READ  q1797401764796-679 1/1   2820 chars  search_wikipedia {query: mammut located} | read_article {title: Mammut (roller coaster)}
+FOUND      OTHER q1797401772764-680 1/1   6452 chars  search_wikipedia {query: peak membership revolutionary communist} | read_article {title: Revolutionary Communist Party, USA}
+FOUND      READ  q1797401777220-681 1/1   3483 chars  search_wikipedia {query: nimco ali born} | read_article {title: Nimco Ali}
+FOUND TOP3 READ  q1797401782442-682 1/1   6645 chars  search_wikipedia {query: cocoa florida estimated 1925} | read_article {title: Cocoa, Florida}
+FOUND TOP3 READ  q1797401787162-683 1/1   9407 chars  search_wikipedia {query: o'donnell now-defunct cleveland franchise} | read_article {title: Jimmy O'Donnell} | read_article {title: Cleveland}
+FOUND TOP3 READ  q1797401796221-685 1/1   3749 chars  search_wikipedia {query: panel william schneider jr} | read_article {title: William Schneider Jr.} | read_article {title: January 2001}
+FOUND TOP3 READ  q1797401801157-686 1/1   6320 chars  search_wikipedia {query: army independent 100 sent} | read_article {title: British Army independent companies in South Carolina}
+FOUND TOP3 READ  q1797401805800-687 1/1   9366 chars  search_wikipedia {query: omar bundy earle gregory} | read_article {title: Earle Davis Gregory} | read_article {title: Fort Lee (military base)}
+FOUND TOP3 READ  q1797401814251-688 1/1   3826 chars  search_wikipedia {query: lectionary 234 palaeographically assigned} | read_article {title: Lectionary 234}
+FOUND TOP3 OTHER q1797401819776-689 1/1  11786 chars  search_wikipedia {query: kilometers basque durango iruñea} | read_article {title: Durango} | read_article {title: Pamplona}
+FOUND TOP3 OTHER q1797401823573-690 1/1   4647 chars  search_wikipedia {query: height shell astralium calcar} | read_article {title: Astralium}
+FOUND      OTHER q1797401830746-692 1/1   9644 chars  search_wikipedia {query: successfully defend asian cup} | read_article {title: India men's national field hockey team} | read_article {title: Asian Cup Winners' Cup}
+FOUND TOP3 READ  q1797401834926-693 1/1   2380 chars  search_wikipedia {query: daniel morys born} | read_article {title: Daniel Morys}
+FOUND TOP3 READ  q1797401840665-694 1/1   3344 chars  search_wikipedia {query: jul-lotta på liseberg start} | read_article {title: Lotta på Liseberg}
+FOUND TOP3 READ  q1797401852167-695 1/1   2738 chars  search_wikipedia {query: theodor bergmann zeiss jena} | read_article {title: Theodor Bergmann (footballer)}
+FOUND TOP3 OTHER q1797401856564-696 1/1   5947 chars  search_wikipedia {query: heart inducted christian fame} | read_article {title: White Heart}
+FOUND TOP3 READ  q1797401872885-698 1/1   7330 chars  search_wikipedia {query: rochester academy charter approved} | read_article {title: Rochester Academy Charter School} | read_article {title: Board of Regents of the University of the State of New York}
+FOUND TOP3 READ  q1797401876714-699 1/1   4486 chars  search_wikipedia {query: zoolander super worldwide cbs} | read_article {title: Zoolander: Super Model} | read_article {title: CBS All Access}
+FOUND TOP3 READ  q1797401881729-700 1/1   3823 chars  search_wikipedia {query: sir price baronet cousin} | read_article {title: Sir Robert Price, 2nd Baronet}
+FOUND TOP3 READ  q1797401885932-701 1/1   8470 chars  search_wikipedia {query: matthew mcdermott bachelor degree} | read_article {title: Matthew McDermott} | read_article {title: Bachelor of Arts}
+FOUND TOP3 OTHER q1797401890239-702 1/1   4604 chars  search_wikipedia {query: another population acacia burrana} | read_article {title: Acacia}
+FOUND TOP3 READ  q1797401898095-704 1/1   7844 chars  search_wikipedia {query: antonia logue faculty creative} | read_article {title: Antonia Logue} | read_article {title: Creative writing}
+FOUND TOP3 READ  q1797401902858-705 1/1   8288 chars  search_wikipedia {query: far mireșu mare baia} | read_article {title: Mireșu Mare} | read_article {title: Baia Mare}
+FOUND TOP3 READ  q1797401907221-706 1/1   3677 chars  search_wikipedia {query: doveville virginia largest community} | read_article {title: Doveville, Virginia}
+FOUND TOP3 READ  q1797401917531-707 1/1   6195 chars  search_wikipedia {query: wider finland 14th 15th} | read_article {title: Duke of Finland}
+FOUND TOP3 READ  q1797401922262-708 1/1   5773 chars  search_wikipedia {query: conference osage script reforms} | read_article {title: Osage script}
+FOUND TOP3 READ  q1797401930279-709 1/1   3695 chars  search_wikipedia {query: clinton darryl mansell born} | read_article {title: Clint Mansell}
+FOUND TOP3 READ  q1797401934226-710 1/1   2483 chars  search_wikipedia {query: harry kirsch nickname} | read_article {title: Harry Kirsch}
+FOUND TOP3 READ  q1797401938357-711 1/1   5893 chars  search_wikipedia {query: leibniz centre tropical marine} | read_article {title: Leibniz Centre for Tropical Marine Research}
+FOUND TOP3 READ  q1797401953481-712 1/1   9516 chars  search_wikipedia {query: sacky shanghala minister justice} | read_article {title: Sacky Shanghala} | read_article {title: Ministry of justice}
+FOUND TOP3 READ  q1797401962798-713 1/1   1806 chars  search_wikipedia {query: vyansa best known} | read_article {title: Vyansa}
+FOUND TOP3 READ  q1797401968180-714 1/1   6984 chars  search_wikipedia {query: directed flcl} | read_article {title: FLCL}
+FOUND TOP3 READ  q1797401972230-715 1/1   4975 chars  search_wikipedia {query: montclair transit center located} | read_article {title: Montclair Transit Center}
+FOUND TOP3 READ  q1797401976481-716 1/1   3810 chars  search_wikipedia {query: pride baghdad vertigo imprint} | read_article {title: Pride of Baghdad}
+FOUND TOP3 READ  q1797401980746-717 1/1   6928 chars  search_wikipedia {query: tournament lowest team icc} | read_article {title: 2006 ICC Champions Trophy}
+FOUND TOP3 OTHER q1797401985055-718 1/1   6206 chars  search_wikipedia {query: got7 eighth extended eyes} | read_article {title: Got7}
+FOUND TOP3 READ  q1797401992315-719 1/1  11992 chars  search_wikipedia {query: federal shut down conflicts} | read_article {title: 1995–1996 United States federal government shutdowns} | read_article {title: Bill Clinton}
+FOUND TOP3 READ  q1797401995386-720 1/1   2816 chars  search_wikipedia {query: barrios colina according census} | read_article {title: Barrios de Colina}
+FOUND      READ  q1797401999393-721 1/1   3116 chars  search_wikipedia {query: lamanabi trappist monastery established} | read_article {title: Lamanabi Trappist Monastery}
+FOUND TOP3 READ  q1797402005706-722 1/1   8340 chars  search_wikipedia {query: isis explosion bhopal ujjain} | read_article {title: Bhopal–Ujjain Passenger} | read_article {title: Islamic State}
+MISS       OTHER q1797402012407-723 0/1  11754 chars  search_wikipedia {query: tornadoes struck nebraska oklahoma} | read_article {title: 1991 Great Plains tornado outbreak} | read_article {title: Kansas}
+FOUND TOP3 READ  q1797402024080-724 1/1   2777 chars  search_wikipedia {query: nikki advincula de moura} | read_article {title: Nikki de Moura}
+FOUND      READ  q1797402029911-725 1/1   2859 chars  search_wikipedia {query: percentage whitmore hawaii water} | read_article {title: Whitmore Village, Hawaii}
+FOUND TOP3 READ  q1797402040021-726 1/1   2952 chars  search_wikipedia {query: maziar lorestani begin television} | read_article {title: Maziar Lorestani}
+FOUND TOP3 READ  q1797402045267-727 1/1   8085 chars  search_wikipedia {query: zayd ibn musa al-kazim} | read_article {title: Zayd ibn Musa al-Kazim} | read_article {title: Alids}
+FOUND TOP3 READ  q1797402050560-728 1/1  11124 chars  search_wikipedia {query: textron beechcraft bonanza ceasing} | read_article {title: Beechcraft Bonanza} | read_article {title: Textron Aviation}
+FOUND      READ  q1797402062953-729 1/1   6285 chars  search_wikipedia {query: miodrag ješić final appearance} | read_article {title: Miodrag Ješić}
+FOUND TOP3 READ  q1797402067559-730 1/1   7431 chars  search_wikipedia {query: url itunes store jaded} | read_article {title: Jaded (Disclosure song)} | read_article {title: URL}
+FOUND TOP3 OTHER q1797402070552-731 1/1   5611 chars  search_wikipedia {query: serene known inventing} | read_article {title: Serene Koong}
+FOUND TOP3 READ  q1797402080760-732 1/1   3596 chars  search_wikipedia {query: göte nordin born} | read_article {title: Göte Nordin}
+FOUND TOP3 READ  q1797402084910-733 1/1   3189 chars  search_wikipedia {query: preemption population according census} | read_article {title: Preemption, Illinois}
+FOUND      READ  q1797402090063-734 1/1   6643 chars  search_wikipedia {query: supervised rebuilding cebu cathedral} | read_article {title: Cebu Metropolitan Cathedral}
+MISS       OTHER q1797402096244-735 0/1   7823 chars  search_wikipedia {query: percentage cherry valley township} | read_article {title: Cherry Valley Township, Illinois} | read_article {title: White}
+FOUND TOP3 READ  q1797402105047-736 1/1   2782 chars  search_wikipedia {query: anna weis born} | read_article {title: Anna Weis}
+FOUND TOP3 READ  q1797402109596-737 1/1   6209 chars  search_wikipedia {query: hnoms helge ingstad salvage} | read_article {title: HNoMS Helge Ingstad}
+FOUND TOP3 READ  q1797402118528-738 1/1   5924 chars  search_wikipedia {query: farhana sultana fluid published} | read_article {title: Farhana Sultana}
+FOUND TOP3 READ  q1797402121838-739 1/1   6925 chars  search_wikipedia {query: located standish stroud green} | read_article {title: Standish, Gloucestershire} | read_article {title: Stroud Green}
+FOUND TOP3 READ  q1797402134880-740 1/1   8631 chars  search_wikipedia {query: colin fraser barron victoria} | read_article {title: Colin Fraser Barron} | read_article {title: Victoria Cross}
+FOUND TOP3 READ  q1797402138973-741 1/1   6784 chars  search_wikipedia {query: wild crazy kids run} | read_article {title: Wild & Crazy Kids}
+FOUND TOP3 READ  q1797402142618-742 1/1   6360 chars  search_wikipedia {query: tvmonaco launch} | read_article {title: TVMonaco}
+FOUND TOP3 READ  q1797402147221-743 1/1   2790 chars  search_wikipedia {query: lysinibacillus capsici isolated} | read_article {title: Lysinibacillus capsici}
+FOUND TOP3 READ  q1797402151000-744 1/1   2999 chars  search_wikipedia {query: johana gómez amateur boxing} | read_article {title: Johana Gómez (boxer)}
+FOUND TOP3 READ  q1797402154995-745 1/1   3208 chars  search_wikipedia {query: team lufthansa founded} | read_article {title: Team Lufthansa}
+FOUND      READ  q1797402159103-746 1/1   7669 chars  search_wikipedia {query: cohosts dissent belabored jaffe} | read_article {title: Sarah Jaffe (journalist)} | read_article {title: Dissent}
+FOUND TOP3 READ  q1797402177952-747 1/1   9406 chars  search_wikipedia {query: episode ménage troi trek} | read_article {title: Ménage à Troi} | read_article {title: Star Trek}
+FOUND TOP3 READ  q1797402182352-748 1/1   2523 chars  search_wikipedia {query: salla simukka born} | read_article {title: Salla Simukka}
+FOUND TOP3 READ  q1797402192222-749 1/1   5960 chars  search_wikipedia {query: smith born} | read_article {title: Will Smith}
+FOUND TOP3 READ  q1797402202792-750 1/1   3937 chars  search_wikipedia {query: isabel maria regency end} | read_article {title: Infanta Isabel Maria of Braganza}
+FOUND      READ  q1797402208496-751 1/1   4551 chars  search_wikipedia {query: crown hussar regiment disbanded} | read_article {title: Crown Prince's Hussar Regiment}
+FOUND TOP3 READ  q1797402213529-752 1/1   4013 chars  search_wikipedia {query: bob noorda born} | read_article {title: Bob Noorda}
+FOUND TOP3 READ  q1797402218696-753 1/1   2768 chars  search_wikipedia {query: katia belabbas rs african} | read_article {title: Katia Belabbas}
+FOUND TOP3 READ  q1797402227216-754 1/1   3054 chars  search_wikipedia {query: altitude mississippi downtown booneville} | read_article {title: Altitude, Mississippi} | read_article {title: Booneville}
+FOUND TOP3 READ  q1797402232469-755 1/1   8937 chars  search_wikipedia {query: facebook watch script marshawn} | read_article {title: No Script with Marshawn Lynch} | read_article {title: Facebook Watch}
+FOUND TOP3 OTHER q1797402240040-756 1/1  11651 chars  search_wikipedia {query: russia expelled g8} | read_article {title: G8} | read_article {title: Russia}
+FOUND TOP3 READ  q1797402253273-757 1/1   5171 chars  search_wikipedia {query: weitao yang chinese characters} | read_article {title: Weitao Yang}
+FOUND TOP3 READ  q1797402261455-758 1/1   4250 chars  search_wikipedia {query: oreoluwa lesi born raised} | read_article {title: Oreoluwa Lesi}
+FOUND TOP3 READ  q1797402265334-759 1/1   6960 chars  search_wikipedia {query: longest certified distance ultramarathon} | read_article {title: Ultramarathon}
+MISS       READ  q1797402269764-760 0/1   2376 chars  search_wikipedia {query: wingspan haufe buzzer} | read_article {title: Haufe Buzzer 2}
+FOUND TOP3 READ  q1797402273546-761 1/1   4475 chars  search_wikipedia {query: region double-striped pug found} | read_article {title: Double-striped pug}
+FOUND TOP3 READ  q1797402277380-762 1/1   3984 chars  search_wikipedia {query: dave douglas album parallel} | read_article {title: Parallel Worlds (album)}
+FOUND TOP3 READ  q1797402286038-763 1/1   3523 chars  search_wikipedia {query: lord walter gordon-lennox die} | read_article {title: Lord Walter Gordon-Lennox}
+FOUND      READ  q1797402290228-764 1/1   8533 chars  search_wikipedia {query: andy kirk leave brechin} | read_article {title: Andy Kirk (footballer)} | read_article {title: Brechin City F.C.}
+FOUND TOP3 READ  q1797402303428-766 1/1   6821 chars  search_wikipedia {query: directed wrote kitbull} | read_article {title: Kitbull}
+FOUND TOP3 READ  q1797402308189-767 1/1   2250 chars  search_wikipedia {query: anthology william poundstone contribute} | read_article {title: William Poundstone}
+FOUND TOP3 READ  q1797402316024-768 1/1   8549 chars  search_wikipedia {query: winter olympics ophélie fourth} | read_article {title: Ophélie David} | read_article {title: Winter Olympic Games}
+FOUND TOP3 READ  q1797402331156-770 1/1   6493 chars  search_wikipedia {query: imanol corral cd basconia} | read_article {title: Imanol Corral} | read_article {title: CD Basconia}
+FOUND TOP3 READ  q1797402339747-771 1/1   2568 chars  search_wikipedia {query: die ungarische hochzeit premiered} | read_article {title: Die ungarische Hochzeit}
+FOUND TOP3 READ  q1797402344215-772 1/1  11131 chars  search_wikipedia {query: nba mvp buffalo braves} | read_article {title: 1974–75 Buffalo Braves season} | read_article {title: NBA Most Valuable Player}
+MISS       OTHER q1797402347903-773 0/1   6730 chars  search_wikipedia {query: masterchef advantage chef competing} | read_article {title: MasterChef South Africa}
+FOUND TOP3 READ  q1797402352168-774 1/1   5321 chars  search_wikipedia {query: bannister patron botanical otago} | read_article {title: Peter Bannister}
+FOUND TOP3 READ  q1797402356938-775 1/1   5474 chars  search_wikipedia {query: michele sison born} | read_article {title: Michele J. Sison}
+FOUND TOP3 READ  q1797402360592-776 1/1   2835 chars  search_wikipedia {query: manuel estêvão sanches born} | read_article {title: Manuel Estêvão Sanches}
+FOUND TOP3 READ  q1797402375506-777 1/1   3670 chars  search_wikipedia {query: commissioner island ottoman occupation} | read_article {title: Georgioupoli}
+FOUND TOP3 READ  q1797402380634-778 1/1   6841 chars  search_wikipedia {query: teeth each jaw zhenyuanopterus} | read_article {title: Zhenyuanopterus}
+FOUND TOP3 READ  q1797402384187-779 1/1   6552 chars  search_wikipedia {query: psychedelic rock band wolf} | read_article {title: Wolf People}
+FOUND TOP3 READ  q1797402387918-780 1/1   4320 chars  search_wikipedia {query: directed poverty nobility} | read_article {title: Poverty and Nobility}
+FOUND TOP3 READ  q1797402398733-781 1/1   7605 chars  search_wikipedia {query: papua guinea auwe-daonda spoken} | read_article {title: Auwe-Daonda language} | read_article {title: Papua New Guinea}
+FOUND TOP3 READ  q1797402408897-782 1/1   2894 chars  search_wikipedia {query: skippack bridge built} | read_article {title: Skippack Bridge}
+FOUND TOP3 READ  q1797402420027-783 1/1   4383 chars  search_wikipedia {query: geraldo alves released steaua} | read_article {title: Geraldo Alves (footballer, born 1980)}
+FOUND TOP3 READ  q1797402446196-784 1/1   5014 chars  search_wikipedia {query: rooms la mamounia} | read_article {title: La Mamounia}
+FOUND TOP3 READ  q1797402480940-785 1/1   5690 chars  search_wikipedia {query: lefevres known} | read_article {title: The LeFevres}
+FOUND TOP3 READ  q1797402487982-786 1/1   4282 chars  search_wikipedia {query: percentage sunrise beach water} | read_article {title: Sunrise Beach Village, Texas}
+FOUND TOP3 READ  q1797402493117-787 1/1   6993 chars  search_wikipedia {query: household size parish louisiana} | read_article {title: Washington Parish, Louisiana}
+FOUND TOP3 READ  q1797402501335-788 1/1   3089 chars  search_wikipedia {query: xhush-fm located} | read_article {title: XHUSH-FM}
+FOUND TOP3 READ  q1797402507066-789 1/1   4436 chars  search_wikipedia {query: limerick senior hurling championship} | read_article {title: 2006 Limerick Senior Hurling Championship}
+FOUND TOP3 READ  q1797402513784-790 1/1   6664 chars  search_wikipedia {query: aragon pamplona according crónica} | read_article {title: Peter I of Aragon and Pamplona}
+FOUND TOP3 READ  q1797402541105-791 1/1   6927 chars  search_wikipedia {query: stockholm institute education incorporated} | read_article {title: Stockholm Institute of Education} | read_article {title: Stockholm University}
+FOUND      READ  q1797402547075-792 1/1   4676 chars  search_wikipedia {query: triplemanía xxii take place} | read_article {title: Triplemanía XXII}
+FOUND TOP3 READ  q1797402552549-793 1/1   5243 chars  search_wikipedia {query: approximate population artois} | read_article {title: Artois}
+FOUND TOP3 OTHER q1797402563261-794 1/1   6998 chars  search_wikipedia {query: participated 86 ranji trophy} | read_article {title: Ranji Trophy}
+MISS       OTHER q1797402568133-795 0/1   4241 chars  search_wikipedia {query: kings theatre open} | read_article {title: Kings Theatre, Southsea}
+FOUND TOP3 READ  q1797402574607-796 1/1   6409 chars  search_wikipedia {query: stirman arkansas cavalry regiment} | read_article {title: 1st Arkansas Cavalry Battalion}
+FOUND TOP3 READ  q1797402584785-797 1/1   3039 chars  search_wikipedia {query: alternative spelling surname kahlon} | read_article {title: Kahlon}
+FOUND TOP3 OTHER q1797402589618-798 1/1   6767 chars  search_wikipedia {query: delhi legislative assembly election} | read_article {title: Delhi Legislative Assembly}
+FOUND TOP3 OTHER q1797402596007-799 1/1   6765 chars  search_wikipedia {query: bogotá sunangel hybrid discovered} | read_article {title: Bogotá}
+FOUND TOP3 READ  q1797402602097-800 1/1   6790 chars  search_wikipedia {query: kannada-language action thriller max} | read_article {title: Max (2024 film)}
+
+eval_questions.json: answer in the app's lookups 42/42, in the first three search results 32/42; 7,649 characters and 35.4 s a question
+retrieval_questions.json: answer in the app's lookups 53/53, in the first three search results 46/53; 6,880 characters and 17.3 s a question
+retrieval_heldout.json: answer in the app's lookups 34/34, in the first three search results 30/34; 7,076 characters and 2.7 s a question
+retrieval_generated.json: answer in the app's lookups 739/776, in the first three search results 654/776, the app read the answer's article 683/776; 5,483 characters and 1.6 s a question
+(wikipedia_en_all_maxi_2026-08.zim; ANSWER_KIND_WEIGHT=4, EMBED_MODEL=nomic-embed-text, EMBED_WEIGHT=50)

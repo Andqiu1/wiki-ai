@@ -1,0 +1,6989 @@
+{
+ "about": "Questions written by Qwen 3.5 9B from random articles for the LoRA training data (devtools/lora/make_questions.py, 2026-12-15), each checked against its paragraph. Every question names its subject, so they are easier than real ones. 'article' is where the answer came from. Short answers only (40 characters or less).",
+ "questions": [
+  {
+   "id": "q1797397378630-1",
+   "kind": "generated",
+   "q": "What was the population of Böğrek in 2021?",
+   "must": [
+    "122"
+   ],
+   "article": "Böğrek, Derik"
+  },
+  {
+   "id": "q1797397387023-2",
+   "kind": "generated",
+   "q": "What was Czesław Śliwa's father's occupation?",
+   "must": [
+    "owned\\ a\\ distillery\\ as\\ well\\ as\\ a\\ farm"
+   ],
+   "article": "Czesław Śliwa"
+  },
+  {
+   "id": "q1797397389425-3",
+   "kind": "generated",
+   "q": "When was Ruslaan Mumtaz born?",
+   "must": [
+    "2\\ August\\ 1982"
+   ],
+   "article": "Ruslaan Mumtaz"
+  },
+  {
+   "id": "q1797397394301-4",
+   "kind": "generated",
+   "q": "What is the Jiamao speakers' autonym?",
+   "must": [
+    "tʰai"
+   ],
+   "article": "Jiamao language"
+  },
+  {
+   "id": "q1797397396559-5",
+   "kind": "generated",
+   "q": "How many towers did the walls of Falerii Novi have?",
+   "must": [
+    "50"
+   ],
+   "article": "Falerii Novi"
+  },
+  {
+   "id": "q1797397406763-6",
+   "kind": "generated",
+   "q": "When was Veselin Vuković born?",
+   "must": [
+    "19\\ December\\ 1958"
+   ],
+   "article": "Veselin Vuković"
+  },
+  {
+   "id": "q1797397409584-7",
+   "kind": "generated",
+   "q": "When was Sir Syed Ahmad Khan born?",
+   "must": [
+    "17\\ October\\ 1817"
+   ],
+   "article": "Syed Ahmad Khan"
+  },
+  {
+   "id": "q1797397411661-8",
+   "kind": "generated",
+   "q": "Who released The Greedy Ugly People?",
+   "must": [
+    "Too\\ Pure"
+   ],
+   "article": "The Greedy Ugly People"
+  },
+  {
+   "id": "q1797397415052-9",
+   "kind": "generated",
+   "q": "When was Rowan Williams born?",
+   "must": [
+    "14\\ June\\ 1950"
+   ],
+   "article": "Rowan Williams"
+  },
+  {
+   "id": "q1797397417533-10",
+   "kind": "generated",
+   "q": "What is the maximum alcohol content of palm wine after two hours of fermentation?",
+   "must": [
+    "up\\ to\\ 4%\\ alcohol\\ content"
+   ],
+   "article": "Palm wine"
+  },
+  {
+   "id": "q1797397419850-11",
+   "kind": "generated",
+   "q": "What was the average household size in Albion, Indiana?",
+   "must": [
+    "2\\.46"
+   ],
+   "article": "Albion, Indiana"
+  },
+  {
+   "id": "q1797397427144-12",
+   "kind": "generated",
+   "q": "When was Yunus Ceylan born?",
+   "must": [
+    "25\\ December\\ 1979"
+   ],
+   "article": "Yunus Ceylan"
+  },
+  {
+   "id": "q1797397429729-13",
+   "kind": "generated",
+   "q": "How many teams are promoted to the Ykkönen for season 2017?",
+   "must": [
+    "two\\ winning\\ teams"
+   ],
+   "article": "2017 Kakkonen"
+  },
+  {
+   "id": "q1797397432181-14",
+   "kind": "generated",
+   "q": "Where were the table tennis events held at the 2010 Commonwealth Games?",
+   "must": [
+    "Yamuna\\ Sports\\ Complex"
+   ],
+   "article": "Vanuatu at the 2010 Commonwealth Games"
+  },
+  {
+   "id": "q1797397436823-15",
+   "kind": "generated",
+   "q": "What giant tortoise species is associated with Cygnus falconeri remains on Malta?",
+   "must": [
+    "Solitudo\\ robusta"
+   ],
+   "article": "Cygnus falconeri"
+  },
+  {
+   "id": "q1797397438973-16",
+   "kind": "generated",
+   "q": "On which line of Deutsche Bahn is Penzberg station located?",
+   "must": [
+    "Kochelsee\\ line"
+   ],
+   "article": "Penzberg station"
+  },
+  {
+   "id": "q1797397445579-17",
+   "kind": "generated",
+   "q": "When did production of Zabala candies reach around 6000 and 8000 kilograms per month?",
+   "must": [
+    "19\\ May\\ 2015"
+   ],
+   "article": "Zabala (candy)"
+  },
+  {
+   "id": "q1797397449287-18",
+   "kind": "generated",
+   "q": "In what year did Commodore International launch the Amiga 1000 personal computer?",
+   "must": [
+    "1985"
+   ],
+   "article": "Commodore International"
+  },
+  {
+   "id": "q1797397452343-19",
+   "kind": "generated",
+   "q": "What mechanism does the Desert Eagle use for ejection and chambering?",
+   "must": [
+    "gas\\-operated"
+   ],
+   "article": "Desert Eagle"
+  },
+  {
+   "id": "q1797397457609-20",
+   "kind": "generated",
+   "q": "What was the population of Jayezan-e Kohneh at the 2006 census?",
+   "must": [
+    "318"
+   ],
+   "article": "Jayezan-e Kohneh"
+  },
+  {
+   "id": "q1797397460343-21",
+   "kind": "generated",
+   "q": "How many metal ridge ventilators are on the roof of Pine Rivers Shire Hall?",
+   "must": [
+    "four"
+   ],
+   "article": "Pine Rivers Shire Hall"
+  },
+  {
+   "id": "q1797397462780-22",
+   "kind": "generated",
+   "q": "When was Břetislav Rychlík born?",
+   "must": [
+    "23\\ July\\ 1958"
+   ],
+   "article": "Břetislav Rychlík"
+  },
+  {
+   "id": "q1797397464758-23",
+   "kind": "generated",
+   "q": "Which country is Mountain Trade and Development Bank located in?",
+   "must": [
+    "South\\ Sudan"
+   ],
+   "article": "Mountain Trade and Development Bank"
+  },
+  {
+   "id": "q1797397467567-24",
+   "kind": "generated",
+   "q": "What is the seat of Gmina Baborów?",
+   "must": [
+    "the\\ town\\ of\\ Baborów"
+   ],
+   "article": "Gmina Baborów"
+  },
+  {
+   "id": "q1797397469739-25",
+   "kind": "generated",
+   "q": "From which vein does the superior epigastric vein originate?",
+   "must": [
+    "internal\\ thoracic\\ vein"
+   ],
+   "article": "Superior epigastric vein"
+  },
+  {
+   "id": "q1797397472537-26",
+   "kind": "generated",
+   "q": "In which suborder is the family Arixeniidae included?",
+   "must": [
+    "Neodermaptera"
+   ],
+   "article": "Arixeniidae"
+  },
+  {
+   "id": "q1797397478190-28",
+   "kind": "generated",
+   "q": "Who described the genus Cafeteria?",
+   "must": [
+    "Tom\\ Fenchel\\ and\\ D\\.\\ J\\.\\ Patterson"
+   ],
+   "article": "Cafeteria (genus)"
+  },
+  {
+   "id": "q1797397480743-29",
+   "kind": "generated",
+   "q": "When was Dick Linthicum inducted into the UCLA Athletics Hall of Fame?",
+   "must": [
+    "1987"
+   ],
+   "article": "Dick Linthicum"
+  },
+  {
+   "id": "q1797397484424-30",
+   "kind": "generated",
+   "q": "What is the name of the character introduced in L Is for Love whom Luna is attracted to?",
+   "must": [
+    "Sam\\ Sharp"
+   ],
+   "article": "L Is for Love"
+  },
+  {
+   "id": "q1797397487675-31",
+   "kind": "generated",
+   "q": "What was the duration of Jimmy Nelson's ban following his dismissal in the opening game of the 1925–26 season?",
+   "must": [
+    "banned\\ for\\ a\\ month"
+   ],
+   "article": "Jimmy Nelson (footballer)"
+  },
+  {
+   "id": "q1797397491224-32",
+   "kind": "generated",
+   "q": "How many Minuteman III missiles are secured by the 91st Security Forces Group?",
+   "must": [
+    "150\\ Minuteman\\ III\\ missiles"
+   ],
+   "article": "91st Security Forces Group"
+  },
+  {
+   "id": "q1797397497428-33",
+   "kind": "generated",
+   "q": "What administrative district is Puszno Godowskie part of?",
+   "must": [
+    "Gmina\\ Opole\\ Lubelskie"
+   ],
+   "article": "Puszno Godowskie"
+  },
+  {
+   "id": "q1797397511034-34",
+   "kind": "generated",
+   "q": "Which branch of the Quechua language family do Ancash Quechua varieties belong to?",
+   "must": [
+    "Quechua\\ I"
+   ],
+   "article": "Ancash Quechua"
+  },
+  {
+   "id": "q1797397514212-35",
+   "kind": "generated",
+   "q": "What is the long scarf or shawl called that women wear with a shalwar kameez?",
+   "must": [
+    "dupatta"
+   ],
+   "article": "Shalwar kameez"
+  },
+  {
+   "id": "q1797397516837-36",
+   "kind": "generated",
+   "q": "In which year did the Southern California Lazers fold?",
+   "must": [
+    "1978"
+   ],
+   "article": "Southern California Lazers"
+  },
+  {
+   "id": "q1797397524792-37",
+   "kind": "generated",
+   "q": "How many seasons was the 1998 European Seniors Tour?",
+   "must": [
+    "seventh\\ season"
+   ],
+   "article": "1998 European Seniors Tour"
+  },
+  {
+   "id": "q1797397528646-38",
+   "kind": "generated",
+   "q": "What Major League Baseball teams did Johnson's grandson Rankin Sr. play for?",
+   "must": [
+    "Boston\\ Red\\ Sox\\ and\\ St\\.\\ Louis\\ Cardinals"
+   ],
+   "article": "Stovepipe Johnson"
+  },
+  {
+   "id": "q1797397534168-39",
+   "kind": "generated",
+   "q": "Who did the term universal power refer to in the Middle Ages?",
+   "must": [
+    "the\\ Holy\\ Roman\\ Emperor\\ and\\ the\\ Pope"
+   ],
+   "article": "Universal power"
+  },
+  {
+   "id": "q1797397537188-40",
+   "kind": "generated",
+   "q": "Which party does Lalmuanpuia Punte belong to?",
+   "must": [
+    "Zoram\\ People's\\ Movement"
+   ],
+   "article": "Lalmuanpuia Punte"
+  },
+  {
+   "id": "q1797397540138-41",
+   "kind": "generated",
+   "q": "On what date was Pop Romantique: French Pop Classics released?",
+   "must": [
+    "February\\ 23,\\ 1999"
+   ],
+   "article": "Pop Romantique: French Pop Classics"
+  },
+  {
+   "id": "q1797397543744-42",
+   "kind": "generated",
+   "q": "When was the first eclipse in Solar Saros 128?",
+   "must": [
+    "29\\ August\\ 984"
+   ],
+   "article": "Solar Saros 128"
+  },
+  {
+   "id": "q1797397547016-43",
+   "kind": "generated",
+   "q": "When did the 1984–85 snooker season take place?",
+   "must": [
+    "between\\ July\\ 1984\\ and\\ May\\ 1985"
+   ],
+   "article": "1984–85 snooker season"
+  },
+  {
+   "id": "q1797397549734-44",
+   "kind": "generated",
+   "q": "When was Jeff released?",
+   "must": [
+    "5\\ August\\ 2003"
+   ],
+   "article": "Jeff (album)"
+  },
+  {
+   "id": "q1797397553872-45",
+   "kind": "generated",
+   "q": "When did Peter Coombs serve as Rector of St Nicholas, Nottingham?",
+   "must": [
+    "from\\ 1964\\ to\\ 1968"
+   ],
+   "article": "Peter Coombs"
+  },
+  {
+   "id": "q1797397556842-46",
+   "kind": "generated",
+   "q": "When was Larry Foster Skinner born?",
+   "must": [
+    "April\\ 21,\\ 1956"
+   ],
+   "article": "Larry Skinner"
+  },
+  {
+   "id": "q1797397562175-47",
+   "kind": "generated",
+   "q": "Who is Menes identified with in some theories?",
+   "must": [
+    "Narmer"
+   ],
+   "article": "Menes"
+  },
+  {
+   "id": "q1797397574453-49",
+   "kind": "generated",
+   "q": "What frame rate became the industry standard after synch sound recording was introduced?",
+   "must": [
+    "24\\ fps"
+   ],
+   "article": "High frame rate"
+  },
+  {
+   "id": "q1797397578225-50",
+   "kind": "generated",
+   "q": "What constitutional office does the Prime Minister of Mauritius hold in the order of precedence?",
+   "must": [
+    "second"
+   ],
+   "article": "Prime Minister of Mauritius"
+  },
+  {
+   "id": "q1797397581447-51",
+   "kind": "generated",
+   "q": "Where was Olga Szelc born?",
+   "must": [
+    "Toruń,\\ Poland"
+   ],
+   "article": "Olga Szelc"
+  },
+  {
+   "id": "q1797397588429-52",
+   "kind": "generated",
+   "q": "When was Super Modern Artistic Performance released?",
+   "must": [
+    "September\\ 24,\\ 2008"
+   ],
+   "article": "Super Modern Artistic Performance"
+  },
+  {
+   "id": "q1797397591590-53",
+   "kind": "generated",
+   "q": "What is the official name of Switzerland in German?",
+   "must": [
+    "Schweizerische\\ Eidgenossenschaft"
+   ],
+   "article": "Switzerland"
+  },
+  {
+   "id": "q1797397594715-54",
+   "kind": "generated",
+   "q": "When was Ding Dang's third album Night Cat released?",
+   "must": [
+    "23\\ September\\ 2009"
+   ],
+   "article": "Ding Dang (singer)"
+  },
+  {
+   "id": "q1797397597061-55",
+   "kind": "generated",
+   "q": "Who described Odostomia silesui?",
+   "must": [
+    "Nofroni"
+   ],
+   "article": "Odostomia silesui"
+  },
+  {
+   "id": "q1797397606901-56",
+   "kind": "generated",
+   "q": "How high can Eragrostis dielsii grow?",
+   "must": [
+    "up\\ to\\ 40\\ centimetres"
+   ],
+   "article": "Eragrostis dielsii"
+  },
+  {
+   "id": "q1797397613794-57",
+   "kind": "generated",
+   "q": "What is the scientific name of the thick-billed flowerpecker?",
+   "must": [
+    "Pachyglossa\\ agilis"
+   ],
+   "article": "Thick-billed flowerpecker"
+  },
+  {
+   "id": "q1797397619554-58",
+   "kind": "generated",
+   "q": "When was Chongwe East constituency created?",
+   "must": [
+    "2026"
+   ],
+   "article": "Chongwe East"
+  },
+  {
+   "id": "q1797397623041-59",
+   "kind": "generated",
+   "q": "What did Ned Raggett say about Haig's voice on Rhythm of Life?",
+   "must": [
+    "frankly\\ sounds\\ unpleasant\\ as\\ well"
+   ],
+   "article": "Rhythm of Life"
+  },
+  {
+   "id": "q1797397627198-60",
+   "kind": "generated",
+   "q": "When was Bertil Rönnmark born?",
+   "must": [
+    "24\\ December\\ 1905"
+   ],
+   "article": "Bertil Rönnmark"
+  },
+  {
+   "id": "q1797397629728-61",
+   "kind": "generated",
+   "q": "When was David Bruce Saltman born?",
+   "must": [
+    "born\\ 1946"
+   ],
+   "article": "David Saltman"
+  },
+  {
+   "id": "q1797397636335-62",
+   "kind": "generated",
+   "q": "Who coined the term boson?",
+   "must": [
+    "Paul\\ Dirac"
+   ],
+   "article": "Boson"
+  },
+  {
+   "id": "q1797397640451-63",
+   "kind": "generated",
+   "q": "When did the use of the mafia kiss of death go back to in Sicily?",
+   "must": [
+    "at\\ least\\ the\\ early\\ 19th\\ century"
+   ],
+   "article": "Kiss of death (mafia)"
+  },
+  {
+   "id": "q1797397644245-64",
+   "kind": "generated",
+   "q": "When was Odditorium or Warlords of Mars released?",
+   "must": [
+    "September\\ 13,\\ 2005"
+   ],
+   "article": "Odditorium or Warlords of Mars"
+  },
+  {
+   "id": "q1797397649563-65",
+   "kind": "generated",
+   "q": "Where did Hakusensha move their office to in November after setting up the company?",
+   "must": [
+    "Kanda\\-Jinbōchō\\ San\\-chōme"
+   ],
+   "article": "Hakusensha"
+  },
+  {
+   "id": "q1797397653250-66",
+   "kind": "generated",
+   "q": "In what year was Marianne-Agnès Falques's novel with the subtitle 'by the author of Abassaï' written?",
+   "must": [
+    "1758"
+   ],
+   "article": "Marianne-Agnès Falques"
+  },
+  {
+   "id": "q1797397656038-67",
+   "kind": "generated",
+   "q": "Who opened the scoring for Uruguay in the 1930 FIFA World Cup final?",
+   "must": [
+    "Pablo\\ Dorado"
+   ],
+   "article": "1930 FIFA World Cup final"
+  },
+  {
+   "id": "q1797397659174-68",
+   "kind": "generated",
+   "q": "When was Lee Sung-jae born?",
+   "must": [
+    "August\\ 23,\\ 1970"
+   ],
+   "article": "Lee Sung-jae"
+  },
+  {
+   "id": "q1797397662966-69",
+   "kind": "generated",
+   "q": "In what year was St. Luke's Church at 73 S. Fullerton Avenue added to the National Register?",
+   "must": [
+    "1988"
+   ],
+   "article": "St. Luke's Church (Montclair, New Jersey)"
+  },
+  {
+   "id": "q1797397666762-70",
+   "kind": "generated",
+   "q": "When was Cryptogyps originally described as an eagle?",
+   "must": [
+    "1905"
+   ],
+   "article": "Cryptogyps"
+  },
+  {
+   "id": "q1797397670405-71",
+   "kind": "generated",
+   "q": "Where are the Marinid Tombs located?",
+   "must": [
+    "a\\ hill\\ above\\ and\\ north\\ of\\ Fes\\ al\\-Bali"
+   ],
+   "article": "Marinid Tombs"
+  },
+  {
+   "id": "q1797397673379-72",
+   "kind": "generated",
+   "q": "When was Fusion – Live in London recorded?",
+   "must": [
+    "20\\ June\\ 1976"
+   ],
+   "article": "Fusion – Live in London"
+  },
+  {
+   "id": "q1797397678741-73",
+   "kind": "generated",
+   "q": "When was the 1984 Pan Pacific Open held?",
+   "must": [
+    "10\\ December\\ through\\ 16\\ December\\ 1984"
+   ],
+   "article": "1984 Pan Pacific Open"
+  },
+  {
+   "id": "q1797397689209-74",
+   "kind": "generated",
+   "q": "When did Music & Media cease publication?",
+   "must": [
+    "August\\ 2003"
+   ],
+   "article": "Music & Media"
+  },
+  {
+   "id": "q1797397693536-75",
+   "kind": "generated",
+   "q": "Where was ornithologist Arnold Boyd from?",
+   "must": [
+    "Altrincham,\\ Cheshire,\\ England"
+   ],
+   "article": "Arnold Boyd"
+  },
+  {
+   "id": "q1797397699465-76",
+   "kind": "generated",
+   "q": "When was the first round of the 2014–2015 Greek presidential election held?",
+   "must": [
+    "17\\ December"
+   ],
+   "article": "2014–2015 Greek presidential election"
+  },
+  {
+   "id": "q1797397703491-77",
+   "kind": "generated",
+   "q": "When did Cyprien Martin represent Madawaska County in the Legislative Assembly of New Brunswick?",
+   "must": [
+    "1895\\ to\\ 1899\\ and\\ from\\ 1903\\ to\\ 1908"
+   ],
+   "article": "Cyprien Martin"
+  },
+  {
+   "id": "q1797397708125-78",
+   "kind": "generated",
+   "q": "Which act resulted from proposals initially considered for Statute Law (Repeals) Act 1969?",
+   "must": [
+    "Wild\\ Creatures\\ and\\ Forest\\ Laws\\ Act\\ 1971"
+   ],
+   "article": "Statute Law (Repeals) Act 1969"
+  },
+  {
+   "id": "q1797397711174-79",
+   "kind": "generated",
+   "q": "What date was Drew Emeric Stanton born?",
+   "must": [
+    "May\\ 7,\\ 1984"
+   ],
+   "article": "Drew Stanton"
+  },
+  {
+   "id": "q1797397719985-80",
+   "kind": "generated",
+   "q": "When did Thomas Hastings score a century batting at number 11?",
+   "must": [
+    "January\\ 1903"
+   ],
+   "article": "Thomas Hastings (cricketer)"
+  },
+  {
+   "id": "q1797397723526-81",
+   "kind": "generated",
+   "q": "When was the cylindrical tower added to Castello di Ortona dei Marsi?",
+   "must": [
+    "in\\ the\\ 16th\\ century"
+   ],
+   "article": "Castello di Ortona dei Marsi"
+  },
+  {
+   "id": "q1797397729722-82",
+   "kind": "generated",
+   "q": "Who coached the Sydney Sixers during the 2023–24 season?",
+   "must": [
+    "Greg\\ Shipperd"
+   ],
+   "article": "2023–24 Sydney Sixers season"
+  },
+  {
+   "id": "q1797397733251-83",
+   "kind": "generated",
+   "q": "Where was Tycho Brahe's underground observatory Stjärneborg located?",
+   "must": [
+    "Ven"
+   ],
+   "article": "Stjärneborg"
+  },
+  {
+   "id": "q1797397737001-84",
+   "kind": "generated",
+   "q": "In what year did Johannes Engelmann begin his tenure as professor of Russian law at Dorpat?",
+   "must": [
+    "1860"
+   ],
+   "article": "Johannes Engelmann"
+  },
+  {
+   "id": "q1797397740200-85",
+   "kind": "generated",
+   "q": "On which compilation album did 'Night Spots' first appear after remaining unreleased?",
+   "must": [
+    "Just\\ What\\ I\\ Needed:\\ The\\ Cars\\ Anthology"
+   ],
+   "article": "Night Spots"
+  },
+  {
+   "id": "q1797397743603-86",
+   "kind": "generated",
+   "q": "In which month did publication of The Beatles Book cease in 2003?",
+   "must": [
+    "January"
+   ],
+   "article": "The Beatles Book"
+  },
+  {
+   "id": "q1797397747261-87",
+   "kind": "generated",
+   "q": "Which motorcycle does Samus use to cross the hub world in Metroid Prime 4: Beyond?",
+   "must": [
+    "the\\ Vi\\-O\\-La"
+   ],
+   "article": "Metroid Prime 4: Beyond"
+  },
+  {
+   "id": "q1797397749564-88",
+   "kind": "generated",
+   "q": "What does the word caracaraí mean?",
+   "must": [
+    "little\\ hawk"
+   ],
+   "article": "Caracaraí"
+  },
+  {
+   "id": "q1797397753124-89",
+   "kind": "generated",
+   "q": "Who erected the genus Calolamprodes?",
+   "must": [
+    "G\\.Y\\.\\ Bey\\-Bienko"
+   ],
+   "article": "Calolamprodes"
+  },
+  {
+   "id": "q1797397756191-90",
+   "kind": "generated",
+   "q": "What year was Paulette del Baye implicated in a plot to restore the French monarchy?",
+   "must": [
+    "1909"
+   ],
+   "article": "Paulette del Baye"
+  },
+  {
+   "id": "q1797397763287-91",
+   "kind": "generated",
+   "q": "Where did the band find a rural rehearsal space near Jacksonville, Florida?",
+   "must": [
+    "Hell\\ House"
+   ],
+   "article": "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)"
+  },
+  {
+   "id": "q1797397766400-92",
+   "kind": "generated",
+   "q": "Which river is Annone Veneto located near?",
+   "must": [
+    "the\\ Livenza\\ river"
+   ],
+   "article": "Annone Veneto"
+  },
+  {
+   "id": "q1797397769357-93",
+   "kind": "generated",
+   "q": "When was the San Diego Unified School District founded?",
+   "must": [
+    "1854"
+   ],
+   "article": "San Diego Unified School District"
+  },
+  {
+   "id": "q1797397772249-94",
+   "kind": "generated",
+   "q": "In which part of the celestial sphere does the Winter Hexagon lie predominantly?",
+   "must": [
+    "northern\\ celestial\\ sphere"
+   ],
+   "article": "Winter Hexagon"
+  },
+  {
+   "id": "q1797397780156-95",
+   "kind": "generated",
+   "q": "Who preached to about 1,000 people at Fox's Pulpit in Firbank?",
+   "must": [
+    "George\\ Fox"
+   ],
+   "article": "Firbank"
+  },
+  {
+   "id": "q1797397793183-96",
+   "kind": "generated",
+   "q": "Where was Tristram Shaw born?",
+   "must": [
+    "Hampton,\\ New\\ Hampshire"
+   ],
+   "article": "Tristram Shaw"
+  },
+  {
+   "id": "q1797397796769-97",
+   "kind": "generated",
+   "q": "Where was badminton at the 2000 Summer Olympics held?",
+   "must": [
+    "Pavilion\\ 3,\\ Sydney\\ Olympic\\ Park"
+   ],
+   "article": "Badminton at the 2000 Summer Olympics"
+  },
+  {
+   "id": "q1797397801859-98",
+   "kind": "generated",
+   "q": "Which company's competition department entered three Austin-Healey Sprites at the Sebring race in March 1959?",
+   "must": [
+    "BMC\\ Competition\\ Department"
+   ],
+   "article": "Austin-Healey Sebring Sprite"
+  },
+  {
+   "id": "q1797397808112-99",
+   "kind": "generated",
+   "q": "When was Edsel Ford II's retirement announced?",
+   "must": [
+    "2021"
+   ],
+   "article": "Edsel Ford II"
+  },
+  {
+   "id": "q1797397814235-100",
+   "kind": "generated",
+   "q": "What was the ethnic majority population of Susanlıq in 1989?",
+   "must": [
+    "an\\ Armenian\\ majority"
+   ],
+   "article": "Susanlıq"
+  },
+  {
+   "id": "q1797397817425-101",
+   "kind": "generated",
+   "q": "How do different species of sucking louse adapt to their environment?",
+   "must": [
+    "specialised\\ anatomy"
+   ],
+   "article": "Sucking louse"
+  },
+  {
+   "id": "q1797397821720-102",
+   "kind": "generated",
+   "q": "When was Jean Vallée born?",
+   "must": [
+    "2\\ October\\ 1941"
+   ],
+   "article": "Jean Vallée"
+  },
+  {
+   "id": "q1797397825674-103",
+   "kind": "generated",
+   "q": "When was Baş Güneypəyə retaken under the control of Azerbaijan?",
+   "must": [
+    "September\\ 19\\ to\\ September\\ 20,\\ 2023"
+   ],
+   "article": "Baş Güneypəyə"
+  },
+  {
+   "id": "q1797397828313-104",
+   "kind": "generated",
+   "q": "Who did Agostino Tassi rape during his stay in Rome?",
+   "must": [
+    "Artemisia\\ Gentileschi"
+   ],
+   "article": "Agostino Tassi"
+  },
+  {
+   "id": "q1797397831518-105",
+   "kind": "generated",
+   "q": "Who directed The Inner Circle (1912 film)?",
+   "must": [
+    "D\\.\\ W\\.\\ Griffith"
+   ],
+   "article": "The Inner Circle (1912 film)"
+  },
+  {
+   "id": "q1797397835191-106",
+   "kind": "generated",
+   "q": "Who succeeded Fred Goldsmith as Rice Owls football head coach in 1993?",
+   "must": [
+    "Ken\\ Hatfield"
+   ],
+   "article": "Rice Owls football"
+  },
+  {
+   "id": "q1797397842108-107",
+   "kind": "generated",
+   "q": "When was Johannes Martin Kränzle born?",
+   "must": [
+    "born\\ 1962"
+   ],
+   "article": "Johannes Martin Kränzle"
+  },
+  {
+   "id": "q1797397844290-108",
+   "kind": "generated",
+   "q": "When was the Australian electronic music duo Naations established?",
+   "must": [
+    "2016"
+   ],
+   "article": "Naations"
+  },
+  {
+   "id": "q1797397849801-109",
+   "kind": "generated",
+   "q": "Where is Artsy Inc based?",
+   "must": [
+    "New\\ York\\ City"
+   ],
+   "article": "Artsy (website)"
+  },
+  {
+   "id": "q1797397852764-110",
+   "kind": "generated",
+   "q": "How many points does a touchdown grant to the scoring team?",
+   "must": [
+    "6\\ points"
+   ],
+   "article": "Touchdown"
+  },
+  {
+   "id": "q1797397856281-111",
+   "kind": "generated",
+   "q": "What is the energy range of ultraviolet photons in electron volts?",
+   "must": [
+    "3\\.1\\ to\\ 12\\ electron\\ volts"
+   ],
+   "article": "Ultraviolet"
+  },
+  {
+   "id": "q1797397861881-112",
+   "kind": "generated",
+   "q": "When was Yoo Chang-hyuk promoted to 9 dan?",
+   "must": [
+    "in\\ 1996"
+   ],
+   "article": "Yoo Chang-hyuk"
+  },
+  {
+   "id": "q1797397864608-113",
+   "kind": "generated",
+   "q": "When was Keep the Fire released?",
+   "must": [
+    "1979"
+   ],
+   "article": "Keep the Fire"
+  },
+  {
+   "id": "q1797397872160-114",
+   "kind": "generated",
+   "q": "In what year was Nooitgedacht Dam established?",
+   "must": [
+    "1962"
+   ],
+   "article": "Nooitgedacht Dam"
+  },
+  {
+   "id": "q1797397879836-115",
+   "kind": "generated",
+   "q": "What is the population of Sumy according to the 2022 estimate?",
+   "must": [
+    "256,474"
+   ],
+   "article": "Sumy"
+  },
+  {
+   "id": "q1797397883774-116",
+   "kind": "generated",
+   "q": "When was Tim Tebow born?",
+   "must": [
+    "August\\ 14,\\ 1987"
+   ],
+   "article": "Tim Tebow"
+  },
+  {
+   "id": "q1797397886811-117",
+   "kind": "generated",
+   "q": "When did Sara Houghteling graduate from Harvard magna cum laude?",
+   "must": [
+    "1999"
+   ],
+   "article": "Sara Houghteling"
+  },
+  {
+   "id": "q1797397890933-118",
+   "kind": "generated",
+   "q": "In which city was William of Heytesbury's De probationibus conclusionum tractatus regularum solvendi sophismata published?",
+   "must": [
+    "Pavia"
+   ],
+   "article": "William of Heytesbury"
+  },
+  {
+   "id": "q1797397894231-119",
+   "kind": "generated",
+   "q": "When did Werner Erhard and Associates operate?",
+   "must": [
+    "from\\ 1984\\ until\\ early\\ 1991"
+   ],
+   "article": "Werner Erhard and Associates"
+  },
+  {
+   "id": "q1797397898293-120",
+   "kind": "generated",
+   "q": "When was the analogue signal for ABS shut off?",
+   "must": [
+    "9\\ am\\ on\\ Tuesday,\\ 2\\ April\\ 2013"
+   ],
+   "article": "ABS (TV station)"
+  },
+  {
+   "id": "q1797397912067-121",
+   "kind": "generated",
+   "q": "What did Allmusic award the album Weather Clear, Track Fast?",
+   "must": [
+    "4½\\ stars"
+   ],
+   "article": "Weather Clear, Track Fast"
+  },
+  {
+   "id": "q1797397916385-122",
+   "kind": "generated",
+   "q": "When did Ferdinand VI become King of Spain?",
+   "must": [
+    "9\\ July\\ 1746"
+   ],
+   "article": "Ferdinand VI"
+  },
+  {
+   "id": "q1797397923595-123",
+   "kind": "generated",
+   "q": "When was The Amazing Adventures of Kavalier & Clay published?",
+   "must": [
+    "2000"
+   ],
+   "article": "The Amazing Adventures of Kavalier & Clay"
+  },
+  {
+   "id": "q1797397930088-124",
+   "kind": "generated",
+   "q": "How many Boomerang roller coasters are operating around the world as of January 2023?",
+   "must": [
+    "55"
+   ],
+   "article": "Boomerang (roller coaster)"
+  },
+  {
+   "id": "q1797397933881-125",
+   "kind": "generated",
+   "q": "When was Rosa Luxemburg's book The Accumulation of Capital published?",
+   "must": [
+    "1913"
+   ],
+   "article": "The Accumulation of Capital"
+  },
+  {
+   "id": "q1797397937348-126",
+   "kind": "generated",
+   "q": "Who is the American writer of The Devil and Daniel Webster?",
+   "must": [
+    "Stephen\\ Vincent\\ Benét"
+   ],
+   "article": "The Devil and Daniel Webster"
+  },
+  {
+   "id": "q1797397949608-127",
+   "kind": "generated",
+   "q": "When was Ida Wüst born?",
+   "must": [
+    "10\\ October\\ 1884"
+   ],
+   "article": "Ida Wüst"
+  },
+  {
+   "id": "q1797397956902-128",
+   "kind": "generated",
+   "q": "What was the name of the first settlement on the site of Adıyaman?",
+   "must": [
+    "ancient\\ town\\ of\\ Perrhe"
+   ],
+   "article": "Adıyaman"
+  },
+  {
+   "id": "q1797397965328-129",
+   "kind": "generated",
+   "q": "Where is the range of the boreal digging frog found?",
+   "must": [
+    "central\\ and\\ northeastern\\ China"
+   ],
+   "article": "Boreal digging frog"
+  },
+  {
+   "id": "q1797397973752-130",
+   "kind": "generated",
+   "q": "In what year did Jean-Baptiste Tavernier sell the Tavernier Blue diamond to Louis XIV?",
+   "must": [
+    "1668"
+   ],
+   "article": "Jean-Baptiste Tavernier"
+  },
+  {
+   "id": "q1797397977260-131",
+   "kind": "generated",
+   "q": "Where was Yaravirus discovered?",
+   "must": [
+    "Lake\\ Pampulha\\ in\\ Minas\\ Gerais,\\ Brazil"
+   ],
+   "article": "Yaravirus"
+  },
+  {
+   "id": "q1797397988770-132",
+   "kind": "generated",
+   "q": "What name is given to Florida State Road 500 after it enters Bronson?",
+   "must": [
+    "North\\ Hathaway\\ Avenue"
+   ],
+   "article": "Florida State Road 500"
+  },
+  {
+   "id": "q1797397995749-133",
+   "kind": "generated",
+   "q": "In which year was Vlassara's article 'Advanced glycation in health and disease' published?",
+   "must": [
+    "June\\ 2005"
+   ],
+   "article": "Glycation"
+  },
+  {
+   "id": "q1797398001754-134",
+   "kind": "generated",
+   "q": "When did Lucía García score her first goal for Monterrey?",
+   "must": [
+    "26\\ August"
+   ],
+   "article": "Lucía García"
+  },
+  {
+   "id": "q1797398005067-135",
+   "kind": "generated",
+   "q": "How many Members of Parliament did the Southern West Riding of Yorkshire constituency return?",
+   "must": [
+    "two\\ Members\\ of\\ Parliament"
+   ],
+   "article": "Southern West Riding of Yorkshire"
+  },
+  {
+   "id": "q1797398008490-136",
+   "kind": "generated",
+   "q": "How did Sakakibara Yasukatsu die?",
+   "must": [
+    "of\\ a\\ bad\\ case\\ of\\ hemorrhoids"
+   ],
+   "article": "Sakakibara Yasukatsu"
+  },
+  {
+   "id": "q1797398012210-137",
+   "kind": "generated",
+   "q": "Where is the Norwegian weekly women's magazine Kvinner og Klær published?",
+   "must": [
+    "Oslo,\\ Norway"
+   ],
+   "article": "Kvinner og Klær"
+  },
+  {
+   "id": "q1797398015630-138",
+   "kind": "generated",
+   "q": "When was the information on Charles Van de Veegaete's history retrieved?",
+   "must": [
+    "12\\ December\\ 2024"
+   ],
+   "article": "Charles Van de Veegaete"
+  },
+  {
+   "id": "q1797398019133-139",
+   "kind": "generated",
+   "q": "When was Levi Stockbridge born?",
+   "must": [
+    "March\\ 13,\\ 1820"
+   ],
+   "article": "Levi Stockbridge"
+  },
+  {
+   "id": "q1797398029590-140",
+   "kind": "generated",
+   "q": "What river flows through the western part of Švėkšna?",
+   "must": [
+    "the\\ river\\ Švėkšnalė"
+   ],
+   "article": "Švėkšna"
+  },
+  {
+   "id": "q1797398033056-141",
+   "kind": "generated",
+   "q": "When did the terms 'wets' and 'dries' originate within the Conservative Party?",
+   "must": [
+    "1980s"
+   ],
+   "article": "Wets and dries"
+  },
+  {
+   "id": "q1797398055788-142",
+   "kind": "generated",
+   "q": "When was the Robin Hood Inn designated as a Grade II* listed building?",
+   "must": [
+    "27\\ June\\ 1952"
+   ],
+   "article": "Robin Hood Inn, Monmouth"
+  },
+  {
+   "id": "q1797398069731-143",
+   "kind": "generated",
+   "q": "In which District Factor Group was the Cranbury School District classified by the New Jersey Department of Education?",
+   "must": [
+    "District\\ Factor\\ Group\\ J"
+   ],
+   "article": "Cranbury School District"
+  },
+  {
+   "id": "q1797398076730-144",
+   "kind": "generated",
+   "q": "Where is Kibbeh safarjaliyeh largely local to?",
+   "must": [
+    "Aleppo"
+   ],
+   "article": "Kibbeh safarjaliyeh"
+  },
+  {
+   "id": "q1797398079978-145",
+   "kind": "generated",
+   "q": "When did Emilio Díaz Colón become the superintendent of the Puerto Rico Police Department?",
+   "must": [
+    "2011"
+   ],
+   "article": "Emilio Díaz Colón"
+  },
+  {
+   "id": "q1797398083279-146",
+   "kind": "generated",
+   "q": "What is the height of the tallest peak in the Lotus Mountain Range?",
+   "must": [
+    "1,559\\ meters"
+   ],
+   "article": "Lotus Mountain Range"
+  },
+  {
+   "id": "q1797398091797-147",
+   "kind": "generated",
+   "q": "Where is Bokwidi located?",
+   "must": [
+    "Waterberg\\ District\\ Municipality"
+   ],
+   "article": "Bokwidi"
+  },
+  {
+   "id": "q1797398096812-148",
+   "kind": "generated",
+   "q": "How far away is the metal-rich G3-type star K2-24 located?",
+   "must": [
+    "560\\ light\\-years\\ \\(172\\ parsecs\\)"
+   ],
+   "article": "K2-24"
+  },
+  {
+   "id": "q1797398103257-149",
+   "kind": "generated",
+   "q": "When did the 2016 NATC Motorcycle Trials season begin?",
+   "must": [
+    "It\\ began\\ on\\ 21\\ May"
+   ],
+   "article": "2016 NATC Motorcycle Trials season"
+  },
+  {
+   "id": "q1797398108366-150",
+   "kind": "generated",
+   "q": "In which concentration camp did Hilary Paweł Januszewski die?",
+   "must": [
+    "Dachau\\ concentration\\ camp"
+   ],
+   "article": "Hilary Paweł Januszewski"
+  },
+  {
+   "id": "q1797398112097-151",
+   "kind": "generated",
+   "q": "When did the first Triathlon race start?",
+   "must": [
+    "Wednesday,\\ September\\ 25,\\ 1974"
+   ],
+   "article": "Triathlon"
+  },
+  {
+   "id": "q1797398115129-152",
+   "kind": "generated",
+   "q": "When was Sagapool created?",
+   "must": [
+    "1999"
+   ],
+   "article": "Sagapool"
+  },
+  {
+   "id": "q1797398119656-153",
+   "kind": "generated",
+   "q": "When was the intent to build the Melbourne Australia Temple announced?",
+   "must": [
+    "30\\ October\\ 1998"
+   ],
+   "article": "Melbourne Australia Temple"
+  },
+  {
+   "id": "q1797398124671-154",
+   "kind": "generated",
+   "q": "What does the word 'enteroscopy' idiomatically refer to?",
+   "must": [
+    "small\\ bowel\\ endoscopy"
+   ],
+   "article": "Enteroscopy"
+  },
+  {
+   "id": "q1797398130383-155",
+   "kind": "generated",
+   "q": "In which years did Eino Oksanen win the Boston Marathon?",
+   "must": [
+    "1959,\\ 1961,\\ and\\ 1962"
+   ],
+   "article": "Eino Oksanen"
+  },
+  {
+   "id": "q1797398134732-156",
+   "kind": "generated",
+   "q": "When was Trust Company's debut album The Lonely Position of Neutral released?",
+   "must": [
+    "July\\ 23,\\ 2002"
+   ],
+   "article": "Trust Company (band)"
+  },
+  {
+   "id": "q1797398143786-157",
+   "kind": "generated",
+   "q": "For how many years did Pete Nelson play T-Rac?",
+   "must": [
+    "17"
+   ],
+   "article": "T-Rac"
+  },
+  {
+   "id": "q1797398155673-158",
+   "kind": "generated",
+   "q": "When was the Hospital das Clínicas da Universidade de São Paulo founded?",
+   "must": [
+    "19\\ April\\ 1944"
+   ],
+   "article": "Hospital das Clínicas da Universidade de São Paulo"
+  },
+  {
+   "id": "q1797398160241-159",
+   "kind": "generated",
+   "q": "When was the International Fleet Review 2026 hosted and conducted?",
+   "must": [
+    "in\\ February\\ 2026"
+   ],
+   "article": "International Fleet Review 2026"
+  },
+  {
+   "id": "q1797398164614-160",
+   "kind": "generated",
+   "q": "In which years did Edith Hilder live?",
+   "must": [
+    "1904–1992"
+   ],
+   "article": "Edith Hilder"
+  },
+  {
+   "id": "q1797398168705-161",
+   "kind": "generated",
+   "q": "What must the court have over every defendant joined in an action under permissive joinder?",
+   "must": [
+    "personal\\ jurisdiction"
+   ],
+   "article": "Joinder"
+  },
+  {
+   "id": "q1797398171666-162",
+   "kind": "generated",
+   "q": "On which operating system does Visual Eiffel run?",
+   "must": [
+    "Microsoft\\ Windows"
+   ],
+   "article": "Visual Eiffel"
+  },
+  {
+   "id": "q1797398179514-163",
+   "kind": "generated",
+   "q": "How far is Kamlak from Shebalino by road?",
+   "must": [
+    "46\\ km\\ north"
+   ],
+   "article": "Kamlak (rural locality)"
+  },
+  {
+   "id": "q1797398187900-164",
+   "kind": "generated",
+   "q": "When did the Battle of Nipe Bay take place?",
+   "must": [
+    "July\\ 21,\\ 1898"
+   ],
+   "article": "Battle of Nipe Bay"
+  },
+  {
+   "id": "q1797398191395-165",
+   "kind": "generated",
+   "q": "Who designed the QF 4.7-inch Mk V naval gun?",
+   "must": [
+    "Elswick\\ Ordnance\\ Company"
+   ],
+   "article": "QF 4.7-inch Mk V naval gun"
+  },
+  {
+   "id": "q1797398194910-166",
+   "kind": "generated",
+   "q": "On what date was Spirit released?",
+   "must": [
+    "August\\ 16,\\ 2016"
+   ],
+   "article": "Spirit (Amos Lee album)"
+  },
+  {
+   "id": "q1797398199224-167",
+   "kind": "generated",
+   "q": "What is the IATA code for Taraz Airport?",
+   "must": [
+    "DMB"
+   ],
+   "article": "Taraz Airport"
+  },
+  {
+   "id": "q1797398201953-168",
+   "kind": "generated",
+   "q": "Who coached the Houston Gamblers in both their seasons?",
+   "must": [
+    "Jack\\ Pardee"
+   ],
+   "article": "Houston Gamblers"
+  },
+  {
+   "id": "q1797398219003-171",
+   "kind": "generated",
+   "q": "When was Ngô Thị Doãn Thanh born?",
+   "must": [
+    "28\\ October\\ 1957"
+   ],
+   "article": "Ngô Thị Doãn Thanh"
+  },
+  {
+   "id": "q1797398230051-172",
+   "kind": "generated",
+   "q": "What is infrastructure known as?",
+   "must": [
+    "capital\\ goods"
+   ],
+   "article": "Infrastructure and economics"
+  },
+  {
+   "id": "q1797398233017-173",
+   "kind": "generated",
+   "q": "How many described species are contained in Palaeoargyra?",
+   "must": [
+    "two"
+   ],
+   "article": "Palaeoargyra"
+  },
+  {
+   "id": "q1797398236563-174",
+   "kind": "generated",
+   "q": "Where was Mandeep R. Mehra born?",
+   "must": [
+    "Delhi"
+   ],
+   "article": "Mandeep R. Mehra"
+  },
+  {
+   "id": "q1797398241158-175",
+   "kind": "generated",
+   "q": "What was the approximate price of the Nokia 5800 XpressMusic compared to rival touchscreen phones?",
+   "must": [
+    "about\\ half"
+   ],
+   "article": "Nokia 5800 XpressMusic"
+  },
+  {
+   "id": "q1797398244616-176",
+   "kind": "generated",
+   "q": "How long can ribbon eels live in their natural habitat?",
+   "must": [
+    "live\\ up\\ to\\ twenty\\ years"
+   ],
+   "article": "Ribbon eel"
+  },
+  {
+   "id": "q1797398248159-177",
+   "kind": "generated",
+   "q": "When was John Radford Young born?",
+   "must": [
+    "8\\ April\\ 1799"
+   ],
+   "article": "John Radford Young"
+  },
+  {
+   "id": "q1797398253737-178",
+   "kind": "generated",
+   "q": "When was Proclamation Number 4 passed to declare the grounds of Caraga State University?",
+   "must": [
+    "February\\ 14,\\ 1920"
+   ],
+   "article": "Caraga State University"
+  },
+  {
+   "id": "q1797398257406-179",
+   "kind": "generated",
+   "q": "When was Fernando Giner Grima born?",
+   "must": [
+    "10\\ October\\ 1964"
+   ],
+   "article": "Fernando Giner (politician)"
+  },
+  {
+   "id": "q1797398262975-180",
+   "kind": "generated",
+   "q": "How many miles did Thomas Coryat's journey to Venice and back cover?",
+   "must": [
+    "1,975\\-mile"
+   ],
+   "article": "Coryat's Crudities"
+  },
+  {
+   "id": "q1797398267213-181",
+   "kind": "generated",
+   "q": "Where is the National Museum of the United States Air Force located?",
+   "must": [
+    "Wright\\-Patterson\\ Air\\ Force\\ Base"
+   ],
+   "article": "National Museum of the United States Air Force"
+  },
+  {
+   "id": "q1797398270285-182",
+   "kind": "generated",
+   "q": "What is Ian Bruce's profession besides being a former lead singer?",
+   "must": [
+    "painter"
+   ],
+   "article": "Ian Bruce (painter)"
+  },
+  {
+   "id": "q1797398274385-183",
+   "kind": "generated",
+   "q": "What is an example of a compositing window manager?",
+   "must": [
+    "Compiz"
+   ],
+   "article": "Compositing manager"
+  },
+  {
+   "id": "q1797398278533-184",
+   "kind": "generated",
+   "q": "When did CHML go off the air?",
+   "must": [
+    "August\\ 14,\\ 2024"
+   ],
+   "article": "CHML"
+  },
+  {
+   "id": "q1797398281997-185",
+   "kind": "generated",
+   "q": "When was Janus originally written?",
+   "must": [
+    "in\\ 1982"
+   ],
+   "article": "Janus (reversible computing programming language)"
+  },
+  {
+   "id": "q1797398293998-186",
+   "kind": "generated",
+   "q": "When did Kim T'ongjŏng die?",
+   "must": [
+    "1273"
+   ],
+   "article": "Kim T'ongjŏng"
+  },
+  {
+   "id": "q1797398298575-187",
+   "kind": "generated",
+   "q": "When was Sheikh Mujibur Rahman's 7 March Speech added to the Memory of the World Register?",
+   "must": [
+    "30\\ October\\ 2017"
+   ],
+   "article": "7 March Speech of Sheikh Mujibur Rahman"
+  },
+  {
+   "id": "q1797398302931-188",
+   "kind": "generated",
+   "q": "What was Diamond Platnumz's first single?",
+   "must": [
+    "Toka\\ Mwanzo"
+   ],
+   "article": "Diamond Platnumz"
+  },
+  {
+   "id": "q1797398306341-189",
+   "kind": "generated",
+   "q": "What was Susan's third wish in Miracle on 34th Street (1994 film)?",
+   "must": [
+    "a\\ baby\\ brother"
+   ],
+   "article": "Miracle on 34th Street (1994 film)"
+  },
+  {
+   "id": "q1797398309721-190",
+   "kind": "generated",
+   "q": "How was Tsushima-Fuchū Domain defined in terms of feudal administration?",
+   "must": [
+    "in\\ terms\\ of\\ kokudaka"
+   ],
+   "article": "Tsushima-Fuchū Domain"
+  },
+  {
+   "id": "q1797398318962-191",
+   "kind": "generated",
+   "q": "How much money did When Saints Go Machine win with their P3 Award?",
+   "must": [
+    "kr\\ 100,000"
+   ],
+   "article": "When Saints Go Machine"
+  },
+  {
+   "id": "q1797398334684-192",
+   "kind": "generated",
+   "q": "Who adapted the term ipse dixit into ipse-dixitism?",
+   "must": [
+    "Jeremy\\ Bentham"
+   ],
+   "article": "Ipse dixit"
+  },
+  {
+   "id": "q1797398341795-193",
+   "kind": "generated",
+   "q": "When was Reginaia separated from Fusconaia?",
+   "must": [
+    "in\\ 2012"
+   ],
+   "article": "Reginaia"
+  },
+  {
+   "id": "q1797398346414-194",
+   "kind": "generated",
+   "q": "What position did Sherril Huff hold for eight years before working at King County?",
+   "must": [
+    "municipal\\ services\\ coordinator"
+   ],
+   "article": "Sherril Huff"
+  },
+  {
+   "id": "q1797398349867-195",
+   "kind": "generated",
+   "q": "How long do Pacific lampreys grow as adults?",
+   "must": [
+    "about\\ 80\\ cm"
+   ],
+   "article": "Pacific lamprey"
+  },
+  {
+   "id": "q1797398352329-196",
+   "kind": "generated",
+   "q": "Where was Sammy Gallop born?",
+   "must": [
+    "Duluth,\\ Minnesota"
+   ],
+   "article": "Sammy Gallop"
+  },
+  {
+   "id": "q1797398360885-197",
+   "kind": "generated",
+   "q": "Where was John O'Connor (triple jumper) born?",
+   "must": [
+    "Killarney,\\ Ireland"
+   ],
+   "article": "John O'Connor (triple jumper)"
+  },
+  {
+   "id": "q1797398364758-198",
+   "kind": "generated",
+   "q": "Where is the final of the 2016–17 FA Vase to be played?",
+   "must": [
+    "Wembley\\ Stadium"
+   ],
+   "article": "2016–17 FA Vase"
+  },
+  {
+   "id": "q1797398368308-199",
+   "kind": "generated",
+   "q": "When was Dane McDonald born?",
+   "must": [
+    "14\\ July\\ 1987"
+   ],
+   "article": "Dane McDonald"
+  },
+  {
+   "id": "q1797398372317-200",
+   "kind": "generated",
+   "q": "In what year did Motherwell F.C. lift the Scottish Cup?",
+   "must": [
+    "1991"
+   ],
+   "article": "Motherwell F.C."
+  },
+  {
+   "id": "q1797398376519-201",
+   "kind": "generated",
+   "q": "When did The Restaurant (British TV series) series 2 air in the United Kingdom?",
+   "must": [
+    "10\\ September\\ to\\ 29\\ October\\ in\\ 2008"
+   ],
+   "article": "The Restaurant (British TV series) series 2"
+  },
+  {
+   "id": "q1797398381110-202",
+   "kind": "generated",
+   "q": "Where did Ostoja Spuž settle with his family after the first capture of Šabac?",
+   "must": [
+    "the\\ town\\ of\\ Šabac"
+   ],
+   "article": "Ostoja Spuž"
+  },
+  {
+   "id": "q1797398389315-204",
+   "kind": "generated",
+   "q": "When was the 1st New Zealand Special Air Service Regiment formed?",
+   "must": [
+    "7\\ July\\ 1955"
+   ],
+   "article": "New Zealand Special Air Service"
+  },
+  {
+   "id": "q1797398397234-205",
+   "kind": "generated",
+   "q": "What range of code points does the Basic Multilingual Plane Private Use Area cover?",
+   "must": [
+    "U\\+E000\\ –\\ U\\+F8FF"
+   ],
+   "article": "Private Use Areas"
+  },
+  {
+   "id": "q1797398402094-206",
+   "kind": "generated",
+   "q": "On what date was Britt Grant's service on the state supreme court terminated?",
+   "must": [
+    "August\\ 3,\\ 2018"
+   ],
+   "article": "Britt Grant"
+  },
+  {
+   "id": "q1797398405906-207",
+   "kind": "generated",
+   "q": "In which year did Philip José Farmer win a third Hugo award for Best Novel?",
+   "must": [
+    "1972"
+   ],
+   "article": "Philip José Farmer"
+  },
+  {
+   "id": "q1797398411422-208",
+   "kind": "generated",
+   "q": "How many kilometers does the Jhansi–Bandra Terminus Express cover?",
+   "must": [
+    "1318\\ kilometres"
+   ],
+   "article": "Jhansi–Bandra Terminus Express"
+  },
+  {
+   "id": "q1797398415831-209",
+   "kind": "generated",
+   "q": "In what year did Naphtali Hirsch Goslar publish Merome sadeh?",
+   "must": [
+    "1762"
+   ],
+   "article": "Naphtali Hirsch Goslar"
+  },
+  {
+   "id": "q1797398423444-210",
+   "kind": "generated",
+   "q": "What is the half-life of Butalbital?",
+   "must": [
+    "about\\ 35\\ hours"
+   ],
+   "article": "Butalbital/acetaminophen"
+  },
+  {
+   "id": "q1797398427695-211",
+   "kind": "generated",
+   "q": "When is the story of The Paper Will Be Blue set?",
+   "must": [
+    "22\\ and\\ 23\\ December\\ 1989"
+   ],
+   "article": "The Paper Will Be Blue"
+  },
+  {
+   "id": "q1797398431502-212",
+   "kind": "generated",
+   "q": "When did Malcolm John Smith pass away?",
+   "must": [
+    "19\\ August\\ 2006"
+   ],
+   "article": "Mal Smith"
+  },
+  {
+   "id": "q1797398434488-213",
+   "kind": "generated",
+   "q": "In what year did William J. Ecker graduate from the United States Coast Guard Academy?",
+   "must": [
+    "1960"
+   ],
+   "article": "William J. Ecker"
+  },
+  {
+   "id": "q1797398438092-214",
+   "kind": "generated",
+   "q": "In what year did Andy Summers graduate from California State University, Northridge?",
+   "must": [
+    "1972"
+   ],
+   "article": "Andy Summers"
+  },
+  {
+   "id": "q1797398445350-215",
+   "kind": "generated",
+   "q": "When did Sergei Yefimovich Zakharov receive the honorary title of Honored Art Worker of the Tadzhik Republic?",
+   "must": [
+    "In\\ 1951"
+   ],
+   "article": "Sergei Yefimovich Zakharov"
+  },
+  {
+   "id": "q1797398452718-216",
+   "kind": "generated",
+   "q": "Where does Alex currently live?",
+   "must": [
+    "Thiruvananthapuram"
+   ],
+   "article": "Alex Antony"
+  },
+  {
+   "id": "q1797398456136-217",
+   "kind": "generated",
+   "q": "When does crib talk usually end?",
+   "must": [
+    "by\\ about\\ two\\-and\\-a\\-half\\ years\\ of\\ age"
+   ],
+   "article": "Crib talk"
+  },
+  {
+   "id": "q1797398459332-218",
+   "kind": "generated",
+   "q": "What is the copyright symbol described as?",
+   "must": [
+    "a\\ circled\\ capital\\ letter\\ C"
+   ],
+   "article": "Copyright symbol"
+  },
+  {
+   "id": "q1797398462945-219",
+   "kind": "generated",
+   "q": "Where did Abu Bakker Qassim and others challenge their detention?",
+   "must": [
+    "Guantanamo\\ Bay\\ Naval\\ Base\\ in\\ Cuba"
+   ],
+   "article": "Qassim v. Bush"
+  },
+  {
+   "id": "q1797398467254-220",
+   "kind": "generated",
+   "q": "What is the name of the official students' e-Magazine of Anna University of Technology, Tiruchirappalli?",
+   "must": [
+    "AUTianz"
+   ],
+   "article": "Anna University Chennai – Regional Office, Tiruchirappalli"
+  },
+  {
+   "id": "q1797398474151-221",
+   "kind": "generated",
+   "q": "Where was Henry Anthony Politz born?",
+   "must": [
+    "Napoleonville,\\ Louisiana"
+   ],
+   "article": "Henry Anthony Politz"
+  },
+  {
+   "id": "q1797398476954-222",
+   "kind": "generated",
+   "q": "When did Jo Palmer leave 7 Tasmania?",
+   "must": [
+    "February\\ 2020"
+   ],
+   "article": "Jo Palmer"
+  },
+  {
+   "id": "q1797398480889-223",
+   "kind": "generated",
+   "q": "When was Arthur Fagan born?",
+   "must": [
+    "24\\ April\\ 1931"
+   ],
+   "article": "Arthur Fagan (cricketer)"
+  },
+  {
+   "id": "q1797398484787-224",
+   "kind": "generated",
+   "q": "What was Okeford Fitzpaine recorded as in the Domesday Book of 1086?",
+   "must": [
+    "Adford"
+   ],
+   "article": "Okeford Fitzpaine"
+  },
+  {
+   "id": "q1797398493257-225",
+   "kind": "generated",
+   "q": "Who performs many royal duties in Manitoba instead of the sovereign?",
+   "must": [
+    "lieutenant\\ governor\\ of\\ Manitoba"
+   ],
+   "article": "Monarchy in Manitoba"
+  },
+  {
+   "id": "q1797398496846-226",
+   "kind": "generated",
+   "q": "Which two Aboriginal groups were spoken of by early settlers in Labrador?",
+   "must": [
+    "Yugambeh\\ and\\ Kombumerri"
+   ],
+   "article": "Labrador, Queensland"
+  },
+  {
+   "id": "q1797398501860-227",
+   "kind": "generated",
+   "q": "On what date did the Daily Trust Newspaper report that Tarzoor hoped to re-contest for the seat?",
+   "must": [
+    "30\\ April\\ 2017"
+   ],
+   "article": "Terhemen Tarzoor"
+  },
+  {
+   "id": "q1797398512940-228",
+   "kind": "generated",
+   "q": "When did the Payments Council clash with the Government over plans to abolish cheques?",
+   "must": [
+    "2011"
+   ],
+   "article": "Payments Council"
+  },
+  {
+   "id": "q1797398517012-229",
+   "kind": "generated",
+   "q": "How many classical Islamic manuscripts are included in the manuscript department of the Zahiriyya Library?",
+   "must": [
+    "over\\ 13,000"
+   ],
+   "article": "Zahiriyya Library"
+  },
+  {
+   "id": "q1797398526198-230",
+   "kind": "generated",
+   "q": "What is a student teacher?",
+   "must": [
+    "college,\\ university,\\ or\\ graduate\\ student"
+   ],
+   "article": "Student teacher"
+  },
+  {
+   "id": "q1797398529131-231",
+   "kind": "generated",
+   "q": "When were documents for the tapu resmi standardized?",
+   "must": [
+    "in\\ the\\ 1840s"
+   ],
+   "article": "Tapu resmi"
+  },
+  {
+   "id": "q1797398538052-233",
+   "kind": "generated",
+   "q": "What price did Hershey sell his caramel company for in 1900?",
+   "must": [
+    "\\$1,000,000"
+   ],
+   "article": "The Hershey Company"
+  },
+  {
+   "id": "q1797398549145-234",
+   "kind": "generated",
+   "q": "When was Manhattan Square Park opened?",
+   "must": [
+    "opened\\ in\\ 1974"
+   ],
+   "article": "Manhattan Square Park"
+  },
+  {
+   "id": "q1797398553787-235",
+   "kind": "generated",
+   "q": "In which countries is Tomeurus gracilis native to?",
+   "must": [
+    "Brazil,\\ Surinam\\ and\\ Venezuela"
+   ],
+   "article": "Tomeurus"
+  },
+  {
+   "id": "q1797398558934-236",
+   "kind": "generated",
+   "q": "When was the 2026 Croatia Rally held?",
+   "must": [
+    "from\\ 9\\ to\\ 12\\ April\\ 2026"
+   ],
+   "article": "2026 Croatia Rally"
+  },
+  {
+   "id": "q1797398563060-237",
+   "kind": "generated",
+   "q": "When did Teunismolen cease working?",
+   "must": [
+    "in\\ 1981"
+   ],
+   "article": "Teunismolen, De Heurne"
+  },
+  {
+   "id": "q1797398566424-238",
+   "kind": "generated",
+   "q": "Who designed the Noyes Building?",
+   "must": [
+    "Richard\\ C\\.\\ Watkins"
+   ],
+   "article": "Noyes Building"
+  },
+  {
+   "id": "q1797398571467-239",
+   "kind": "generated",
+   "q": "What are some alternative transliterations for John Kaminiates?",
+   "must": [
+    "John\\ Kaminatos,\\ Ioannis\\ Kaminiatis"
+   ],
+   "article": "John Kaminiates"
+  },
+  {
+   "id": "q1797398576764-240",
+   "kind": "generated",
+   "q": "Where was Dmitry Shultz born?",
+   "must": [
+    "Nizhny\\ Novgorod"
+   ],
+   "article": "Dmitry Schultz"
+  },
+  {
+   "id": "q1797398581172-241",
+   "kind": "generated",
+   "q": "When was the statue of Hall of Famer Johnny Bench unveiled at the Reds Hall of Fame and Museum?",
+   "must": [
+    "September\\ 17,\\ 2011"
+   ],
+   "article": "Cincinnati Reds Hall of Fame and Museum"
+  },
+  {
+   "id": "q1797398585118-242",
+   "kind": "generated",
+   "q": "When was The Sky released as a single?",
+   "must": [
+    "September\\ 23,\\ 2022"
+   ],
+   "article": "The Sky (song)"
+  },
+  {
+   "id": "q1797398588463-243",
+   "kind": "generated",
+   "q": "What is Northside Independent School District?",
+   "must": [
+    "a\\ school\\ district"
+   ],
+   "article": "Northside Independent School District"
+  },
+  {
+   "id": "q1797398592090-244",
+   "kind": "generated",
+   "q": "What is an outdoor water-use restriction often called?",
+   "must": [
+    "watering\\ ban\\ or\\ hosepipe\\ ban"
+   ],
+   "article": "Outdoor water-use restriction"
+  },
+  {
+   "id": "q1797398596013-245",
+   "kind": "generated",
+   "q": "Which rancho was Pasinogna located on?",
+   "must": [
+    "Rancho\\ Santa\\ Ana\\ del\\ Chino"
+   ],
+   "article": "Pasinogna, California"
+  },
+  {
+   "id": "q1797398604917-246",
+   "kind": "generated",
+   "q": "Who is listed as a contemporary of Muhammad Shafi?",
+   "must": [
+    "Mahmud\\ Hasan\\ Deobandi"
+   ],
+   "article": "Muhammad Shafi"
+  },
+  {
+   "id": "q1797398612889-247",
+   "kind": "generated",
+   "q": "When was the Black Enterprise article about Ronald Goldsberry published?",
+   "must": [
+    "September\\ 1996"
+   ],
+   "article": "Ronald E. Goldsberry"
+  },
+  {
+   "id": "q1797398617006-248",
+   "kind": "generated",
+   "q": "When did Anne Meara pass away?",
+   "must": [
+    "May\\ 23,\\ 2015"
+   ],
+   "article": "Anne Meara"
+  },
+  {
+   "id": "q1797398628314-249",
+   "kind": "generated",
+   "q": "What does the Manchu phrase for booi aha literally mean?",
+   "must": [
+    "of\\ the\\ household"
+   ],
+   "article": "Booi Aha"
+  },
+  {
+   "id": "q1797398631933-250",
+   "kind": "generated",
+   "q": "What local delicacy is exported from Kenjakura?",
+   "must": [
+    "Giant\\ Jilipis"
+   ],
+   "article": "Kenjakura"
+  },
+  {
+   "id": "q1797398636511-251",
+   "kind": "generated",
+   "q": "What role did the Treasury assign to Mohamed Abul-Khair regarding al Qaeda's media committee?",
+   "must": [
+    "acts\\ for\\ al\\ Qaeda\\ in\\ a\\ leadership\\ role"
+   ],
+   "article": "Mohamed Abul-Khair"
+  },
+  {
+   "id": "q1797398639970-252",
+   "kind": "generated",
+   "q": "What manual did Mikha'il Sabbagh write on vernacular Arabic?",
+   "must": [
+    "a\\ manual\\ on\\ the\\ subject"
+   ],
+   "article": "Mikha'il Sabbagh"
+  },
+  {
+   "id": "q1797398644976-253",
+   "kind": "generated",
+   "q": "How many penalty minutes did Darcy Dallas earn during his time at Northern Michigan University?",
+   "must": [
+    "236\\ penalty\\ minutes"
+   ],
+   "article": "Darcy Dallas"
+  },
+  {
+   "id": "q1797398651592-254",
+   "kind": "generated",
+   "q": "Who dubbed Silvana Mangano's voice in Bitter Rice?",
+   "must": [
+    "Lydia\\ Simoneschi"
+   ],
+   "article": "Bitter Rice"
+  },
+  {
+   "id": "q1797398659927-256",
+   "kind": "generated",
+   "q": "Where was Julia Robinson born?",
+   "must": [
+    "St\\.\\ Louis,\\ Missouri"
+   ],
+   "article": "Julia Robinson"
+  },
+  {
+   "id": "q1797398663514-257",
+   "kind": "generated",
+   "q": "Who made his acting debut in Nawab Naarkali portraying Nagesh's brother?",
+   "must": [
+    "Kullamani"
+   ],
+   "article": "Nawab Naarkali"
+  },
+  {
+   "id": "q1797398667605-258",
+   "kind": "generated",
+   "q": "Where did the 1895 World Allround Speed Skating Championships take place?",
+   "must": [
+    "ice\\ rink\\ Mjøsen\\ in\\ Hamar,\\ Norway"
+   ],
+   "article": "1895 World Allround Speed Skating Championships"
+  },
+  {
+   "id": "q1797398670531-259",
+   "kind": "generated",
+   "q": "When was Nicol Anderson ordained?",
+   "must": [
+    "in\\ 1908"
+   ],
+   "article": "Nicol Anderson"
+  },
+  {
+   "id": "q1797398674690-260",
+   "kind": "generated",
+   "q": "What was the win-loss-tie record of the Providence Steam Roller in their previous season?",
+   "must": [
+    "5–7–1"
+   ],
+   "article": "1927 Providence Steam Roller season"
+  },
+  {
+   "id": "q1797398677237-261",
+   "kind": "generated",
+   "q": "Which team won the 1985–86 Irish League championship?",
+   "must": [
+    "Linfield"
+   ],
+   "article": "1985–86 Irish League"
+  },
+  {
+   "id": "q1797398680549-262",
+   "kind": "generated",
+   "q": "Which airport lies on the 49th parallel?",
+   "must": [
+    "Charles\\ de\\ Gaulle\\ Airport"
+   ],
+   "article": "49th parallel north"
+  },
+  {
+   "id": "q1797398694935-264",
+   "kind": "generated",
+   "q": "On what date was Syed Refaat Ahmed conferred an Honorary Fellowship for life by Wadham College?",
+   "must": [
+    "26\\ March\\ 2025"
+   ],
+   "article": "Syed Refaat Ahmed"
+  },
+  {
+   "id": "q1797398698793-265",
+   "kind": "generated",
+   "q": "Where was Kajaia's first European medal won?",
+   "must": [
+    "Kaspiysk,\\ Russia"
+   ],
+   "article": "Mikheil Kajaia"
+  },
+  {
+   "id": "q1797398703778-266",
+   "kind": "generated",
+   "q": "When did Anthony Jeselnik's fourth stand-up special Bones and All premiere on Netflix?",
+   "must": [
+    "November\\ 2024"
+   ],
+   "article": "Anthony Jeselnik"
+  },
+  {
+   "id": "q1797398710370-267",
+   "kind": "generated",
+   "q": "When was Marry My Dead Body officially released in Taiwan?",
+   "must": [
+    "10\\ February\\ 2023"
+   ],
+   "article": "Marry My Dead Body"
+  },
+  {
+   "id": "q1797398713956-268",
+   "kind": "generated",
+   "q": "What was the overall record of the 1941 Southwestern Louisiana Bulldogs football team?",
+   "must": [
+    "6–2–1"
+   ],
+   "article": "1941 Southwestern Louisiana Bulldogs football team"
+  },
+  {
+   "id": "q1797398717685-269",
+   "kind": "generated",
+   "q": "When was Richard O'Dwyer born?",
+   "must": [
+    "5\\ May\\ 1988"
+   ],
+   "article": "Richard O'Dwyer"
+  },
+  {
+   "id": "q1797398721416-270",
+   "kind": "generated",
+   "q": "Which regional council has jurisdiction over Telem?",
+   "must": [
+    "Har\\ Hevron\\ Regional\\ Council"
+   ],
+   "article": "Telem (Israeli settlement)"
+  },
+  {
+   "id": "q1797398726518-271",
+   "kind": "generated",
+   "q": "Where is the Hejaz Mountains located?",
+   "must": [
+    "western\\ Saudi\\ Arabia"
+   ],
+   "article": "Hejaz Mountains"
+  },
+  {
+   "id": "q1797398737118-272",
+   "kind": "generated",
+   "q": "When was Le Renouveau first published?",
+   "must": [
+    "20\\ March\\ 1988"
+   ],
+   "article": "Le Renouveau"
+  },
+  {
+   "id": "q1797398740730-273",
+   "kind": "generated",
+   "q": "Where is CAF – Development Bank of Latin America and the Caribbean based?",
+   "must": [
+    "Caracas"
+   ],
+   "article": "CAF – Development Bank of Latin America and the Caribbean"
+  },
+  {
+   "id": "q1797398749850-274",
+   "kind": "generated",
+   "q": "In which city is The Perfect Circle set?",
+   "must": [
+    "Sarajevo"
+   ],
+   "article": "The Perfect Circle"
+  },
+  {
+   "id": "q1797398753692-275",
+   "kind": "generated",
+   "q": "What is the length of the Saint-Louis–Huningue railway line?",
+   "must": [
+    "3\\ km\\ long"
+   ],
+   "article": "Saint-Louis–Huningue railway"
+  },
+  {
+   "id": "q1797398757827-276",
+   "kind": "generated",
+   "q": "Who was the township of Cramahe named after?",
+   "must": [
+    "Hector\\ Theophilus\\ de\\ Cramahé"
+   ],
+   "article": "Cramahe, Ontario"
+  },
+  {
+   "id": "q1797398762251-277",
+   "kind": "generated",
+   "q": "When was The Dallas Morning News founded?",
+   "must": [
+    "October\\ 1,\\ 1885"
+   ],
+   "article": "The Dallas Morning News"
+  },
+  {
+   "id": "q1797398766005-278",
+   "kind": "generated",
+   "q": "When did Berliner FC Alemannia 1890 return to their original name?",
+   "must": [
+    "2013"
+   ],
+   "article": "Berliner FC Alemannia 1890"
+  },
+  {
+   "id": "q1797398770050-279",
+   "kind": "generated",
+   "q": "When did Xinjia Qiao Station start service?",
+   "must": [
+    "December\\ 28,\\ 2013"
+   ],
+   "article": "Xinjia Qiao station"
+  },
+  {
+   "id": "q1797398774146-280",
+   "kind": "generated",
+   "q": "In what year did the New Zealand pound return to parity with sterling?",
+   "must": [
+    "1948"
+   ],
+   "article": "New Zealand pound"
+  },
+  {
+   "id": "q1797398779185-281",
+   "kind": "generated",
+   "q": "When was Robyn's album first released?",
+   "must": [
+    "in\\ 2005"
+   ],
+   "article": "Robyn (album)"
+  },
+  {
+   "id": "q1797398793665-282",
+   "kind": "generated",
+   "q": "What is the approximate wingspan of Stenoma horocyma?",
+   "must": [
+    "about\\ 10\\ mm"
+   ],
+   "article": "Stenoma horocyma"
+  },
+  {
+   "id": "q1797398798349-283",
+   "kind": "generated",
+   "q": "How many times had Wrestling Dontaku occurred by 2019?",
+   "must": [
+    "sixteenth\\ event"
+   ],
+   "article": "Wrestling Dontaku 2019"
+  },
+  {
+   "id": "q1797398802355-284",
+   "kind": "generated",
+   "q": "Who founded the Vemac Car Company?",
+   "must": [
+    "Osamu\\ Hatakawa\\ and\\ Masao\\ Ono"
+   ],
+   "article": "Vemac Car Company"
+  },
+  {
+   "id": "q1797398813076-285",
+   "kind": "generated",
+   "q": "When was Bongo Joe's compilation album '2015–2025 Les Disques Bongo Joe: 10 Years of Sonic Explorations' released?",
+   "must": [
+    "In\\ 2025"
+   ],
+   "article": "Bongo Joe Records"
+  },
+  {
+   "id": "q1797398817901-286",
+   "kind": "generated",
+   "q": "Which three of the five dynasties did the Shatuo found during the Five Dynasties and Ten Kingdoms period?",
+   "must": [
+    "Later\\ Tang,\\ Later\\ Jin,\\ and\\ Later\\ Han"
+   ],
+   "article": "Shatuo"
+  },
+  {
+   "id": "q1797398837330-287",
+   "kind": "generated",
+   "q": "What is another term for home advantage?",
+   "must": [
+    "home\\ ground"
+   ],
+   "article": "Home advantage"
+  },
+  {
+   "id": "q1797398856011-288",
+   "kind": "generated",
+   "q": "When was Service Union United founded?",
+   "must": [
+    "in\\ 2000"
+   ],
+   "article": "Service Union United"
+  },
+  {
+   "id": "q1797398859503-289",
+   "kind": "generated",
+   "q": "Which city hosts Morocco's embassy in Bangladesh?",
+   "must": [
+    "Dhaka"
+   ],
+   "article": "Bangladesh–Morocco relations"
+  },
+  {
+   "id": "q1797398864253-290",
+   "kind": "generated",
+   "q": "What rating did okayplayer.com give Mambo Sauce's debut album?",
+   "must": [
+    "93\\ out\\ of\\ 100"
+   ],
+   "article": "Mambo Sauce (band)"
+  },
+  {
+   "id": "q1797398875178-291",
+   "kind": "generated",
+   "q": "Who called up José Joaquín Esquivel for the under-22 team at the 2019 Toulon Tournament?",
+   "must": [
+    "Jaime\\ Lozano"
+   ],
+   "article": "José Joaquín Esquivel"
+  },
+  {
+   "id": "q1797398879047-292",
+   "kind": "generated",
+   "q": "On what date were Twins formed?",
+   "must": [
+    "18\\ May\\ 2001"
+   ],
+   "article": "Twins (group)"
+  },
+  {
+   "id": "q1797398883002-293",
+   "kind": "generated",
+   "q": "When did a wildcat strike close the North American Aviation factory in Inglewood?",
+   "must": [
+    "June\\ 4"
+   ],
+   "article": "Inglewood, California"
+  },
+  {
+   "id": "q1797398885662-294",
+   "kind": "generated",
+   "q": "When was Jimmy Panetta born?",
+   "must": [
+    "October\\ 1,\\ 1969"
+   ],
+   "article": "Jimmy Panetta"
+  },
+  {
+   "id": "q1797398889466-295",
+   "kind": "generated",
+   "q": "What was the population of Hallock Township, Peoria County, Illinois as of the 2010 census?",
+   "must": [
+    "1,600"
+   ],
+   "article": "Hallock Township, Peoria County, Illinois"
+  },
+  {
+   "id": "q1797398892197-296",
+   "kind": "generated",
+   "q": "When did Violet Cynthia Reed Nolan die?",
+   "must": [
+    "1976"
+   ],
+   "article": "Cynthia Reed Nolan"
+  },
+  {
+   "id": "q1797398896119-297",
+   "kind": "generated",
+   "q": "In what year was Betty McCollum first elected to the Minnesota House of Representatives?",
+   "must": [
+    "1992"
+   ],
+   "article": "Betty McCollum"
+  },
+  {
+   "id": "q1797398900895-298",
+   "kind": "generated",
+   "q": "On what date was USS LST-347 laid down?",
+   "must": [
+    "10\\ November\\ 1942"
+   ],
+   "article": "USS LST-347"
+  },
+  {
+   "id": "q1797398904279-299",
+   "kind": "generated",
+   "q": "When was Nahum Meïr Schaikewitz born?",
+   "must": [
+    "December\\ 18,\\ 1849"
+   ],
+   "article": "Nahum Meir Schaikewitz"
+  },
+  {
+   "id": "q1797398908390-300",
+   "kind": "generated",
+   "q": "When did Victoria Park station (Toronto) open?",
+   "must": [
+    "Upon\\ opening\\ in\\ 1968"
+   ],
+   "article": "Victoria Park station (Toronto)"
+  },
+  {
+   "id": "q1797398912073-301",
+   "kind": "generated",
+   "q": "When did Julia Whitworth become rector of Trinity Church, Indianapolis?",
+   "must": [
+    "2016"
+   ],
+   "article": "Julia Whitworth"
+  },
+  {
+   "id": "q1797398915407-302",
+   "kind": "generated",
+   "q": "When was William Gibson's novel Spook Country published?",
+   "must": [
+    "2007"
+   ],
+   "article": "Spook Country"
+  },
+  {
+   "id": "q1797398918449-303",
+   "kind": "generated",
+   "q": "Where did Seth Winston die?",
+   "must": [
+    "Woodland\\ Hills"
+   ],
+   "article": "Seth Winston"
+  },
+  {
+   "id": "q1797398921967-304",
+   "kind": "generated",
+   "q": "When was Puerto Rico Highway 806 given its current numerical designation?",
+   "must": [
+    "1953"
+   ],
+   "article": "Puerto Rico Highway 806"
+  },
+  {
+   "id": "q1797398925502-305",
+   "kind": "generated",
+   "q": "When was Eastman Cottage built?",
+   "must": [
+    "about\\ 1870"
+   ],
+   "article": "Eastman Cottage"
+  },
+  {
+   "id": "q1797398927880-306",
+   "kind": "generated",
+   "q": "How many inhabitants does Slavkovice have?",
+   "must": [
+    "about\\ 400"
+   ],
+   "article": "Slavkovice"
+  },
+  {
+   "id": "q1797398931254-307",
+   "kind": "generated",
+   "q": "When was Martin Toporek born?",
+   "must": [
+    "15\\ February\\ 1961"
+   ],
+   "article": "Martin Toporek"
+  },
+  {
+   "id": "q1797398935301-308",
+   "kind": "generated",
+   "q": "Where did Vettri Vizhaa frequently visit as a regular?",
+   "must": [
+    "Connemara\\ Hotel"
+   ],
+   "article": "Vettri Vizhaa"
+  },
+  {
+   "id": "q1797398944485-310",
+   "kind": "generated",
+   "q": "When was the biographical register for Nathaniel White Harper archived?",
+   "must": [
+    "16\\ November\\ 2023"
+   ],
+   "article": "Nat Harper"
+  },
+  {
+   "id": "q1797398947419-311",
+   "kind": "generated",
+   "q": "What is Polidocanol formed by?",
+   "must": [
+    "ethoxylation\\ of\\ dodecanol"
+   ],
+   "article": "Polidocanol"
+  },
+  {
+   "id": "q1797398957988-312",
+   "kind": "generated",
+   "q": "How many Super Rotor AC.4 Andorinha autogyros were built?",
+   "must": [
+    "314"
+   ],
+   "article": "Super Rotor Andorinha"
+  },
+  {
+   "id": "q1797398963451-313",
+   "kind": "generated",
+   "q": "When did Bernard Granville start his career as a minstrel show performer with Al G. Field?",
+   "must": [
+    "in\\ 1906"
+   ],
+   "article": "Bernard Granville"
+  },
+  {
+   "id": "q1797398968117-314",
+   "kind": "generated",
+   "q": "Who designed the E. V. Haughwout Building?",
+   "must": [
+    "John\\ P\\.\\ Gaynor"
+   ],
+   "article": "E. V. Haughwout Building"
+  },
+  {
+   "id": "q1797398974460-315",
+   "kind": "generated",
+   "q": "In what year did Tomteberget join Lillestrøm SK?",
+   "must": [
+    "1978"
+   ],
+   "article": "Øivind Tomteberget"
+  },
+  {
+   "id": "q1797398994831-316",
+   "kind": "generated",
+   "q": "When did Ousmane Issoufi Maïga serve as Prime Minister of Mali?",
+   "must": [
+    "from\\ 2004\\ to\\ 2007"
+   ],
+   "article": "Ousmane Issoufi Maïga"
+  },
+  {
+   "id": "q1797398999147-317",
+   "kind": "generated",
+   "q": "When did fewer people become homeless in Japan?",
+   "must": [
+    "in\\ the\\ 1960s"
+   ],
+   "article": "Homelessness in Japan"
+  },
+  {
+   "id": "q1797399014604-318",
+   "kind": "generated",
+   "q": "When did the Korean enclave of Sinhanch'on exist?",
+   "must": [
+    "between\\ 1911\\ and\\ 1937"
+   ],
+   "article": "Sinhanch'on"
+  },
+  {
+   "id": "q1797399018364-319",
+   "kind": "generated",
+   "q": "In which city was Jane Frances de Chantal buried?",
+   "must": [
+    "Annecy\\ convent"
+   ],
+   "article": "Jane Frances de Chantal"
+  },
+  {
+   "id": "q1797399025617-320",
+   "kind": "generated",
+   "q": "When was Rafik Haj Yahia born?",
+   "must": [
+    "3\\ September\\ 1949"
+   ],
+   "article": "Rafik Haj Yahia"
+  },
+  {
+   "id": "q1797399030361-321",
+   "kind": "generated",
+   "q": "When did the European Consortium for Political Research comprise eight members?",
+   "must": [
+    "1970"
+   ],
+   "article": "European Consortium for Political Research"
+  },
+  {
+   "id": "q1797399034729-322",
+   "kind": "generated",
+   "q": "How many villages are there in the commune of Greci, Mehedinți?",
+   "must": [
+    "six"
+   ],
+   "article": "Greci, Mehedinți"
+  },
+  {
+   "id": "q1797399040342-323",
+   "kind": "generated",
+   "q": "When were official and direct diplomatic relations established between Austria and Saudi Arabia?",
+   "must": [
+    "10\\ September\\ 1957"
+   ],
+   "article": "Austria–Saudi Arabia relations"
+  },
+  {
+   "id": "q1797399050128-324",
+   "kind": "generated",
+   "q": "What name was given to the second tier of the Qatar Stars League starting October 6, 2013?",
+   "must": [
+    "the\\ QatarGas\\ League"
+   ],
+   "article": "2013–14 Qatar Stars League"
+  },
+  {
+   "id": "q1797399053167-325",
+   "kind": "generated",
+   "q": "How many wins did Al Spalding achieve in 1875?",
+   "must": [
+    "54"
+   ],
+   "article": "1875 in baseball"
+  },
+  {
+   "id": "q1797399057013-326",
+   "kind": "generated",
+   "q": "In which year did Martin Matte win the Félix Award for Best Comedy Album?",
+   "must": [
+    "2010"
+   ],
+   "article": "Martin Matte"
+  },
+  {
+   "id": "q1797399064511-327",
+   "kind": "generated",
+   "q": "When was Karlheinz Steinmüller born?",
+   "must": [
+    "4\\ November\\ 1950"
+   ],
+   "article": "Karlheinz Steinmüller"
+  },
+  {
+   "id": "q1797399068119-328",
+   "kind": "generated",
+   "q": "Since when has Bistrica ob Sotli been an independent municipality?",
+   "must": [
+    "1999"
+   ],
+   "article": "Municipality of Bistrica ob Sotli"
+  },
+  {
+   "id": "q1797399072110-329",
+   "kind": "generated",
+   "q": "When did the tensions for the 2014–2015 India–Pakistan border skirmishes begin?",
+   "must": [
+    "mid\\-July\\ 2014"
+   ],
+   "article": "2014–2015 India–Pakistan border skirmishes"
+  },
+  {
+   "id": "q1797399075163-330",
+   "kind": "generated",
+   "q": "When was the contract for Dekanawida awarded?",
+   "must": [
+    "5\\ June\\ 1973"
+   ],
+   "article": "Dekanawida (YTB-831)"
+  },
+  {
+   "id": "q1797399079374-331",
+   "kind": "generated",
+   "q": "How many people lived in Qarab-e Olya according to the 2006 census?",
+   "must": [
+    "125"
+   ],
+   "article": "Qarab-e Olya"
+  },
+  {
+   "id": "q1797399082669-332",
+   "kind": "generated",
+   "q": "What is the capacity of AS Bordj Ghédir's home stadium?",
+   "must": [
+    "5,000\\ spectators"
+   ],
+   "article": "AS Bordj Ghédir"
+  },
+  {
+   "id": "q1797399093731-334",
+   "kind": "generated",
+   "q": "How many volumes are in the Rubble series?",
+   "must": [
+    "20\\-volume"
+   ],
+   "article": "Rubble series"
+  },
+  {
+   "id": "q1797399101006-335",
+   "kind": "generated",
+   "q": "Where was Wayback Burgers created?",
+   "must": [
+    "Newark,\\ Delaware"
+   ],
+   "article": "Wayback Burgers"
+  },
+  {
+   "id": "q1797399104290-336",
+   "kind": "generated",
+   "q": "What is described as the contact call of the Blue-breasted fairywren?",
+   "must": [
+    "soft\\ short\\ reed\\-like\\ trill"
+   ],
+   "article": "Blue-breasted fairywren"
+  },
+  {
+   "id": "q1797399111715-337",
+   "kind": "generated",
+   "q": "Who bought Hassagers Kollegium after Råben Levetzau?",
+   "must": [
+    "Søren\\ Wedege"
+   ],
+   "article": "Hassagers Kollegium"
+  },
+  {
+   "id": "q1797399115840-338",
+   "kind": "generated",
+   "q": "How many Hong Kong First Division titles did Kitchee SC win between 1947 and 1964?",
+   "must": [
+    "three"
+   ],
+   "article": "Kitchee SC"
+  },
+  {
+   "id": "q1797399118442-339",
+   "kind": "generated",
+   "q": "What is Telstra Group Limited?",
+   "must": [
+    "an\\ Australian\\ telecommunications\\ company"
+   ],
+   "article": "Telstra"
+  },
+  {
+   "id": "q1797399122166-340",
+   "kind": "generated",
+   "q": "Where are Tilapia mainly native to?",
+   "must": [
+    "Africa\\ and\\ the\\ Middle\\ East"
+   ],
+   "article": "Tilapia"
+  },
+  {
+   "id": "q1797399125414-341",
+   "kind": "generated",
+   "q": "According to the 2011 census, what is the population of Keturvalakiai?",
+   "must": [
+    "113\\ people"
+   ],
+   "article": "Keturvalakiai"
+  },
+  {
+   "id": "q1797399132594-342",
+   "kind": "generated",
+   "q": "What are the elevations where Encephalartos cycadifolius is found?",
+   "must": [
+    "1,200\\ to\\ 1,800\\ meters"
+   ],
+   "article": "Encephalartos cycadifolius"
+  },
+  {
+   "id": "q1797399136573-343",
+   "kind": "generated",
+   "q": "In what year did Juanita Wilson's short film The Door receive an Academy Award nomination?",
+   "must": [
+    "2010"
+   ],
+   "article": "Juanita Wilson"
+  },
+  {
+   "id": "q1797399140316-344",
+   "kind": "generated",
+   "q": "When did Lake Mineral Wells State Park & Trailway open?",
+   "must": [
+    "in\\ 1981"
+   ],
+   "article": "Lake Mineral Wells State Park & Trailway"
+  },
+  {
+   "id": "q1797399143832-345",
+   "kind": "generated",
+   "q": "Who was Gavriil Popov's teacher at the Leningrad Conservatory?",
+   "must": [
+    "Leonid\\ Vladimirovich\\ Nikolayev"
+   ],
+   "article": "Gavriil Popov (composer)"
+  },
+  {
+   "id": "q1797399146183-346",
+   "kind": "generated",
+   "q": "What is the dominant form of human migration globally?",
+   "must": [
+    "internal\\ migration"
+   ],
+   "article": "Human migration"
+  },
+  {
+   "id": "q1797399153292-347",
+   "kind": "generated",
+   "q": "On what date did Luisa Carvajal y Mendoza die?",
+   "must": [
+    "January\\ 2,\\ 1614"
+   ],
+   "article": "Luisa Carvajal y Mendoza"
+  },
+  {
+   "id": "q1797399159327-348",
+   "kind": "generated",
+   "q": "When was the article about Huayqueriana retrieved?",
+   "must": [
+    "2018\\-10\\-01"
+   ],
+   "article": "Huayqueriana"
+  },
+  {
+   "id": "q1797399162772-349",
+   "kind": "generated",
+   "q": "When was Clara Hampson Ueland born?",
+   "must": [
+    "October\\ 10,\\ 1860"
+   ],
+   "article": "Clara Ueland"
+  },
+  {
+   "id": "q1797399165362-350",
+   "kind": "generated",
+   "q": "Where is Snow Creek Glacier located?",
+   "must": [
+    "Little\\ Annapurna\\ in\\ the\\ Stuart\\ Range"
+   ],
+   "article": "Snow Creek Glacier"
+  },
+  {
+   "id": "q1797399168639-351",
+   "kind": "generated",
+   "q": "Which club holds the record for the most consecutive titles in LNH Division 1?",
+   "must": [
+    "Paris\\ Saint\\-Germain"
+   ],
+   "article": "LNH Division 1"
+  },
+  {
+   "id": "q1797399172353-352",
+   "kind": "generated",
+   "q": "What is the population of the Tunuyán Department?",
+   "must": [
+    "about\\ 42,000\\ inhabitants"
+   ],
+   "article": "Tunuyán Department"
+  },
+  {
+   "id": "q1797399175259-353",
+   "kind": "generated",
+   "q": "In which city is the episcopal see of the Diocese of Moulins located?",
+   "must": [
+    "in\\ the\\ city\\ of\\ Moulins"
+   ],
+   "article": "Diocese of Moulins"
+  },
+  {
+   "id": "q1797399178798-354",
+   "kind": "generated",
+   "q": "When did Eisenach cease to be a Wettin residence?",
+   "must": [
+    "1406"
+   ],
+   "article": "Eisenach"
+  },
+  {
+   "id": "q1797399180926-355",
+   "kind": "generated",
+   "q": "Where was Janet Reno born?",
+   "must": [
+    "Miami,\\ Florida"
+   ],
+   "article": "Janet Reno"
+  },
+  {
+   "id": "q1797399184956-356",
+   "kind": "generated",
+   "q": "How many strikeouts did Hobie Harris record in his 2017 season?",
+   "must": [
+    "65"
+   ],
+   "article": "Hobie Harris"
+  },
+  {
+   "id": "q1797399187387-357",
+   "kind": "generated",
+   "q": "In what year did Pierre Lalonde release his first single?",
+   "must": [
+    "1963"
+   ],
+   "article": "Pierre Lalonde"
+  },
+  {
+   "id": "q1797399193755-358",
+   "kind": "generated",
+   "q": "When did K17IV adopt the KWVT-LP calls?",
+   "must": [
+    "November\\ 2007"
+   ],
+   "article": "KWVT-LD"
+  },
+  {
+   "id": "q1797399196980-359",
+   "kind": "generated",
+   "q": "In what year did Hind Al-Eryani's marriage end due to abuse?",
+   "must": [
+    "in\\ 2005"
+   ],
+   "article": "Hind Al-Eryani"
+  },
+  {
+   "id": "q1797399200861-360",
+   "kind": "generated",
+   "q": "Where does Hannes F. Wagner serve as Full Professor of Finance?",
+   "must": [
+    "Bocconi\\ University\\ in\\ Milan"
+   ],
+   "article": "Hannes F. Wagner"
+  },
+  {
+   "id": "q1797399203243-361",
+   "kind": "generated",
+   "q": "When did World Expo Museum Station open?",
+   "must": [
+    "19\\ December\\ 2015"
+   ],
+   "article": "World Expo Museum station"
+  },
+  {
+   "id": "q1797399206128-362",
+   "kind": "generated",
+   "q": "What is the combined apparent visual magnitude of Alpha Caeli?",
+   "must": [
+    "4\\.45"
+   ],
+   "article": "Alpha Caeli"
+  },
+  {
+   "id": "q1797399209213-363",
+   "kind": "generated",
+   "q": "What is the length of Râul Mare (Cugir)?",
+   "must": [
+    "48\\ km\\ \\(30\\ mi\\)"
+   ],
+   "article": "Râul Mare (Cugir)"
+  },
+  {
+   "id": "q1797399211878-364",
+   "kind": "generated",
+   "q": "When was Mohammed Gassid born?",
+   "must": [
+    "10\\ December\\ 1986"
+   ],
+   "article": "Mohammed Gassid"
+  },
+  {
+   "id": "q1797399214294-365",
+   "kind": "generated",
+   "q": "How many caps did Gary Caldwell earn for Scotland?",
+   "must": [
+    "over\\ 50\\ caps"
+   ],
+   "article": "Gary Caldwell"
+  },
+  {
+   "id": "q1797399223728-366",
+   "kind": "generated",
+   "q": "How many battalions did the Grenadier Guards return to following the Armistice with Germany in November 1918?",
+   "must": [
+    "three\\ battalions"
+   ],
+   "article": "Grenadier Guards"
+  },
+  {
+   "id": "q1797399225898-367",
+   "kind": "generated",
+   "q": "How many students does Barishal Engineering College enroll per year?",
+   "must": [
+    "120\\ students"
+   ],
+   "article": "Barishal Engineering College"
+  },
+  {
+   "id": "q1797399232702-368",
+   "kind": "generated",
+   "q": "In which Mexican borough is Colegio Hebreo Maguen David located?",
+   "must": [
+    "Cuajimalpa"
+   ],
+   "article": "Colegio Hebreo Maguen David"
+  },
+  {
+   "id": "q1797399236243-369",
+   "kind": "generated",
+   "q": "When was Samson Lane Faison born?",
+   "must": [
+    "November\\ 29,\\ 1860"
+   ],
+   "article": "Samson L. Faison"
+  },
+  {
+   "id": "q1797399249568-370",
+   "kind": "generated",
+   "q": "Which reservoir do Bryant Creek and Owl Creek empty into after precipitation runoff from Mount Turner?",
+   "must": [
+    "Spray\\ Lakes\\ Reservoir"
+   ],
+   "article": "Mount Turner (Alberta)"
+  },
+  {
+   "id": "q1797399252880-371",
+   "kind": "generated",
+   "q": "In which year was the Journal of Vertebrate Paleontology established?",
+   "must": [
+    "1980"
+   ],
+   "article": "Journal of Vertebrate Paleontology"
+  },
+  {
+   "id": "q1797399255601-372",
+   "kind": "generated",
+   "q": "Which Neotropical genus is it proposed should be merged into Pachymenes?",
+   "must": [
+    "Santamenes"
+   ],
+   "article": "Pachymenes"
+  },
+  {
+   "id": "q1797399265576-373",
+   "kind": "generated",
+   "q": "How far is Tarahiki Island located east of Waiheke Island?",
+   "must": [
+    "about\\ 3\\ km"
+   ],
+   "article": "Tarahiki Island"
+  },
+  {
+   "id": "q1797399272594-374",
+   "kind": "generated",
+   "q": "When was Jarvis White born?",
+   "must": [
+    "April\\ 21,\\ 1833"
+   ],
+   "article": "Jarvis White"
+  },
+  {
+   "id": "q1797399286934-375",
+   "kind": "generated",
+   "q": "Which J.League division was featured in the Japanese version of Virtual Soccer?",
+   "must": [
+    "J\\.League\\ Division\\ 1"
+   ],
+   "article": "Virtual Soccer"
+  },
+  {
+   "id": "q1797399291769-376",
+   "kind": "generated",
+   "q": "Who currently owns Casino M8trix since 2024?",
+   "must": [
+    "Garden\\ City,\\ Inc"
+   ],
+   "article": "Casino M8trix"
+  },
+  {
+   "id": "q1797399297803-377",
+   "kind": "generated",
+   "q": "When did Joseph Rothrock serve as the first president of the Pennsylvania Forestry Association?",
+   "must": [
+    "1886"
+   ],
+   "article": "Joseph Rothrock"
+  },
+  {
+   "id": "q1797399303565-378",
+   "kind": "generated",
+   "q": "What is Ton Meijer's profession?",
+   "must": [
+    "Dutch\\ property\\ developer"
+   ],
+   "article": "Ton Meijer"
+  },
+  {
+   "id": "q1797399306839-379",
+   "kind": "generated",
+   "q": "How many wildlands are recognized by the Wilderness Society as 'Mountain Treasures' within the Walker Mountain Cluster?",
+   "must": [
+    "five"
+   ],
+   "article": "Walker Mountain Cluster"
+  },
+  {
+   "id": "q1797399310003-380",
+   "kind": "generated",
+   "q": "When was Moses Basena born?",
+   "must": [
+    "25\\ November\\ 1967"
+   ],
+   "article": "Basena Moses"
+  },
+  {
+   "id": "q1797399313457-381",
+   "kind": "generated",
+   "q": "What is a collar-and-elbow position generally considered to be?",
+   "must": [
+    "generally\\ a\\ neutral\\ position"
+   ],
+   "article": "Collar-and-elbow position"
+  },
+  {
+   "id": "q1797399320247-382",
+   "kind": "generated",
+   "q": "In which year did William Artis win the Military Cross?",
+   "must": [
+    "1918"
+   ],
+   "article": "William Artis (sport shooter)"
+  },
+  {
+   "id": "q1797399323824-383",
+   "kind": "generated",
+   "q": "When did L. Kijungluba Ao receive the Padma Shri Award?",
+   "must": [
+    "in\\ 1976"
+   ],
+   "article": "L. Kijungluba Ao"
+  },
+  {
+   "id": "q1797399327859-384",
+   "kind": "generated",
+   "q": "What was Dutch Gold's market share in the Irish canned beer market as of 2007?",
+   "must": [
+    "between\\ 11%\\ and\\ 14%"
+   ],
+   "article": "Dutch Gold"
+  },
+  {
+   "id": "q1797399330128-385",
+   "kind": "generated",
+   "q": "Where was Emil Stern born?",
+   "must": [
+    "Paris"
+   ],
+   "article": "Emil Stern"
+  },
+  {
+   "id": "q1797399333075-386",
+   "kind": "generated",
+   "q": "When did Roberto Fontanarrosa die?",
+   "must": [
+    "July\\ 19,\\ 2007"
+   ],
+   "article": "Roberto Fontanarrosa"
+  },
+  {
+   "id": "q1797399337208-387",
+   "kind": "generated",
+   "q": "Which magazine referred to Quo Vadis as one of \"Les Six\" in 1972?",
+   "must": [
+    "W\\ magazine"
+   ],
+   "article": "Quo Vadis (New York restaurant)"
+  },
+  {
+   "id": "q1797399340367-388",
+   "kind": "generated",
+   "q": "Who formally described the streak-breasted treehunter?",
+   "must": [
+    "George\\ Newbold\\ Lawrence"
+   ],
+   "article": "Streak-breasted treehunter"
+  },
+  {
+   "id": "q1797399348346-389",
+   "kind": "generated",
+   "q": "When did Ella Fitzgerald and Al Feldman release their version of A-Tisket, A-Tasket?",
+   "must": [
+    "1938"
+   ],
+   "article": "A-Tisket, A-Tasket"
+  },
+  {
+   "id": "q1797399352243-390",
+   "kind": "generated",
+   "q": "What number of viewers watched an April 2015 edition of Victoria Derbyshire?",
+   "must": [
+    "39,000"
+   ],
+   "article": "Victoria Derbyshire (TV programme)"
+  },
+  {
+   "id": "q1797399361436-391",
+   "kind": "generated",
+   "q": "What was Benton Township's population as of the 2020 census?",
+   "must": [
+    "3,200"
+   ],
+   "article": "Benton Township, Elkhart County, Indiana"
+  },
+  {
+   "id": "q1797399968813-392",
+   "kind": "generated",
+   "q": "Who described Spilosoma latipennis and in what year?",
+   "must": [
+    "Richard\\ Harper\\ Stretch\\ in\\ 1872"
+   ],
+   "article": "Spilosoma latipennis"
+  },
+  {
+   "id": "q1797399972755-393",
+   "kind": "generated",
+   "q": "In what year did Fereydoun Tonekaboni flee the country?",
+   "must": [
+    "1983"
+   ],
+   "article": "Fereydoun Tonekaboni"
+  },
+  {
+   "id": "q1797399976716-394",
+   "kind": "generated",
+   "q": "When was the New Zealand Sevens tournament moved to Hamilton?",
+   "must": [
+    "2018"
+   ],
+   "article": "New Zealand Sevens (tournament)"
+  },
+  {
+   "id": "q1797399982507-395",
+   "kind": "generated",
+   "q": "Where was Wok with Yan first produced?",
+   "must": [
+    "Vancouver,\\ British\\ Columbia"
+   ],
+   "article": "Wok with Yan"
+  },
+  {
+   "id": "q1797399990002-396",
+   "kind": "generated",
+   "q": "How many barbels does Brotula multibarbata have?",
+   "must": [
+    "a\\ series\\ of\\ short\\ barbels"
+   ],
+   "article": "Brotula multibarbata"
+  },
+  {
+   "id": "q1797399993839-397",
+   "kind": "generated",
+   "q": "When was the source for Alaska's at-large congressional district election statistics archived?",
+   "must": [
+    "July\\ 30,\\ 2008"
+   ],
+   "article": "Alaska's at-large congressional district"
+  },
+  {
+   "id": "q1797399999056-398",
+   "kind": "generated",
+   "q": "In what year was the northern shoveler first formally described by Carl Linnaeus?",
+   "must": [
+    "1758"
+   ],
+   "article": "Northern shoveler"
+  },
+  {
+   "id": "q1797400008384-399",
+   "kind": "generated",
+   "q": "When was the 2011 WAFF Women's Championship tournament held?",
+   "must": [
+    "3\\ to\\ 12\\ October\\ 2011"
+   ],
+   "article": "2011 WAFF Women's Championship"
+  },
+  {
+   "id": "q1797400023220-400",
+   "kind": "generated",
+   "q": "In which year did Gordon Wright return to the University of Oregon as History Department Chair?",
+   "must": [
+    "1947"
+   ],
+   "article": "Gordon Wright (historian)"
+  },
+  {
+   "id": "q1797400027911-401",
+   "kind": "generated",
+   "q": "Where did the 2001 MAC men's basketball tournament take place?",
+   "must": [
+    "Gund\\ Arena\\ in\\ Cleveland"
+   ],
+   "article": "2001 MAC men's basketball tournament"
+  },
+  {
+   "id": "q1797400058047-403",
+   "kind": "generated",
+   "q": "When was The Rock stadium built?",
+   "must": [
+    "in\\ 2000"
+   ],
+   "article": "The Rock, Dumbarton"
+  },
+  {
+   "id": "q1797400068127-405",
+   "kind": "generated",
+   "q": "When was Lake Gregory stocked with trout?",
+   "must": [
+    "In\\ 1881"
+   ],
+   "article": "Lake Gregory (Nuwara Eliya)"
+  },
+  {
+   "id": "q1797400071186-406",
+   "kind": "generated",
+   "q": "When was Hands Up in the Air released?",
+   "must": [
+    "in\\ 1986"
+   ],
+   "article": "Hands Up in the Air"
+  },
+  {
+   "id": "q1797400075517-407",
+   "kind": "generated",
+   "q": "When was Zé Trovão born?",
+   "must": [
+    "22\\ July\\ 1988"
+   ],
+   "article": "Zé Trovão"
+  },
+  {
+   "id": "q1797400078824-408",
+   "kind": "generated",
+   "q": "What is the seating capacity of Batakan Stadium?",
+   "must": [
+    "The\\ stadium\\ has\\ a\\ capacity\\ of\\ 40,000"
+   ],
+   "article": "Batakan Stadium"
+  },
+  {
+   "id": "q1797400091552-409",
+   "kind": "generated",
+   "q": "Who established D100 Radio?",
+   "must": [
+    "Albert\\ Cheng"
+   ],
+   "article": "D100 Radio"
+  },
+  {
+   "id": "q1797400094156-410",
+   "kind": "generated",
+   "q": "How many battles did Josiah Given participate in during the war?",
+   "must": [
+    "22"
+   ],
+   "article": "Josiah Given"
+  },
+  {
+   "id": "q1797400099396-411",
+   "kind": "generated",
+   "q": "What is the modern medical term for some cases of Bright's disease found in diabetic patients?",
+   "must": [
+    "diabetic\\ nephropathy"
+   ],
+   "article": "Bright's disease"
+  },
+  {
+   "id": "q1797400103665-412",
+   "kind": "generated",
+   "q": "What is the depth range where Garymunida similis is found?",
+   "must": [
+    "290\\ and\\ 495\\ metres"
+   ],
+   "article": "Garymunida similis"
+  },
+  {
+   "id": "q1797400108098-413",
+   "kind": "generated",
+   "q": "When was John Wemyss's great-grandson born?",
+   "must": [
+    "1586"
+   ],
+   "article": "Clan Wemyss"
+  },
+  {
+   "id": "q1797400111192-414",
+   "kind": "generated",
+   "q": "When was the office of Lord Lieutenant of Longford recreated?",
+   "must": [
+    "23\\ August\\ 1831"
+   ],
+   "article": "Lord Lieutenant of Longford"
+  },
+  {
+   "id": "q1797400114985-415",
+   "kind": "generated",
+   "q": "When did the Al Hamoud family's rule over Al Buraimi end?",
+   "must": [
+    "until\\ 1950"
+   ],
+   "article": "Al-Buraimi"
+  },
+  {
+   "id": "q1797400118779-416",
+   "kind": "generated",
+   "q": "Which department is the largest within the College of Arts and Sciences at Fort Valley State University?",
+   "must": [
+    "Department\\ of\\ Business\\ Administration"
+   ],
+   "article": "Fort Valley State University"
+  },
+  {
+   "id": "q1797400125880-417",
+   "kind": "generated",
+   "q": "When did Ruslan Ashuraliev die?",
+   "must": [
+    "in\\ 2009"
+   ],
+   "article": "Ruslan Ashuraliev"
+  },
+  {
+   "id": "q1797400130856-418",
+   "kind": "generated",
+   "q": "What is the publication year of the second volume of the History of the Liaoning Provincial Committee of the Chinese Communist Party?",
+   "must": [
+    "2024"
+   ],
+   "article": "Politics of Liaoning"
+  },
+  {
+   "id": "q1797400134005-419",
+   "kind": "generated",
+   "q": "In which month and year was the Hindi Wikipedia launched?",
+   "must": [
+    "July\\ 2003"
+   ],
+   "article": "Hindi Wikipedia"
+  },
+  {
+   "id": "q1797400148557-420",
+   "kind": "generated",
+   "q": "In which year did Vaugirard Cemetery open?",
+   "must": [
+    "1787"
+   ],
+   "article": "Vaugirard Cemetery"
+  },
+  {
+   "id": "q1797400151886-421",
+   "kind": "generated",
+   "q": "How many employees does Amprion GmbH have?",
+   "must": [
+    "approx\\.\\ 2300"
+   ],
+   "article": "Amprion"
+  },
+  {
+   "id": "q1797400156129-422",
+   "kind": "generated",
+   "q": "Who has been the lead commentator for the European Poker Tour since the middle of Season 3?",
+   "must": [
+    "James\\ Hartigan"
+   ],
+   "article": "European Poker Tour"
+  },
+  {
+   "id": "q1797400160774-423",
+   "kind": "generated",
+   "q": "Which U.S. state is Liberty High School located in?",
+   "must": [
+    "Nevada"
+   ],
+   "article": "Liberty High School (Nevada)"
+  },
+  {
+   "id": "q1797400164640-424",
+   "kind": "generated",
+   "q": "When did Oglio Records announce the release of Television's Greatest Hits?",
+   "must": [
+    "September\\ 2011"
+   ],
+   "article": "Television's Greatest Hits: In Living Color"
+  },
+  {
+   "id": "q1797400167738-425",
+   "kind": "generated",
+   "q": "How many ministers were in A. K. Antony's first ministry?",
+   "must": [
+    "15\\ ministers"
+   ],
+   "article": "First Antony ministry"
+  },
+  {
+   "id": "q1797400172070-426",
+   "kind": "generated",
+   "q": "When did Lyman Burt Peet marry his second wife?",
+   "must": [
+    "June\\ 6,\\ 1858"
+   ],
+   "article": "Lyman Burt Peet"
+  },
+  {
+   "id": "q1797400176165-427",
+   "kind": "generated",
+   "q": "What are the geographical bounds of investigations for The Asiatic Society?",
+   "must": [
+    "the\\ geographical\\ limits\\ of\\ Asia"
+   ],
+   "article": "The Asiatic Society"
+  },
+  {
+   "id": "q1797400179242-428",
+   "kind": "generated",
+   "q": "When was the article about Héctor Vega retrieved?",
+   "must": [
+    "12\\ August\\ 2022"
+   ],
+   "article": "Héctor Vega (footballer, born 1967)"
+  },
+  {
+   "id": "q1797400183246-429",
+   "kind": "generated",
+   "q": "When was Kelly Caicedo born?",
+   "must": [
+    "26\\ November\\ 2002"
+   ],
+   "article": "Kelly Caicedo"
+  },
+  {
+   "id": "q1797400187642-430",
+   "kind": "generated",
+   "q": "When does our understanding of the chador's exact description largely relate to?",
+   "must": [
+    "Safavid\\ and\\ Ottoman\\ eras"
+   ],
+   "article": "Chador"
+  },
+  {
+   "id": "q1797400191614-431",
+   "kind": "generated",
+   "q": "Which team won the 1991–92 European Cup Winners' Cup final?",
+   "must": [
+    "Werder\\ Bremen"
+   ],
+   "article": "1991–92 European Cup Winners' Cup"
+  },
+  {
+   "id": "q1797400194340-432",
+   "kind": "generated",
+   "q": "Where was Trigger Alpert a native of?",
+   "must": [
+    "Indianapolis"
+   ],
+   "article": "Trigger Alpert"
+  },
+  {
+   "id": "q1797400198391-433",
+   "kind": "generated",
+   "q": "What is the name of the mineral in which potassium chloride occurs naturally?",
+   "must": [
+    "sylvite"
+   ],
+   "article": "Potassium chloride"
+  },
+  {
+   "id": "q1797400209963-434",
+   "kind": "generated",
+   "q": "When did Grace McDougall pass away?",
+   "must": [
+    "19\\ January\\ 1963"
+   ],
+   "article": "Grace McDougall"
+  },
+  {
+   "id": "q1797400213154-435",
+   "kind": "generated",
+   "q": "When did Henry Winder die?",
+   "must": [
+    "Sunday\\ 9\\ August\\ 1752"
+   ],
+   "article": "Henry Winder"
+  },
+  {
+   "id": "q1797400222413-436",
+   "kind": "generated",
+   "q": "Who wrote and illustrated the manga series Elemental Gelade?",
+   "must": [
+    "Mayumi\\ Azuma"
+   ],
+   "article": "Elemental Gelade"
+  },
+  {
+   "id": "q1797400225644-437",
+   "kind": "generated",
+   "q": "What was the population of Eslamabad-e Jalil at the 2006 census?",
+   "must": [
+    "235"
+   ],
+   "article": "Eslamabad-e Jalil"
+  },
+  {
+   "id": "q1797400232440-438",
+   "kind": "generated",
+   "q": "When was MV African Spirit built?",
+   "must": [
+    "1983"
+   ],
+   "article": "African Spirit"
+  },
+  {
+   "id": "q1797400236144-439",
+   "kind": "generated",
+   "q": "When was the General Population and Housing Census for Shahsavarlu archived?",
+   "must": [
+    "22\\ March\\ 2019"
+   ],
+   "article": "Shahsavarlu"
+  },
+  {
+   "id": "q1797400239660-440",
+   "kind": "generated",
+   "q": "When was Avcen Limited incorporated?",
+   "must": [
+    "18\\ October\\ 1988"
+   ],
+   "article": "AVCEN Jetpod"
+  },
+  {
+   "id": "q1797400243981-441",
+   "kind": "generated",
+   "q": "When was George Aristotle Economou born?",
+   "must": [
+    "June\\ 24,\\ 1923"
+   ],
+   "article": "George Economou (scientist)"
+  },
+  {
+   "id": "q1797400246946-442",
+   "kind": "generated",
+   "q": "When did Blue October return to Universal Republic Records?",
+   "must": [
+    "May\\ 2003"
+   ],
+   "article": "Blue October"
+  },
+  {
+   "id": "q1797400251445-443",
+   "kind": "generated",
+   "q": "When did King Louis I the Great return property to the Okolicsányi family?",
+   "must": [
+    "1352"
+   ],
+   "article": "Okolicsányi family"
+  },
+  {
+   "id": "q1797400255093-444",
+   "kind": "generated",
+   "q": "When did John Patrick Sears die?",
+   "must": [
+    "March\\ 26,\\ 2020"
+   ],
+   "article": "John Sears (political strategist)"
+  },
+  {
+   "id": "q1797400271807-445",
+   "kind": "generated",
+   "q": "When did the Bodensee–Toggenburg railway company merge with the old Südostbahn to form the new Südostbahn?",
+   "must": [
+    "1\\ January\\ 2001"
+   ],
+   "article": "Bodensee–Toggenburg railway"
+  },
+  {
+   "id": "q1797400275280-446",
+   "kind": "generated",
+   "q": "How many platform tracks does Gunzenhausen station have?",
+   "must": [
+    "five"
+   ],
+   "article": "Gunzenhausen station"
+  },
+  {
+   "id": "q1797400282703-447",
+   "kind": "generated",
+   "q": "How much land area does Plumsted Township, New Jersey have?",
+   "must": [
+    "39\\.14\\ square\\ miles"
+   ],
+   "article": "Plumsted Township, New Jersey"
+  },
+  {
+   "id": "q1797400287672-448",
+   "kind": "generated",
+   "q": "When was Chris Brass appointed as Bury's Centre of Excellence manager?",
+   "must": [
+    "6\\ July\\ 2007"
+   ],
+   "article": "Chris Brass"
+  },
+  {
+   "id": "q1797400296360-449",
+   "kind": "generated",
+   "q": "When did the USS Jacksonville require repairs to its fairwater planes and rudder?",
+   "must": [
+    "17\\ May\\ 1996"
+   ],
+   "article": "USS Jacksonville"
+  },
+  {
+   "id": "q1797400300334-450",
+   "kind": "generated",
+   "q": "Which city and neighbourhoods does the Langley-Willowbrook riding encompass?",
+   "must": [
+    "the\\ city\\ of\\ Langley"
+   ],
+   "article": "Langley-Willowbrook"
+  },
+  {
+   "id": "q1797400305171-451",
+   "kind": "generated",
+   "q": "How many events were involved in the women's overall of the 2020 Alpine Skiing World Cup?",
+   "must": [
+    "30"
+   ],
+   "article": "2020 Alpine Skiing World Cup – Women's overall"
+  },
+  {
+   "id": "q1797400313367-452",
+   "kind": "generated",
+   "q": "In what year was Jeamie Deacon named club Player of the Season while playing for Old Alex?",
+   "must": [
+    "2006–07"
+   ],
+   "article": "Jeamie Deacon"
+  },
+  {
+   "id": "q1797400316324-453",
+   "kind": "generated",
+   "q": "How far is Sankt Peter am Wimberg located from Austria's capital city, Vienna?",
+   "must": [
+    "173\\ km"
+   ],
+   "article": "Sankt Peter am Wimberg"
+  },
+  {
+   "id": "q1797400318863-454",
+   "kind": "generated",
+   "q": "When was Roger Manwood called to the bar?",
+   "must": [
+    "1555"
+   ],
+   "article": "Roger Manwood"
+  },
+  {
+   "id": "q1797400335776-455",
+   "kind": "generated",
+   "q": "When was William Xalxo born?",
+   "must": [
+    "14\\ June\\ 1984"
+   ],
+   "article": "William Xalco"
+  },
+  {
+   "id": "q1797400339930-456",
+   "kind": "generated",
+   "q": "How many flower bulbs are planted annually in Keukenhof?",
+   "must": [
+    "7\\ million\\ flower\\ bulbs"
+   ],
+   "article": "Keukenhof"
+  },
+  {
+   "id": "q1797400344886-457",
+   "kind": "generated",
+   "q": "How far below the femoral head is the greater trochanter in an adult?",
+   "must": [
+    "2–4\\ cm"
+   ],
+   "article": "Greater trochanter"
+  },
+  {
+   "id": "q1797400354462-458",
+   "kind": "generated",
+   "q": "In which years did Rubén Toribio Díaz win league championships with Sporting Cristal?",
+   "must": [
+    "1979,\\ 1980\\ \\&\\ 1983"
+   ],
+   "article": "Rubén Toribio Díaz"
+  },
+  {
+   "id": "q1797400372897-459",
+   "kind": "generated",
+   "q": "When was Marius Clarén born?",
+   "must": [
+    "December\\ 21,\\ 1978"
+   ],
+   "article": "Marius Clarén"
+  },
+  {
+   "id": "q1797400377308-460",
+   "kind": "generated",
+   "q": "In which region of Quebec is the Uapishka Biodiversity Reserve located?",
+   "must": [
+    "Côte\\-Nord\\ region\\ of\\ Quebec"
+   ],
+   "article": "Uapishka Biodiversity Reserve"
+  },
+  {
+   "id": "q1797400384896-461",
+   "kind": "generated",
+   "q": "Who revised the North American genus Tetracis?",
+   "must": [
+    "Guenée"
+   ],
+   "article": "Tetracis fuscata"
+  },
+  {
+   "id": "q1797400388338-462",
+   "kind": "generated",
+   "q": "How many gminas are there in Nowy Sącz County?",
+   "must": [
+    "16"
+   ],
+   "article": "Nowy Sącz County"
+  },
+  {
+   "id": "q1797400391885-463",
+   "kind": "generated",
+   "q": "Which club did Raphael Botti transfer to after the 2006 FIFA Club World Cup?",
+   "must": [
+    "Vissel\\ Kobe"
+   ],
+   "article": "Raphael Botti"
+  },
+  {
+   "id": "q1797400396192-464",
+   "kind": "generated",
+   "q": "When did the most severe attack on Düsseldorf occur during World War II?",
+   "must": [
+    "June\\ 12,\\ 1943"
+   ],
+   "article": "Bombing of Düsseldorf in World War II"
+  },
+  {
+   "id": "q1797400405040-465",
+   "kind": "generated",
+   "q": "When was Donald Serrell Thomas born?",
+   "must": [
+    "18\\ July\\ 1934"
+   ],
+   "article": "Donald Serrell Thomas"
+  },
+  {
+   "id": "q1797400413092-466",
+   "kind": "generated",
+   "q": "Who discovered the bones of a complete mammoth in Wissant?",
+   "must": [
+    "four\\ workers"
+   ],
+   "article": "Wissant"
+  },
+  {
+   "id": "q1797400418097-467",
+   "kind": "generated",
+   "q": "Where was the men's shortboard competition at the 2024 Summer Olympics held?",
+   "must": [
+    "Teahupo'o\\ reef\\ pass,\\ Tahiti"
+   ],
+   "article": "Surfing at the 2024 Summer Olympics – Men's shortboard"
+  },
+  {
+   "id": "q1797400423439-468",
+   "kind": "generated",
+   "q": "When was the Exmoor Singers of London Chamber Choir's collaboration with Bloc Party broadcast on BBC television and radio?",
+   "must": [
+    "2007"
+   ],
+   "article": "Exmoor Singers of London Chamber Choir"
+  },
+  {
+   "id": "q1797400427284-469",
+   "kind": "generated",
+   "q": "When was the 2023 AFC Asian Cup final held?",
+   "must": [
+    "10\\ February\\ 2024"
+   ],
+   "article": "2023 AFC Asian Cup final"
+  },
+  {
+   "id": "q1797400448252-471",
+   "kind": "generated",
+   "q": "Where was Thomas Frowyk said to have been educated?",
+   "must": [
+    "Cambridge\\ University"
+   ],
+   "article": "Thomas Frowyk"
+  },
+  {
+   "id": "q1797400452275-472",
+   "kind": "generated",
+   "q": "How many channels are dedicated to forward transmission in an 8+0 GPMI configuration?",
+   "must": [
+    "8\\ channels"
+   ],
+   "article": "GPMI"
+  },
+  {
+   "id": "q1797400455126-473",
+   "kind": "generated",
+   "q": "Where is Ptilotus declinatus endemic?",
+   "must": [
+    "south\\-west\\ of\\ Western\\ Australia"
+   ],
+   "article": "Ptilotus declinatus"
+  },
+  {
+   "id": "q1797400458097-474",
+   "kind": "generated",
+   "q": "What was Dehnow's population according to the 2006 census?",
+   "must": [
+    "75"
+   ],
+   "article": "Dehnow, Arzuiyeh"
+  },
+  {
+   "id": "q1797400461358-475",
+   "kind": "generated",
+   "q": "In what year was the SS Valdivia scrapped?",
+   "must": [
+    "1927"
+   ],
+   "article": "SS Valdivia (1886)"
+  },
+  {
+   "id": "q1797400463884-476",
+   "kind": "generated",
+   "q": "When does the Iowa General Assembly convene annually?",
+   "must": [
+    "second\\ Monday\\ in\\ January"
+   ],
+   "article": "Iowa General Assembly"
+  },
+  {
+   "id": "q1797400467843-477",
+   "kind": "generated",
+   "q": "In which year did William Whiting Borden enter Yale University?",
+   "must": [
+    "1905"
+   ],
+   "article": "William Whiting Borden"
+  },
+  {
+   "id": "q1797400470916-478",
+   "kind": "generated",
+   "q": "When was Ram Singh of Dholpur born?",
+   "must": [
+    "26\\ May\\ 1883"
+   ],
+   "article": "Ram Singh of Dholpur"
+  },
+  {
+   "id": "q1797400474153-479",
+   "kind": "generated",
+   "q": "What counties did Marlene Simons represent from 1979 to 1992?",
+   "must": [
+    "Crook\\ County"
+   ],
+   "article": "Marlene Simons"
+  },
+  {
+   "id": "q1797400483970-480",
+   "kind": "generated",
+   "q": "In which ethnocultural and historical region is Gherța Mică situated?",
+   "must": [
+    "Țara\\ Oașului"
+   ],
+   "article": "Gherța Mică"
+  },
+  {
+   "id": "q1797400488651-481",
+   "kind": "generated",
+   "q": "When did Adam Huss wrap his stint as Nikolas Cassadine?",
+   "must": [
+    "On\\ March\\ 1,\\ 2023"
+   ],
+   "article": "Nikolas Cassadine"
+  },
+  {
+   "id": "q1797400497949-482",
+   "kind": "generated",
+   "q": "Where did the Grave Relief for Eutaxia and Artemisios originate?",
+   "must": [
+    "area\\ around\\ Smyrna"
+   ],
+   "article": "Grave Relief for Eutaxia and Artemisios"
+  },
+  {
+   "id": "q1797400504305-483",
+   "kind": "generated",
+   "q": "Who composed the music for Kōjō no Tsuki?",
+   "must": [
+    "Rentarō\\ Taki"
+   ],
+   "article": "Kōjō no Tsuki"
+  },
+  {
+   "id": "q1797400507535-484",
+   "kind": "generated",
+   "q": "When was George Mortimer Morris born?",
+   "must": [
+    "22\\ August\\ 1871"
+   ],
+   "article": "George Mortimer Morris"
+  },
+  {
+   "id": "q1797400510645-485",
+   "kind": "generated",
+   "q": "When was Energy Transfer founded?",
+   "must": [
+    "in\\ 1996"
+   ],
+   "article": "Energy Transfer"
+  },
+  {
+   "id": "q1797400515685-486",
+   "kind": "generated",
+   "q": "Which song by Hip Hop Hoodíos was featured in Only Murders in the Building?",
+   "must": [
+    "Times\\ Square\\ \\(1989\\)"
+   ],
+   "article": "Hip Hop Hoodíos"
+  },
+  {
+   "id": "q1797400520445-487",
+   "kind": "generated",
+   "q": "Where was Kåre Langvik-Johannessen born?",
+   "must": [
+    "Onsøy"
+   ],
+   "article": "Kåre Langvik-Johannessen"
+  },
+  {
+   "id": "q1797400524489-488",
+   "kind": "generated",
+   "q": "Which label released My Little Lover's single \"Ribon\"?",
+   "must": [
+    "Avex\\ Trax"
+   ],
+   "article": "My Little Lover"
+  },
+  {
+   "id": "q1797400528932-489",
+   "kind": "generated",
+   "q": "Which region of Indonesia utilized UTC+08:30 from 1932 to 1942?",
+   "must": [
+    "the\\ Maluku\\ region"
+   ],
+   "article": "UTC+08:30"
+  },
+  {
+   "id": "q1797400532862-490",
+   "kind": "generated",
+   "q": "How much is Bjørn Ole Gleditsch's fortune worth in Norwegian kroner?",
+   "must": [
+    "NOK\\ 480\\ million"
+   ],
+   "article": "Bjørn Ole Gleditsch"
+  },
+  {
+   "id": "q1797400535977-491",
+   "kind": "generated",
+   "q": "How many films did Ricardo Conord design sets for during his career?",
+   "must": [
+    "more\\ than\\ eighty"
+   ],
+   "article": "Ricardo Conord"
+  },
+  {
+   "id": "q1797400540023-492",
+   "kind": "generated",
+   "q": "When was Presser v. Illinois decided?",
+   "must": [
+    "1886"
+   ],
+   "article": "Presser v. Illinois"
+  },
+  {
+   "id": "q1797400548189-493",
+   "kind": "generated",
+   "q": "Who first used the term \"biological control\" at a 1919 meeting?",
+   "must": [
+    "Harry\\ Scott\\ Smith"
+   ],
+   "article": "Biological pest control"
+  },
+  {
+   "id": "q1797400556577-494",
+   "kind": "generated",
+   "q": "When did the final of the 1983–84 Irish Cup conclude?",
+   "must": [
+    "5\\ May\\ 1984"
+   ],
+   "article": "1983–84 Irish Cup"
+  },
+  {
+   "id": "q1797400562131-495",
+   "kind": "generated",
+   "q": "When did the location of Emperor Kōkō's mausoleum become unknown?",
+   "must": [
+    "In\\ 1106"
+   ],
+   "article": "Emperor Kōkō"
+  },
+  {
+   "id": "q1797400569845-496",
+   "kind": "generated",
+   "q": "What was Frank Cherry's role in the Black Hebrew Israelite movement?",
+   "must": [
+    "founder\\ and\\ leader"
+   ],
+   "article": "Frank Cherry"
+  },
+  {
+   "id": "q1797400574534-497",
+   "kind": "generated",
+   "q": "What is the length of Pennsylvania Route 171?",
+   "must": [
+    "40\\.17\\-mile\\-long"
+   ],
+   "article": "Pennsylvania Route 171"
+  },
+  {
+   "id": "q1797400577537-498",
+   "kind": "generated",
+   "q": "When did the Malagasy Protectorate end?",
+   "must": [
+    "It\\ ended\\ in\\ 1897"
+   ],
+   "article": "Malagasy Protectorate"
+  },
+  {
+   "id": "q1797400583103-499",
+   "kind": "generated",
+   "q": "In what year did the Tennis Club de Paris move into new premises after being convinced to build a large multisports stadium?",
+   "must": [
+    "1938"
+   ],
+   "article": "Tennis Club de Paris"
+  },
+  {
+   "id": "q1797400587389-500",
+   "kind": "generated",
+   "q": "When was the name of West Oakland station corrected to match its neighborhood?",
+   "must": [
+    "May\\ 1988"
+   ],
+   "article": "West Oakland station"
+  },
+  {
+   "id": "q1797400592203-501",
+   "kind": "generated",
+   "q": "Who built the congregational mosque in Kalna on the first day of Ramadan 939 AH?",
+   "must": [
+    "Ulugh\\ Masnad\\ Khan"
+   ],
+   "article": "Kalna, India"
+  },
+  {
+   "id": "q1797400596435-502",
+   "kind": "generated",
+   "q": "When was Fet municipality merged to form Lillestrøm?",
+   "must": [
+    "On\\ 1\\ January\\ 2020"
+   ],
+   "article": "Fet, Norway"
+  },
+  {
+   "id": "q1797400601201-503",
+   "kind": "generated",
+   "q": "In which region is Pyrus betulifolia native?",
+   "must": [
+    "northern\\ and\\ central\\ China\\ and\\ Tibet"
+   ],
+   "article": "Pyrus betulifolia"
+  },
+  {
+   "id": "q1797400604620-504",
+   "kind": "generated",
+   "q": "Where was the ancient Jewish priestly clan of Shekhanya based?",
+   "must": [
+    "nearby\\ settlement\\ of\\ Kabul"
+   ],
+   "article": "Shekhanya"
+  },
+  {
+   "id": "q1797400608584-505",
+   "kind": "generated",
+   "q": "In which operation did the XXXXIX Mountain Corps participate in June 1941?",
+   "must": [
+    "Operation\\ Barbarossa"
+   ],
+   "article": "XXXXIX Mountain Corps (Wehrmacht)"
+  },
+  {
+   "id": "q1797400612043-506",
+   "kind": "generated",
+   "q": "When was Lionel Hayes born?",
+   "must": [
+    "June\\ 21,\\ 1977"
+   ],
+   "article": "Lionel Hayes"
+  },
+  {
+   "id": "q1797400622117-507",
+   "kind": "generated",
+   "q": "What title did King Ferdinand I bestow upon György Cseszneky?",
+   "must": [
+    "Hungarian\\ magnate\\ title"
+   ],
+   "article": "György Cseszneky de Milvány et Csesznek"
+  },
+  {
+   "id": "q1797400626239-508",
+   "kind": "generated",
+   "q": "Which society published the chronology of railway passenger stations in England, Scotland and Wales?",
+   "must": [
+    "Railway\\ and\\ Canal\\ Historical\\ Society"
+   ],
+   "article": "Crumlin railway station (Wales)"
+  },
+  {
+   "id": "q1797400630187-509",
+   "kind": "generated",
+   "q": "What title was Joseph Janse given by the Council on Chiropractic Education – USA?",
+   "must": [
+    "President\\ Emeritus"
+   ],
+   "article": "Joseph Janse"
+  },
+  {
+   "id": "q1797400646570-510",
+   "kind": "generated",
+   "q": "What percentage of households in Cimarron Hills had someone living alone who was 65 years of age or older?",
+   "must": [
+    "6\\.3%"
+   ],
+   "article": "Cimarron Hills, Colorado"
+  },
+  {
+   "id": "q1797400651084-511",
+   "kind": "generated",
+   "q": "How many goals did Antoninho score while playing for Santos between 1941 and 1954?",
+   "must": [
+    "145"
+   ],
+   "article": "Antoninho (footballer, born 1921)"
+  },
+  {
+   "id": "q1797400654869-512",
+   "kind": "generated",
+   "q": "Who scored the music for the 1993 Tamil film Kizhakku Cheemayile?",
+   "must": [
+    "A\\.\\ R\\.\\ Rahman"
+   ],
+   "article": "Kizhakku Cheemayile"
+  },
+  {
+   "id": "q1797400663520-513",
+   "kind": "generated",
+   "q": "When is Preview coming to iPhone and iPad devices?",
+   "must": [
+    "with\\ the\\ release\\ of\\ iOS\\ 26"
+   ],
+   "article": "Preview (Apple)"
+  },
+  {
+   "id": "q1797400671685-514",
+   "kind": "generated",
+   "q": "How many games did the 2023–24 Stonehill Skyhawks women's basketball team play in total?",
+   "must": [
+    "4–26"
+   ],
+   "article": "2023–24 Stonehill Skyhawks women's basketball team"
+  },
+  {
+   "id": "q1797400675509-515",
+   "kind": "generated",
+   "q": "In which Indian state is Unchehara located?",
+   "must": [
+    "Madhya\\ Pradesh"
+   ],
+   "article": "Unchehara"
+  },
+  {
+   "id": "q1797400683647-516",
+   "kind": "generated",
+   "q": "On what date was the Assago Milanofiori Forum station opened as a terminus?",
+   "must": [
+    "20\\ February\\ 2011"
+   ],
+   "article": "Assago Milanofiori Forum (Milan Metro)"
+  },
+  {
+   "id": "q1797400688731-517",
+   "kind": "generated",
+   "q": "Who supervised the construction of the USS Massachusetts (1845)?",
+   "must": [
+    "Edward\\ H\\.\\ Delano"
+   ],
+   "article": "USS Massachusetts (1845)"
+  },
+  {
+   "id": "q1797400692883-518",
+   "kind": "generated",
+   "q": "How much did the 1991 environmental artwork The Umbrellas cost?",
+   "must": [
+    "US\\$26\\ million"
+   ],
+   "article": "The Umbrellas (Christo and Jeanne-Claude)"
+  },
+  {
+   "id": "q1797400704504-519",
+   "kind": "generated",
+   "q": "When was Point de France developed?",
+   "must": [
+    "late\\ 17th\\ century"
+   ],
+   "article": "Point de France"
+  },
+  {
+   "id": "q1797400713289-520",
+   "kind": "generated",
+   "q": "When was the Battle of Tong Pass fought?",
+   "must": [
+    "April\\ and\\ November\\ 211"
+   ],
+   "article": "Battle of Tong Pass"
+  },
+  {
+   "id": "q1797400717597-521",
+   "kind": "generated",
+   "q": "When is triamcinolone contraindicated regarding live vaccines?",
+   "must": [
+    "eight\\ weeks\\ before\\ and\\ two\\ weeks\\ after"
+   ],
+   "article": "Triamcinolone"
+  },
+  {
+   "id": "q1797400722542-522",
+   "kind": "generated",
+   "q": "When did Albert Laing make his senior grade debut for Devonport?",
+   "must": [
+    "3\\ October"
+   ],
+   "article": "Albert Laing"
+  },
+  {
+   "id": "q1797400725983-523",
+   "kind": "generated",
+   "q": "Who coined the phrase semiotic democracy?",
+   "must": [
+    "John\\ Fiske"
+   ],
+   "article": "Semiotic democracy"
+  },
+  {
+   "id": "q1797400730015-524",
+   "kind": "generated",
+   "q": "What is the typical duration of an individual cell within a multicellular thunderstorm?",
+   "must": [
+    "20\\ to\\ 60\\ minutes"
+   ],
+   "article": "Multicellular thunderstorm"
+  },
+  {
+   "id": "q1797400761137-526",
+   "kind": "generated",
+   "q": "When did Samuel Horouta Emery die?",
+   "must": [
+    "20\\ April\\ 1967"
+   ],
+   "article": "Sam Emery"
+  },
+  {
+   "id": "q1797400765973-527",
+   "kind": "generated",
+   "q": "When did Mario López score his first competitive goal?",
+   "must": [
+    "21\\ March\\ 2015"
+   ],
+   "article": "Mario López (footballer)"
+  },
+  {
+   "id": "q1797400770237-528",
+   "kind": "generated",
+   "q": "What warhead was the Nike Hercules normally armed with?",
+   "must": [
+    "W31\\ nuclear\\ warhead"
+   ],
+   "article": "Nike Hercules"
+  },
+  {
+   "id": "q1797400773882-529",
+   "kind": "generated",
+   "q": "When was Shona Laing born?",
+   "must": [
+    "9\\ October\\ 1955"
+   ],
+   "article": "Shona Laing"
+  },
+  {
+   "id": "q1797400785644-531",
+   "kind": "generated",
+   "q": "When was Surat Castle first mentioned in Lloyd's List?",
+   "must": [
+    "1791"
+   ],
+   "article": "Surat Castle (1788 ship)"
+  },
+  {
+   "id": "q1797400789942-532",
+   "kind": "generated",
+   "q": "How many times is the imbunche mentioned in Luke Coles and the Flower of Chiloe?",
+   "must": [
+    "seven\\ times"
+   ],
+   "article": "Imbunche"
+  },
+  {
+   "id": "q1797400798895-533",
+   "kind": "generated",
+   "q": "Who did Bettina Speckmann work with during her postdoctoral research?",
+   "must": [
+    "Emo\\ Welzl"
+   ],
+   "article": "Bettina Speckmann"
+  },
+  {
+   "id": "q1797400803623-534",
+   "kind": "generated",
+   "q": "Who assumed the presidency of De La Salle Lipa on May 15, 1995?",
+   "must": [
+    "Brother\\ Rafael\\ Donato\\ FSC"
+   ],
+   "article": "De La Salle Lipa"
+  },
+  {
+   "id": "q1797400812551-535",
+   "kind": "generated",
+   "q": "What was the population of the city of Pripyat before it was evacuated after the Chernobyl disaster?",
+   "must": [
+    "45,000"
+   ],
+   "article": "Pripyat (river)"
+  },
+  {
+   "id": "q1797400816286-536",
+   "kind": "generated",
+   "q": "What common name has been coined for Phrynobatrachus parkeri?",
+   "must": [
+    "Parker's\\ river\\ frog"
+   ],
+   "article": "Phrynobatrachus parkeri"
+  },
+  {
+   "id": "q1797400826894-537",
+   "kind": "generated",
+   "q": "In which administrative district is Gwoźnica Górna located?",
+   "must": [
+    "Gmina\\ Niebylec"
+   ],
+   "article": "Gwoźnica Górna"
+  },
+  {
+   "id": "q1797400830509-538",
+   "kind": "generated",
+   "q": "When was Religion and American Culture established?",
+   "must": [
+    "1991"
+   ],
+   "article": "Religion and American Culture"
+  },
+  {
+   "id": "q1797400834136-539",
+   "kind": "generated",
+   "q": "Where does the Bluegrass Parkway begin?",
+   "must": [
+    "Hardin\\ County"
+   ],
+   "article": "Bluegrass Parkway"
+  },
+  {
+   "id": "q1797400848048-540",
+   "kind": "generated",
+   "q": "When was Butler, Shine, Stern & Partners founded?",
+   "must": [
+    "1993"
+   ],
+   "article": "Butler, Shine, Stern & Partners"
+  },
+  {
+   "id": "q1797400852786-541",
+   "kind": "generated",
+   "q": "When was Travis Barker's debut studio album released?",
+   "must": [
+    "released\\ in\\ 2011"
+   ],
+   "article": "Travis Barker discography"
+  },
+  {
+   "id": "q1797400858423-542",
+   "kind": "generated",
+   "q": "What are the wavelength limits of Extremely high frequency radio waves?",
+   "must": [
+    "ten\\ to\\ one\\ millimeter"
+   ],
+   "article": "Extremely high frequency"
+  },
+  {
+   "id": "q1797400873458-543",
+   "kind": "generated",
+   "q": "In which month and year did the Honda Quint Integra first debut in Japan?",
+   "must": [
+    "February\\ 1985"
+   ],
+   "article": "Honda Integra"
+  },
+  {
+   "id": "q1797400878077-544",
+   "kind": "generated",
+   "q": "When were the 13th Central American and Caribbean Games held?",
+   "must": [
+    "from\\ July\\ 7\\ to\\ July\\ 28,\\ 1978"
+   ],
+   "article": "1978 Central American and Caribbean Games"
+  },
+  {
+   "id": "q1797400882743-545",
+   "kind": "generated",
+   "q": "In what years did Abel Castellano Jr. win the Geisha Handicap?",
+   "must": [
+    "2003,\\ 2004,\\ 2012"
+   ],
+   "article": "Abel Castellano Jr."
+  },
+  {
+   "id": "q1797400888447-546",
+   "kind": "generated",
+   "q": "When was chronic inflation attributed to powerful political group interests?",
+   "must": [
+    "in\\ the\\ 1960s\\ and\\ 1970s"
+   ],
+   "article": "Chronic inflation"
+  },
+  {
+   "id": "q1797400897659-547",
+   "kind": "generated",
+   "q": "In the NES version of Pin Bot, what happens to the playfield's color scheme after Level 1?",
+   "must": [
+    "color\\ scheme\\ changes"
+   ],
+   "article": "Pin Bot (video game)"
+  },
+  {
+   "id": "q1797400902192-548",
+   "kind": "generated",
+   "q": "Where was the Coronation of the Virgin (Velázquez) probably commissioned for?",
+   "must": [
+    "Real\\ Alcázar\\ of\\ Madrid"
+   ],
+   "article": "Coronation of the Virgin (Velázquez)"
+  },
+  {
+   "id": "q1797400906878-549",
+   "kind": "generated",
+   "q": "What article influenced Herbert S. Okun's decision to become a diplomat?",
+   "must": [
+    "1947\\ Foreign\\ Affairs\\ article"
+   ],
+   "article": "Herbert S. Okun"
+  },
+  {
+   "id": "q1797400910108-550",
+   "kind": "generated",
+   "q": "When did Robert Shirley (MP) die?",
+   "must": [
+    "1738"
+   ],
+   "article": "Robert Shirley (MP)"
+  },
+  {
+   "id": "q1797400922535-551",
+   "kind": "generated",
+   "q": "How many people were found in Mount Pleasant Township by the 2020 census?",
+   "must": [
+    "2,191"
+   ],
+   "article": "Mount Pleasant Township, Jefferson County, Ohio"
+  },
+  {
+   "id": "q1797400926542-552",
+   "kind": "generated",
+   "q": "When did Harry de Windt marry Frances Laura Arabella Long?",
+   "must": [
+    "18\\ July\\ 1882"
+   ],
+   "article": "Harry de Windt"
+  },
+  {
+   "id": "q1797400930054-553",
+   "kind": "generated",
+   "q": "When did Vivi Laurent-Täckholm receive her degree?",
+   "must": [
+    "1921"
+   ],
+   "article": "Vivi Laurent-Täckholm"
+  },
+  {
+   "id": "q1797400938082-554",
+   "kind": "generated",
+   "q": "When was The Errand of Angels released?",
+   "must": [
+    "2008"
+   ],
+   "article": "The Errand of Angels"
+  },
+  {
+   "id": "q1797400942358-555",
+   "kind": "generated",
+   "q": "How many villages compose the commune of Vânători?",
+   "must": [
+    "seven\\ villages"
+   ],
+   "article": "Vânători, Vrancea"
+  },
+  {
+   "id": "q1797400951591-556",
+   "kind": "generated",
+   "q": "How many tetratricopeptide repeat motifs does the SH3TC2 gene product contain?",
+   "must": [
+    "10"
+   ],
+   "article": "SH3TC2"
+  },
+  {
+   "id": "q1797400961199-557",
+   "kind": "generated",
+   "q": "How many people live in Lugașu de Jos?",
+   "must": [
+    "3,580"
+   ],
+   "article": "Lugașu de Jos"
+  },
+  {
+   "id": "q1797400965425-558",
+   "kind": "generated",
+   "q": "When did the United Way Centraide movement begin?",
+   "must": [
+    "1917"
+   ],
+   "article": "United Way of Canada"
+  },
+  {
+   "id": "q1797400973172-559",
+   "kind": "generated",
+   "q": "When was the men's sanda 56 kilograms competition at the 2018 Asian Games held?",
+   "must": [
+    "from\\ 19\\ August\\ to\\ 23\\ August"
+   ],
+   "article": "Wushu at the 2018 Asian Games – Men's sanda 56 kg"
+  },
+  {
+   "id": "q1797400976561-560",
+   "kind": "generated",
+   "q": "In what year was Carl Jung born?",
+   "must": [
+    "26\\ July\\ 1875"
+   ],
+   "article": "Carl Jung"
+  },
+  {
+   "id": "q1797400980698-561",
+   "kind": "generated",
+   "q": "When was Ernesto Caffo born?",
+   "must": [
+    "16\\ May\\ 1950"
+   ],
+   "article": "Ernesto Caffo"
+  },
+  {
+   "id": "q1797400989795-562",
+   "kind": "generated",
+   "q": "Where did Alexandre Lauvergne win a gold medal in the C2 team event at the 2002 ICF Canoe Slalom World Championships?",
+   "must": [
+    "Bourg\\ St\\.\\-Maurice"
+   ],
+   "article": "Alexandre Lauvergne"
+  },
+  {
+   "id": "q1797400993334-563",
+   "kind": "generated",
+   "q": "How many Grade II listed buildings are there in Staining?",
+   "must": [
+    "two"
+   ],
+   "article": "Listed buildings in Staining, Lancashire"
+  },
+  {
+   "id": "q1797401002271-564",
+   "kind": "generated",
+   "q": "When was the Dolch word list first published?",
+   "must": [
+    "in\\ a\\ journal\\ article\\ in\\ 1936"
+   ],
+   "article": "Dolch word list"
+  },
+  {
+   "id": "q1797401007072-565",
+   "kind": "generated",
+   "q": "How many annual visitors did Slide Rock State Park attract in 2024?",
+   "must": [
+    "278,330"
+   ],
+   "article": "Slide Rock State Park"
+  },
+  {
+   "id": "q1797401023292-567",
+   "kind": "generated",
+   "q": "Where did Julio Granda win the World Infant Cup in 1980?",
+   "must": [
+    "Mazatlàn,\\ Mexico"
+   ],
+   "article": "Julio Granda"
+  },
+  {
+   "id": "q1797401026935-568",
+   "kind": "generated",
+   "q": "Who first described the genus Strandiellum?",
+   "must": [
+    "Gábor\\ Kolosváry"
+   ],
+   "article": "Strandiellum"
+  },
+  {
+   "id": "q1797401042721-569",
+   "kind": "generated",
+   "q": "In which religious festival is the Leima Jagoi dance form mainly performed?",
+   "must": [
+    "Lai\\ Haraoba"
+   ],
+   "article": "Leima Jagoi"
+  },
+  {
+   "id": "q1797401045890-570",
+   "kind": "generated",
+   "q": "When was the RTÉ Sports Team of the Year Award first given?",
+   "must": [
+    "in\\ 2004"
+   ],
+   "article": "RTÉ Sports Team of the Year Award"
+  },
+  {
+   "id": "q1797401050592-571",
+   "kind": "generated",
+   "q": "In which year did James McRae win the interstate men's Single scull – the President's Cup?",
+   "must": [
+    "2011"
+   ],
+   "article": "James McRae"
+  },
+  {
+   "id": "q1797401056493-572",
+   "kind": "generated",
+   "q": "How many seasons of competitive football had Manchester City played by the start of the 1934–35 season?",
+   "must": [
+    "40th"
+   ],
+   "article": "1934–35 Manchester City F.C. season"
+  },
+  {
+   "id": "q1797401065635-573",
+   "kind": "generated",
+   "q": "In what year did Keshub Chandra Sen formally join the Brahma Samaj?",
+   "must": [
+    "1859"
+   ],
+   "article": "Keshub Chandra Sen"
+  },
+  {
+   "id": "q1797401070249-574",
+   "kind": "generated",
+   "q": "In which years are elections held for Tennessee's odd-numbered Senate districts?",
+   "must": [
+    "midterm\\ years"
+   ],
+   "article": "Tennessee's 25th Senate district"
+  },
+  {
+   "id": "q1797401075638-575",
+   "kind": "generated",
+   "q": "Who published the IUCN Red List entry for Chrysophyllum gonocarpum?",
+   "must": [
+    "IUCN\\ SSC\\ Global\\ Tree\\ Specialist\\ Group"
+   ],
+   "article": "Chrysophyllum gonocarpum"
+  },
+  {
+   "id": "q1797401085647-576",
+   "kind": "generated",
+   "q": "Where did some scholars suggest Nahum's hometown might be located?",
+   "must": [
+    "Capernaum\\ of\\ northern\\ Galilee"
+   ],
+   "article": "Nahum"
+  },
+  {
+   "id": "q1797401089442-577",
+   "kind": "generated",
+   "q": "What was the status of Regiment Highveld?",
+   "must": [
+    "a\\ reserve\\ unit"
+   ],
+   "article": "Regiment Highveld"
+  },
+  {
+   "id": "q1797401094271-578",
+   "kind": "generated",
+   "q": "When was Brian Looney born?",
+   "must": [
+    "September\\ 26,\\ 1969"
+   ],
+   "article": "Brian Looney"
+  },
+  {
+   "id": "q1797401126841-579",
+   "kind": "generated",
+   "q": "When did the Fredericktown Ferry cease operations?",
+   "must": [
+    "May\\ 2013"
+   ],
+   "article": "Fredericktown Ferry"
+  },
+  {
+   "id": "q1797401131398-580",
+   "kind": "generated",
+   "q": "Who was appointed as the principal of Saudia's first aviation school?",
+   "must": [
+    "Baha\\ Aldeen\\ Asad"
+   ],
+   "article": "Saudia"
+  },
+  {
+   "id": "q1797401135508-581",
+   "kind": "generated",
+   "q": "How many families lived in Patomha according to the 2006 census?",
+   "must": [
+    "in\\ 26\\ families"
+   ],
+   "article": "Patomha"
+  },
+  {
+   "id": "q1797401139846-582",
+   "kind": "generated",
+   "q": "When did the WLE begin producing locomotives at its Brewster shops?",
+   "must": [
+    "in\\ 1910"
+   ],
+   "article": "Brewster, Ohio"
+  },
+  {
+   "id": "q1797401149324-583",
+   "kind": "generated",
+   "q": "Who did Michael Barbieri lose the 2006 general election to?",
+   "must": [
+    "Terry\\ R\\.\\ Spence"
+   ],
+   "article": "Michael Barbieri (politician)"
+  },
+  {
+   "id": "q1797401153138-584",
+   "kind": "generated",
+   "q": "When was Anna Karin Pilsater born?",
+   "must": [
+    "24\\ June\\ 1960"
+   ],
+   "article": "Karin Pilsäter"
+  },
+  {
+   "id": "q1797401157851-585",
+   "kind": "generated",
+   "q": "On what date was John of Matha born?",
+   "must": [
+    "23\\ June\\ 1169"
+   ],
+   "article": "John of Matha"
+  },
+  {
+   "id": "q1797401162097-586",
+   "kind": "generated",
+   "q": "When did Zhu Xingyuan resign his post as Chief of the Agency of Political Affairs?",
+   "must": [
+    "March\\ 1942"
+   ],
+   "article": "Zhu Xingyuan"
+  },
+  {
+   "id": "q1797401167176-587",
+   "kind": "generated",
+   "q": "When did the local campuses of Alessandria, Novara, and Vercelli become autonomous units under the new University of Eastern Piedmont?",
+   "must": [
+    "By\\ the\\ end\\ of\\ the\\ 1990s"
+   ],
+   "article": "University of Turin"
+  },
+  {
+   "id": "q1797401170685-588",
+   "kind": "generated",
+   "q": "How many bells does the Church of St Michael, Wayford have?",
+   "must": [
+    "two\\ bells"
+   ],
+   "article": "Church of St Michael, Wayford"
+  },
+  {
+   "id": "q1797401181299-589",
+   "kind": "generated",
+   "q": "On what date was the Democratic Indira Congress (Karunakaran) founded?",
+   "must": [
+    "1\\ May\\ 2005"
+   ],
+   "article": "Democratic Indira Congress (Karunakaran)"
+  },
+  {
+   "id": "q1797401189451-590",
+   "kind": "generated",
+   "q": "How many nuns are currently in The Sisters of the Holy Spirit?",
+   "must": [
+    "three"
+   ],
+   "article": "Sisters of the Holy Spirit at Alsike Convent"
+  },
+  {
+   "id": "q1797401194921-591",
+   "kind": "generated",
+   "q": "When did Empress Xiaogongren live?",
+   "must": [
+    "28\\ April\\ 1660\\ –\\ 25\\ June\\ 1723"
+   ],
+   "article": "Empress Xiaogongren"
+  },
+  {
+   "id": "q1797401198890-592",
+   "kind": "generated",
+   "q": "Where is Tullpacocha located?",
+   "must": [
+    "in\\ Peru"
+   ],
+   "article": "Tullpacocha"
+  },
+  {
+   "id": "q1797401206641-593",
+   "kind": "generated",
+   "q": "What record label released the album Emerald City?",
+   "must": [
+    "Pathfinder\\ Records"
+   ],
+   "article": "Emerald City (John Abercrombie and Richie Beirach album)"
+  },
+  {
+   "id": "q1797401210898-594",
+   "kind": "generated",
+   "q": "What is the distance from Bahçeli to Kemerhisar?",
+   "must": [
+    "4\\ kilometres\\ \\(2\\.5\\ mi\\)"
+   ],
+   "article": "Bahçeli, Niğde"
+  },
+  {
+   "id": "q1797401214891-595",
+   "kind": "generated",
+   "q": "When was Bikaner founded?",
+   "must": [
+    "1488\\ CE"
+   ],
+   "article": "Bikaner"
+  },
+  {
+   "id": "q1797401219483-596",
+   "kind": "generated",
+   "q": "What award did Paley Park share with the Ford Foundation Building in 1968?",
+   "must": [
+    "Albert\\ S\\.\\ Bard\\ Civic\\ Award"
+   ],
+   "article": "Paley Park"
+  },
+  {
+   "id": "q1797401224428-597",
+   "kind": "generated",
+   "q": "What is the year range associated with the entry for Thomas Zebrowski by Zubovas Vladimiras?",
+   "must": [
+    "1985–1988"
+   ],
+   "article": "Thomas Zebrowski"
+  },
+  {
+   "id": "q1797401228466-598",
+   "kind": "generated",
+   "q": "In what year did Rházes Hernández-López compose Las torres desprevenidas?",
+   "must": [
+    "1990"
+   ],
+   "article": "Rházes Hernández-López"
+  },
+  {
+   "id": "q1797401233456-599",
+   "kind": "generated",
+   "q": "When was the Round Lake Historic District designated as a U.S. historic district?",
+   "must": [
+    "September\\ 29,\\ 2003"
+   ],
+   "article": "Round Lake Historic District (St. Petersburg, Florida)"
+  },
+  {
+   "id": "q1797401237567-600",
+   "kind": "generated",
+   "q": "On what date was the 1909 Mid Derbyshire by-election held?",
+   "must": [
+    "15\\ July\\ 1909"
+   ],
+   "article": "1909 Mid Derbyshire by-election"
+  },
+  {
+   "id": "q1797401243225-601",
+   "kind": "generated",
+   "q": "When was Siaosi Sovaleni born?",
+   "must": [
+    "28\\ February\\ 1970"
+   ],
+   "article": "Siaosi Sovaleni"
+  },
+  {
+   "id": "q1797401253016-602",
+   "kind": "generated",
+   "q": "What was the total population of San Jerónimo (Los Barbosa) as of the 2010 census?",
+   "must": [
+    "355"
+   ],
+   "article": "San Jerónimo (Los Barbosa)"
+  },
+  {
+   "id": "q1797401256946-603",
+   "kind": "generated",
+   "q": "When was Lúcia Lobato born?",
+   "must": [
+    "7\\ November\\ 1965"
+   ],
+   "article": "Lúcia Lobato"
+  },
+  {
+   "id": "q1797401265770-604",
+   "kind": "generated",
+   "q": "Where was U. A. Khader born?",
+   "must": [
+    "in\\ Bilin,\\ Mon\\ State"
+   ],
+   "article": "U. A. Khader"
+  },
+  {
+   "id": "q1797401270290-605",
+   "kind": "generated",
+   "q": "In which year did Joël Matip move to Liverpool on a free transfer?",
+   "must": [
+    "2016"
+   ],
+   "article": "Joël Matip"
+  },
+  {
+   "id": "q1797401274243-606",
+   "kind": "generated",
+   "q": "Where was Peggy McDowell Curlin born?",
+   "must": [
+    "Harlan,\\ Kentucky"
+   ],
+   "article": "Peggy McDowell Curlin"
+  },
+  {
+   "id": "q1797401277337-607",
+   "kind": "generated",
+   "q": "Where was Brandon Spikes born?",
+   "must": [
+    "Shelby,\\ North\\ Carolina"
+   ],
+   "article": "Brandon Spikes"
+  },
+  {
+   "id": "q1797401281206-608",
+   "kind": "generated",
+   "q": "Where is Kongtong Mountains located?",
+   "must": [
+    "Pingliang\\ City,\\ Gansu\\ Province"
+   ],
+   "article": "Kongtong Mountains"
+  },
+  {
+   "id": "q1797401285721-609",
+   "kind": "generated",
+   "q": "When was Songs from the Hill: A History of the Cornell University Glee Club published?",
+   "must": [
+    "published\\ in\\ 1998"
+   ],
+   "article": "Cornell University Glee Club"
+  },
+  {
+   "id": "q1797401289622-610",
+   "kind": "generated",
+   "q": "What is Dolichandra unguis-cati commonly known as?",
+   "must": [
+    "cat's\\ claw\\ creeper"
+   ],
+   "article": "Dolichandra unguis-cati"
+  },
+  {
+   "id": "q1797401293686-611",
+   "kind": "generated",
+   "q": "When was Matt McGinley born?",
+   "must": [
+    "February\\ 24,\\ 1983"
+   ],
+   "article": "Matt McGinley"
+  },
+  {
+   "id": "q1797401297053-612",
+   "kind": "generated",
+   "q": "When was NeXT founded?",
+   "must": [
+    "1985"
+   ],
+   "article": "NeXT"
+  },
+  {
+   "id": "q1797401301978-613",
+   "kind": "generated",
+   "q": "In which year was Per-Olov Löwdin's paper on the elastic constants c12 and c44 published?",
+   "must": [
+    "1948"
+   ],
+   "article": "Per-Olov Löwdin"
+  },
+  {
+   "id": "q1797401305738-614",
+   "kind": "generated",
+   "q": "In which year did Olga Avigail Mieleszczuk convert to Orthodox Judaism?",
+   "must": [
+    "2012"
+   ],
+   "article": "Olga Avigail Mieleszczuk"
+  },
+  {
+   "id": "q1797401310044-615",
+   "kind": "generated",
+   "q": "Where was Subrat Tarai born?",
+   "must": [
+    "Raghunathpali,\\ Rourkela\\ district"
+   ],
+   "article": "Subrat Tarai"
+  },
+  {
+   "id": "q1797401314979-616",
+   "kind": "generated",
+   "q": "How many inhabitants were recorded in Wangchuanchang Subdistrict as of 2010?",
+   "must": [
+    "114,109"
+   ],
+   "article": "Wangchuanchang Subdistrict"
+  },
+  {
+   "id": "q1797401321944-617",
+   "kind": "generated",
+   "q": "What is the elevation of Palmer Creek's confluence with Big River?",
+   "must": [
+    "942\\ feet"
+   ],
+   "article": "Palmer Creek (Big Creek tributary)"
+  },
+  {
+   "id": "q1797401326287-618",
+   "kind": "generated",
+   "q": "When did KPRC replace Michael Berry's afternoon show?",
+   "must": [
+    "January\\ 2012"
+   ],
+   "article": "Michael Berry (radio host)"
+  },
+  {
+   "id": "q1797401337007-619",
+   "kind": "generated",
+   "q": "When was HD 189733 B discovered?",
+   "must": [
+    "in\\ 2006"
+   ],
+   "article": "HD 189733"
+  },
+  {
+   "id": "q1797401345798-620",
+   "kind": "generated",
+   "q": "When was Jeroen Blijlevens born?",
+   "must": [
+    "29\\ December\\ 1971"
+   ],
+   "article": "Jeroen Blijlevens"
+  },
+  {
+   "id": "q1797401349206-621",
+   "kind": "generated",
+   "q": "What does the Choctaw name Atakapa mean?",
+   "must": [
+    "people\\ eater"
+   ],
+   "article": "Atakapa"
+  },
+  {
+   "id": "q1797401353073-622",
+   "kind": "generated",
+   "q": "What was the population of Mazibaleh-ye Sofla at the 2006 census?",
+   "must": [
+    "112"
+   ],
+   "article": "Mazibaleh-ye Sofla"
+  },
+  {
+   "id": "q1797401357162-623",
+   "kind": "generated",
+   "q": "Where did the 2006–07 Ohio Bobcats women's basketball team play their home games?",
+   "must": [
+    "Convocation\\ Center"
+   ],
+   "article": "2006–07 Ohio Bobcats women's basketball team"
+  },
+  {
+   "id": "q1797401370951-624",
+   "kind": "generated",
+   "q": "When did Bury Bolton Street railway station formerly serve the town on the national railway network?",
+   "must": [
+    "between\\ 1846\\ and\\ 1980"
+   ],
+   "article": "Bury Bolton Street railway station"
+  },
+  {
+   "id": "q1797401374240-625",
+   "kind": "generated",
+   "q": "Where was Georgios Bonanos born?",
+   "must": [
+    "Lixouri,\\ Kefalonia"
+   ],
+   "article": "Georgios Bonanos"
+  },
+  {
+   "id": "q1797401383399-626",
+   "kind": "generated",
+   "q": "When did Raúl de Tomás make his competitive debut for his team?",
+   "must": [
+    "29\\ October\\ of\\ the\\ same\\ year"
+   ],
+   "article": "Raúl de Tomás"
+  },
+  {
+   "id": "q1797401387437-627",
+   "kind": "generated",
+   "q": "What was the former German name of Suvorovo?",
+   "must": [
+    "Spandienen"
+   ],
+   "article": "Suvorovo Microdistrict"
+  },
+  {
+   "id": "q1797401392331-628",
+   "kind": "generated",
+   "q": "How long do the seeds of Juniperus deppeana take to mature?",
+   "must": [
+    "about\\ 18\\ months"
+   ],
+   "article": "Juniperus deppeana"
+  },
+  {
+   "id": "q1797401402226-629",
+   "kind": "generated",
+   "q": "When was the Great Falls Depot built?",
+   "must": [
+    "1911–1912"
+   ],
+   "article": "Great Falls station (South Carolina)"
+  },
+  {
+   "id": "q1797401404762-630",
+   "kind": "generated",
+   "q": "Who is the patron of the National Transport Trust?",
+   "must": [
+    "Anne,\\ Princess\\ Royal"
+   ],
+   "article": "National Transport Trust"
+  },
+  {
+   "id": "q1797401420150-631",
+   "kind": "generated",
+   "q": "Where is È arrivata la felicità set?",
+   "must": [
+    "Aventino\\ and\\ Testaccio"
+   ],
+   "article": "È arrivata la felicità"
+  },
+  {
+   "id": "q1797401431084-633",
+   "kind": "generated",
+   "q": "Where was Rafael Sánchez Ferlosio born?",
+   "must": [
+    "Rome,\\ Italy"
+   ],
+   "article": "Rafael Sánchez Ferlosio"
+  },
+  {
+   "id": "q1797401435340-634",
+   "kind": "generated",
+   "q": "How many rural localities are there in Bichursky District?",
+   "must": [
+    "thirty\\-six"
+   ],
+   "article": "Bichursky District"
+  },
+  {
+   "id": "q1797401439286-635",
+   "kind": "generated",
+   "q": "Where is the Longwood Medical and Academic Area located?",
+   "must": [
+    "Boston,\\ Massachusetts"
+   ],
+   "article": "Longwood Medical and Academic Area"
+  },
+  {
+   "id": "q1797401442026-636",
+   "kind": "generated",
+   "q": "Where is Hydrophis laboutei native to?",
+   "must": [
+    "New\\ Caledonia"
+   ],
+   "article": "Hydrophis laboutei"
+  },
+  {
+   "id": "q1797401446329-637",
+   "kind": "generated",
+   "q": "What reasons might someone give a handjob?",
+   "must": [
+    "to\\ preserve\\ virginity"
+   ],
+   "article": "Handjob"
+  },
+  {
+   "id": "q1797401453186-638",
+   "kind": "generated",
+   "q": "What name did the National Council of Asian Pacific Americans use to address Artisan Entertainment in their letter-writing campaign regarding Mr. Wong?",
+   "must": [
+    "Crap\\ Attack"
+   ],
+   "article": "Mr. Wong (web series)"
+  },
+  {
+   "id": "q1797401456806-639",
+   "kind": "generated",
+   "q": "When was Mina Kim born?",
+   "must": [
+    "August\\ 10,\\ 1989"
+   ],
+   "article": "Mina Kim"
+  },
+  {
+   "id": "q1797401460511-640",
+   "kind": "generated",
+   "q": "In what year did Ayotunde Phillips attain the rank of a High Court Judge?",
+   "must": [
+    "1994"
+   ],
+   "article": "Ayotunde Phillips"
+  },
+  {
+   "id": "q1797401463538-641",
+   "kind": "generated",
+   "q": "What medication is used to treat Trichuris trichiura?",
+   "must": [
+    "albendazole"
+   ],
+   "article": "Trichuris trichiura"
+  },
+  {
+   "id": "q1797401472539-642",
+   "kind": "generated",
+   "q": "Who holds the current IGFA world-record for redtail catfish weight?",
+   "must": [
+    "Gilberto\\ Fernandes"
+   ],
+   "article": "Redtail catfish"
+  },
+  {
+   "id": "q1797401494043-643",
+   "kind": "generated",
+   "q": "How many members are on the Muscogee County Board of Education?",
+   "must": [
+    "nine\\ members"
+   ],
+   "article": "Muscogee County School District"
+  },
+  {
+   "id": "q1797401499744-644",
+   "kind": "generated",
+   "q": "When was Yevgeny Yevstigneyev born?",
+   "must": [
+    "9\\ October\\ 1926"
+   ],
+   "article": "Yevgeny Yevstigneyev"
+  },
+  {
+   "id": "q1797401520978-646",
+   "kind": "generated",
+   "q": "Who wrote and directed Three Veils?",
+   "must": [
+    "Rolla\\ Selbak"
+   ],
+   "article": "Three Veils"
+  },
+  {
+   "id": "q1797401525234-647",
+   "kind": "generated",
+   "q": "In which year did Renato Martino enter the diplomatic service of the Holy See?",
+   "must": [
+    "1962"
+   ],
+   "article": "Renato Martino"
+  },
+  {
+   "id": "q1797401533523-648",
+   "kind": "generated",
+   "q": "In what year was the Hurt Report published?",
+   "must": [
+    "1981"
+   ],
+   "article": "Harry Hurt"
+  },
+  {
+   "id": "q1797401542582-649",
+   "kind": "generated",
+   "q": "What sixth form did De Warenne Academy become part of?",
+   "must": [
+    "Doncaster\\ Collegiate\\ Sixth\\ Form"
+   ],
+   "article": "De Warenne Academy"
+  },
+  {
+   "id": "q1797401547408-650",
+   "kind": "generated",
+   "q": "When did Julio Acuña make his senior debut with Racing Club de Montevideo?",
+   "must": [
+    "1972"
+   ],
+   "article": "Julio Acuña"
+  },
+  {
+   "id": "q1797401553084-651",
+   "kind": "generated",
+   "q": "How many goals did Joe Enochs score while attending California State University, Sacramento?",
+   "must": [
+    "nine"
+   ],
+   "article": "Joe Enochs"
+  },
+  {
+   "id": "q1797401560420-652",
+   "kind": "generated",
+   "q": "What is Ann Helen Nu'uali'itia's date of birth?",
+   "must": [
+    "29\\ May\\ 1990"
+   ],
+   "article": "Ann Helen Nu'uali'itia"
+  },
+  {
+   "id": "q1797401565603-653",
+   "kind": "generated",
+   "q": "When did emphasis shift to the unconditional dimension of universal basic income in Germany?",
+   "must": [
+    "by\\ 2003"
+   ],
+   "article": "Universal basic income in Germany"
+  },
+  {
+   "id": "q1797401571471-654",
+   "kind": "generated",
+   "q": "How many copies of Met-enkephalin are generated from each proenkephalin peptide upon cleavage?",
+   "must": [
+    "four\\ copies"
+   ],
+   "article": "Proenkephalin"
+  },
+  {
+   "id": "q1797401575782-655",
+   "kind": "generated",
+   "q": "Where is the archeparchial see of the Melkite Greek Catholic Archeparchy of Homs located?",
+   "must": [
+    "the\\ city\\ of\\ Homs"
+   ],
+   "article": "Melkite Greek Catholic Archeparchy of Homs"
+  },
+  {
+   "id": "q1797401579933-656",
+   "kind": "generated",
+   "q": "When was Henry Benedict Stuart born?",
+   "must": [
+    "6\\ March\\ 1725"
+   ],
+   "article": "Henry Benedict Stuart"
+  },
+  {
+   "id": "q1797401619492-657",
+   "kind": "generated",
+   "q": "What did Thom Hilton of Willamette Week call Rukdiew Cafe's pad kee mow?",
+   "must": [
+    "the\\ best\\ he\\ has\\ tried"
+   ],
+   "article": "Rukdiew Cafe"
+  },
+  {
+   "id": "q1797401623541-658",
+   "kind": "generated",
+   "q": "When was Roger W. Baker confirmed by the United States Senate?",
+   "must": [
+    "May\\ 18,\\ 2009"
+   ],
+   "article": "Roger W. Baker"
+  },
+  {
+   "id": "q1797401630918-659",
+   "kind": "generated",
+   "q": "What is Lana Stefanac's nationality?",
+   "must": [
+    "American"
+   ],
+   "article": "Lana Stefanac"
+  },
+  {
+   "id": "q1797401635891-660",
+   "kind": "generated",
+   "q": "What is the distance between Gmina Radziejowice and Warsaw?",
+   "must": [
+    "40\\ km\\ \\(25\\ mi\\)"
+   ],
+   "article": "Gmina Radziejowice"
+  },
+  {
+   "id": "q1797401640804-661",
+   "kind": "generated",
+   "q": "When were Orlando Román and Ángel Pagán rescued at sea?",
+   "must": [
+    "On\\ May\\ 29,\\ 2019"
+   ],
+   "article": "Orlando Román"
+  },
+  {
+   "id": "q1797401644362-662",
+   "kind": "generated",
+   "q": "What is Pakistan's official name?",
+   "must": [
+    "Islamic\\ Republic\\ of\\ Pakistan"
+   ],
+   "article": "Pakistan"
+  },
+  {
+   "id": "q1797401658101-663",
+   "kind": "generated",
+   "q": "Where did Tony Thurmond and his younger brother move after his mother's death?",
+   "must": [
+    "Philadelphia"
+   ],
+   "article": "Tony Thurmond"
+  },
+  {
+   "id": "q1797401662527-664",
+   "kind": "generated",
+   "q": "When was the first issue of The Independent released?",
+   "must": [
+    "September\\ 1,\\ 1993"
+   ],
+   "article": "The Independent (East Hampton)"
+  },
+  {
+   "id": "q1797401666779-665",
+   "kind": "generated",
+   "q": "What was the name of the publication before it became Social Justice?",
+   "must": [
+    "Crime\\ and\\ Social\\ Justice"
+   ],
+   "article": "Social Justice (journal)"
+  },
+  {
+   "id": "q1797401670689-666",
+   "kind": "generated",
+   "q": "In which year was National Life Insurance Company chartered by the Vermont General Assembly?",
+   "must": [
+    "1848"
+   ],
+   "article": "National Life Group"
+  },
+  {
+   "id": "q1797401675031-667",
+   "kind": "generated",
+   "q": "Who was the head coach of the 1977 Idaho State Bengals football team?",
+   "must": [
+    "Bud\\ Hake"
+   ],
+   "article": "1977 Idaho State Bengals football team"
+  },
+  {
+   "id": "q1797401678784-668",
+   "kind": "generated",
+   "q": "What is the diploid chromosome number of Cerradomys marinhus?",
+   "must": [
+    "56"
+   ],
+   "article": "Cerradomys marinhus"
+  },
+  {
+   "id": "q1797401681886-669",
+   "kind": "generated",
+   "q": "In which Hawaiian islands is Cyanea lobata known from?",
+   "must": [
+    "Lanai\\ and\\ Maui"
+   ],
+   "article": "Cyanea lobata"
+  },
+  {
+   "id": "q1797401687803-670",
+   "kind": "generated",
+   "q": "On what year was the mek'leth developed by Curry?",
+   "must": [
+    "1995"
+   ],
+   "article": "Bat'leth"
+  },
+  {
+   "id": "q1797401692367-671",
+   "kind": "generated",
+   "q": "How does the North Circular Road cross the River Thames to the east?",
+   "must": [
+    "Woolwich\\ Ferry"
+   ],
+   "article": "North Circular Road"
+  },
+  {
+   "id": "q1797401705051-672",
+   "kind": "generated",
+   "q": "Who founded Movilla Abbey?",
+   "must": [
+    "St\\.\\ Finnian"
+   ],
+   "article": "Movilla Abbey"
+  },
+  {
+   "id": "q1797401708510-673",
+   "kind": "generated",
+   "q": "When was Pandox formed?",
+   "must": [
+    "In\\ 1995"
+   ],
+   "article": "Pandox"
+  },
+  {
+   "id": "q1797401721712-674",
+   "kind": "generated",
+   "q": "What is the population of Sual according to the 2024 census?",
+   "must": [
+    "38,625"
+   ],
+   "article": "Sual"
+  },
+  {
+   "id": "q1797401731296-675",
+   "kind": "generated",
+   "q": "What criteria must collectives satisfy to receive the Order of Independence in Vietnam?",
+   "must": [
+    "satisfy\\ the\\ following\\ criteria"
+   ],
+   "article": "Order of Independence (Vietnam)"
+  },
+  {
+   "id": "q1797401735845-676",
+   "kind": "generated",
+   "q": "Who played Thorne Forrester between 1996 and 2016?",
+   "must": [
+    "Winsor\\ Harmon"
+   ],
+   "article": "Thorne Forrester"
+  },
+  {
+   "id": "q1797401741134-677",
+   "kind": "generated",
+   "q": "On what date was German submarine U-413 laid down?",
+   "must": [
+    "25\\ April\\ 1941"
+   ],
+   "article": "German submarine U-413"
+  },
+  {
+   "id": "q1797401747182-678",
+   "kind": "generated",
+   "q": "Who defeated Jiske Griffioen and Aniek van Koot in the final of the 2015 Wimbledon Championships – Wheelchair women's doubles?",
+   "must": [
+    "Yui\\ Kamiji\\ and\\ Jordanne\\ Whiley"
+   ],
+   "article": "2015 Wimbledon Championships – Wheelchair women's doubles"
+  },
+  {
+   "id": "q1797401764796-679",
+   "kind": "generated",
+   "q": "Where is Mammut located?",
+   "must": [
+    "Gardaland"
+   ],
+   "article": "Mammut (roller coaster)"
+  },
+  {
+   "id": "q1797401772764-680",
+   "kind": "generated",
+   "q": "What was the peak membership of the Revolutionary Communist Party in the early 1990s?",
+   "must": [
+    "200"
+   ],
+   "article": "Revolutionary Communist Party (UK, 1977)"
+  },
+  {
+   "id": "q1797401777220-681",
+   "kind": "generated",
+   "q": "When was Nimco Ali born?",
+   "must": [
+    "born\\ c\\.\\ 1982"
+   ],
+   "article": "Nimco Ali"
+  },
+  {
+   "id": "q1797401782442-682",
+   "kind": "generated",
+   "q": "What was Cocoa, Florida's estimated population by 1925?",
+   "must": [
+    "estimated\\ at\\ 1,800"
+   ],
+   "article": "Cocoa, Florida"
+  },
+  {
+   "id": "q1797401787162-683",
+   "kind": "generated",
+   "q": "Who did Jimmy O'Donnell sell the now-defunct Cleveland franchise to in 1923?",
+   "must": [
+    "jeweler\\ Samuel\\ Deutsch"
+   ],
+   "article": "Jimmy O'Donnell"
+  },
+  {
+   "id": "q1797401796221-685",
+   "kind": "generated",
+   "q": "What panel did William Schneider Jr. serve on in January 2001?",
+   "must": [
+    "nuclear\\ weapons\\ issues"
+   ],
+   "article": "William Schneider Jr."
+  },
+  {
+   "id": "q1797401801157-686",
+   "kind": "generated",
+   "q": "When was the British Army independent company of 100 men sent to South Carolina?",
+   "must": [
+    "in\\ 1721"
+   ],
+   "article": "British Army independent companies in South Carolina"
+  },
+  {
+   "id": "q1797401805800-687",
+   "kind": "generated",
+   "q": "When was Major General Omar Bundy presented Earle Davis Gregory with his medal at Camp Lee?",
+   "must": [
+    "April\\ 29,\\ 1919"
+   ],
+   "article": "Earle Davis Gregory"
+  },
+  {
+   "id": "q1797401814251-688",
+   "kind": "generated",
+   "q": "What century was Lectionary 234 palaeographically assigned to?",
+   "must": [
+    "13th\\ century"
+   ],
+   "article": "Lectionary 234"
+  },
+  {
+   "id": "q1797401819776-689",
+   "kind": "generated",
+   "q": "How many kilometers did the Human Chain for Basque Self-determination link Durango to Iruñea?",
+   "must": [
+    "123\\ km"
+   ],
+   "article": "Human Chain for Basque Self-determination, 2014"
+  },
+  {
+   "id": "q1797401823573-690",
+   "kind": "generated",
+   "q": "What is the height of the shell of Astralium calcar?",
+   "must": [
+    "28\\ mm"
+   ],
+   "article": "Astralium calcar"
+  },
+  {
+   "id": "q1797401830746-692",
+   "kind": "generated",
+   "q": "Who became the first team to successfully defend their title in the Asian Cup Winners' Cup?",
+   "must": [
+    "Yokohama\\ Marinos"
+   ],
+   "article": "1992–93 Asian Cup Winners' Cup"
+  },
+  {
+   "id": "q1797401834926-693",
+   "kind": "generated",
+   "q": "When was Daniel Morys born?",
+   "must": [
+    "26\\ December\\ 2000"
+   ],
+   "article": "Daniel Morys"
+  },
+  {
+   "id": "q1797401840665-694",
+   "kind": "generated",
+   "q": "When did Jul-Lotta på Liseberg start?",
+   "must": [
+    "December\\ 2005"
+   ],
+   "article": "Lotta på Liseberg"
+  },
+  {
+   "id": "q1797401852167-695",
+   "kind": "generated",
+   "q": "When did Theodor Bergmann join Carl Zeiss Jena?",
+   "must": [
+    "In\\ 2020"
+   ],
+   "article": "Theodor Bergmann (footballer)"
+  },
+  {
+   "id": "q1797401856564-696",
+   "kind": "generated",
+   "q": "When was White Heart inducted into the Christian Music Hall of Fame?",
+   "must": [
+    "November\\ 6,\\ 2010"
+   ],
+   "article": "White Heart discography"
+  },
+  {
+   "id": "q1797401872885-698",
+   "kind": "generated",
+   "q": "When was Rochester Academy Charter School approved by the New York State Board of Regents?",
+   "must": [
+    "2007"
+   ],
+   "article": "Rochester Academy Charter School"
+  },
+  {
+   "id": "q1797401876714-699",
+   "kind": "generated",
+   "q": "When was Zoolander: Super Model released worldwide on CBS All Access?",
+   "must": [
+    "May\\ 2020"
+   ],
+   "article": "Zoolander: Super Model"
+  },
+  {
+   "id": "q1797401881729-700",
+   "kind": "generated",
+   "q": "When did Sir Robert Price, 2nd Baronet marry his first cousin Mary Anne Elizabeth?",
+   "must": [
+    "8\\ July\\ 1823"
+   ],
+   "article": "Sir Robert Price, 2nd Baronet"
+  },
+  {
+   "id": "q1797401885932-701",
+   "kind": "generated",
+   "q": "When did Matthew McDermott receive his Bachelor of Arts degree?",
+   "must": [
+    "2000"
+   ],
+   "article": "Matthew McDermott"
+  },
+  {
+   "id": "q1797401890239-702",
+   "kind": "generated",
+   "q": "Where is another population of Acacia burrana found?",
+   "must": [
+    "Cudmore\\ National\\ Park"
+   ],
+   "article": "Acacia burrana"
+  },
+  {
+   "id": "q1797401898095-704",
+   "kind": "generated",
+   "q": "What university was Antonia Logue a faculty member in for Creative Writing?",
+   "must": [
+    "Oxford\\ University"
+   ],
+   "article": "Antonia Logue"
+  },
+  {
+   "id": "q1797401902858-705",
+   "kind": "generated",
+   "q": "How far is Mireșu Mare from Baia Mare?",
+   "must": [
+    "29\\ km\\ \\(18\\ mi\\)"
+   ],
+   "article": "Mireșu Mare"
+  },
+  {
+   "id": "q1797401907221-706",
+   "kind": "generated",
+   "q": "Which school is located in Doveville, Virginia and is the largest building in the community?",
+   "must": [
+    "Wilbert\\ Tucker\\ Woodson\\ High\\ School"
+   ],
+   "article": "Doveville, Virginia"
+  },
+  {
+   "id": "q1797401917531-707",
+   "kind": "generated",
+   "q": "What was the wider area of Finland called in the 14th and 15th century?",
+   "must": [
+    "Österland\\ or\\ Österlanden"
+   ],
+   "article": "Duke of Finland"
+  },
+  {
+   "id": "q1797401922262-708",
+   "kind": "generated",
+   "q": "In which month and year was a conference on standardizing Osage script reforms held?",
+   "must": [
+    "February\\ 2014"
+   ],
+   "article": "Osage script"
+  },
+  {
+   "id": "q1797401930279-709",
+   "kind": "generated",
+   "q": "When was Clinton Darryl Mansell born?",
+   "must": [
+    "7\\ November\\ 1963"
+   ],
+   "article": "Clint Mansell"
+  },
+  {
+   "id": "q1797401934226-710",
+   "kind": "generated",
+   "q": "What was Harry Kirsch's nickname?",
+   "must": [
+    "Casey"
+   ],
+   "article": "Harry Kirsch"
+  },
+  {
+   "id": "q1797401938357-711",
+   "kind": "generated",
+   "q": "Where is the Leibniz Centre for Tropical Marine Research located?",
+   "must": [
+    "in\\ Bremen"
+   ],
+   "article": "Leibniz Centre for Tropical Marine Research"
+  },
+  {
+   "id": "q1797401953481-712",
+   "kind": "generated",
+   "q": "When did Sacky Shanghala serve as Minister of Justice?",
+   "must": [
+    "from\\ 8\\ February\\ 2018\\ until\\ November\\ 2019"
+   ],
+   "article": "Sacky Shanghala"
+  },
+  {
+   "id": "q1797401962798-713",
+   "kind": "generated",
+   "q": "What is VYANSA best known for?",
+   "must": [
+    "football\\ team"
+   ],
+   "article": "Vyansa"
+  },
+  {
+   "id": "q1797401968180-714",
+   "kind": "generated",
+   "q": "Who directed FLCL?",
+   "must": [
+    "Kazuya\\ Tsurumaki"
+   ],
+   "article": "FLCL"
+  },
+  {
+   "id": "q1797401972230-715",
+   "kind": "generated",
+   "q": "Where is the Montclair Transit Center located?",
+   "must": [
+    "5091\\ Richton\\ Street"
+   ],
+   "article": "Montclair Transit Center"
+  },
+  {
+   "id": "q1797401976481-716",
+   "kind": "generated",
+   "q": "When was Pride of Baghdad released by DC Comics' Vertigo imprint?",
+   "must": [
+    "September\\ 13,\\ 2006"
+   ],
+   "article": "Pride of Baghdad"
+  },
+  {
+   "id": "q1797401980746-717",
+   "kind": "generated",
+   "q": "How many of the tournament's lowest team totals were recorded during the 2006 ICC Champions Trophy?",
+   "must": [
+    "five"
+   ],
+   "article": "2006 ICC Champions Trophy"
+  },
+  {
+   "id": "q1797401985055-718",
+   "kind": "generated",
+   "q": "On what date was Got7's eighth extended play Eyes on You released?",
+   "must": [
+    "March\\ 12,\\ 2018"
+   ],
+   "article": "Eyes on You (EP)"
+  },
+  {
+   "id": "q1797401992315-719",
+   "kind": "generated",
+   "q": "When did the United States federal government shut down due to conflicts between President Bill Clinton and the Republican Congress over funding for education, the environment, and public health?",
+   "must": [
+    "November\\ 14\\ through\\ November\\ 19"
+   ],
+   "article": "1995–1996 United States federal government shutdowns"
+  },
+  {
+   "id": "q1797401995386-720",
+   "kind": "generated",
+   "q": "What is the population of Barrios de Colina according to the 2004 census?",
+   "must": [
+    "76\\ inhabitants"
+   ],
+   "article": "Barrios de Colina"
+  },
+  {
+   "id": "q1797401999393-721",
+   "kind": "generated",
+   "q": "When was the Lamanabi Trappist Monastery officially established?",
+   "must": [
+    "1996"
+   ],
+   "article": "Lamanabi Trappist Monastery"
+  },
+  {
+   "id": "q1797402005706-722",
+   "kind": "generated",
+   "q": "When did ISIS plan a low intensity explosion on the Bhopal–Ujjain Passenger?",
+   "must": [
+    "In\\ March\\ 2017"
+   ],
+   "article": "Bhopal–Ujjain Passenger"
+  },
+  {
+   "id": "q1797402012407-723",
+   "kind": "generated",
+   "q": "How many significant tornadoes struck parts of Kansas, Nebraska and Oklahoma during the May 23–24, 1946 outbreak?",
+   "must": [
+    "at\\ least\\ 15"
+   ],
+   "article": "Tornado outbreak of May 23–24, 1946"
+  },
+  {
+   "id": "q1797402024080-724",
+   "kind": "generated",
+   "q": "When was Nikki Advincula de Moura born?",
+   "must": [
+    "November\\ 15,\\ 2003"
+   ],
+   "article": "Nikki de Moura"
+  },
+  {
+   "id": "q1797402029911-725",
+   "kind": "generated",
+   "q": "What percentage of Whitmore Village, Hawaii is water?",
+   "must": [
+    "1\\.08%"
+   ],
+   "article": "Whitmore Village, Hawaii"
+  },
+  {
+   "id": "q1797402040021-726",
+   "kind": "generated",
+   "q": "When did Maziar Lorestani begin acting in television series?",
+   "must": [
+    "in\\ 1990"
+   ],
+   "article": "Maziar Lorestani"
+  },
+  {
+   "id": "q1797402045267-727",
+   "kind": "generated",
+   "q": "What city did Zayd ibn Musa al-Kazim capture and govern during the Alid uprising of 815?",
+   "must": [
+    "Basra"
+   ],
+   "article": "Zayd ibn Musa al-Kazim"
+  },
+  {
+   "id": "q1797402050560-728",
+   "kind": "generated",
+   "q": "When did Textron Aviation announce that the Beechcraft Bonanza was ceasing production?",
+   "must": [
+    "November\\ 2025"
+   ],
+   "article": "Beechcraft Bonanza"
+  },
+  {
+   "id": "q1797402062953-729",
+   "kind": "generated",
+   "q": "When did Miodrag Ješić make his final international appearance?",
+   "must": [
+    "12\\ September\\ 1984"
+   ],
+   "article": "Miodrag Ješić"
+  },
+  {
+   "id": "q1797402067559-730",
+   "kind": "generated",
+   "q": "When was the original URL for the iTunes Store page of Jaded archived?",
+   "must": [
+    "23\\ September\\ 2015"
+   ],
+   "article": "Jaded (Disclosure song)"
+  },
+  {
+   "id": "q1797402070552-731",
+   "kind": "generated",
+   "q": "What is Serene known for inventing?",
+   "must": [
+    "Snowflake"
+   ],
+   "article": "Serene (pianist)"
+  },
+  {
+   "id": "q1797402080760-732",
+   "kind": "generated",
+   "q": "When was Göte Nordin born?",
+   "must": [
+    "2\\ July\\ 1935"
+   ],
+   "article": "Göte Nordin"
+  },
+  {
+   "id": "q1797402084910-733",
+   "kind": "generated",
+   "q": "What was Preemption's population according to the 2020 census?",
+   "must": [
+    "254"
+   ],
+   "article": "Preemption, Illinois"
+  },
+  {
+   "id": "q1797402090063-734",
+   "kind": "generated",
+   "q": "Who supervised the rebuilding of the Cebu Metropolitan Cathedral in the 1950s?",
+   "must": [
+    "architect\\ Jose\\ Ma\\.\\ Zaragosa"
+   ],
+   "article": "Cebu Metropolitan Cathedral"
+  },
+  {
+   "id": "q1797402096244-735",
+   "kind": "generated",
+   "q": "What percentage of Cherry Valley Township's population was White according to the 2000 census?",
+   "must": [
+    "88\\.59%"
+   ],
+   "article": "Cherry Valley Township, Michigan"
+  },
+  {
+   "id": "q1797402105047-736",
+   "kind": "generated",
+   "q": "When was Anna Weis born?",
+   "must": [
+    "March\\ 24,\\ 1998"
+   ],
+   "article": "Anna Weis"
+  },
+  {
+   "id": "q1797402109596-737",
+   "kind": "generated",
+   "q": "When was HNoMS Helge Ingstad raised in a salvage operation?",
+   "must": [
+    "27\\ February\\ 2019\\ to\\ 3\\ March\\ 2019"
+   ],
+   "article": "HNoMS Helge Ingstad"
+  },
+  {
+   "id": "q1797402118528-738",
+   "kind": "generated",
+   "q": "In which year was Farhana Sultana's article on fluid lives published?",
+   "must": [
+    "2009"
+   ],
+   "article": "Farhana Sultana"
+  },
+  {
+   "id": "q1797402121838-739",
+   "kind": "generated",
+   "q": "What is located between Standish and Stroud Green?",
+   "must": [
+    "Standish\\ Junction"
+   ],
+   "article": "Standish, Gloucestershire"
+  },
+  {
+   "id": "q1797402134880-740",
+   "kind": "generated",
+   "q": "How old was Colin Fraser Barron when he received the Victoria Cross?",
+   "must": [
+    "24\\ years\\ old"
+   ],
+   "article": "Colin Fraser Barron"
+  },
+  {
+   "id": "q1797402138973-741",
+   "kind": "generated",
+   "q": "How many seasons did Wild & Crazy Kids run?",
+   "must": [
+    "three"
+   ],
+   "article": "Wild & Crazy Kids"
+  },
+  {
+   "id": "q1797402142618-742",
+   "kind": "generated",
+   "q": "When did TVMonaco launch?",
+   "must": [
+    "1\\ September\\ 2023"
+   ],
+   "article": "TVMonaco"
+  },
+  {
+   "id": "q1797402147221-743",
+   "kind": "generated",
+   "q": "From where was Lysinibacillus capsici isolated?",
+   "must": [
+    "rhizospheric\\ soil\\ of\\ a\\ pepper\\ plant"
+   ],
+   "article": "Lysinibacillus capsici"
+  },
+  {
+   "id": "q1797402151000-744",
+   "kind": "generated",
+   "q": "When did Johana Gómez make her amateur boxing debut?",
+   "must": [
+    "2018"
+   ],
+   "article": "Johana Gómez (boxer)"
+  },
+  {
+   "id": "q1797402154995-745",
+   "kind": "generated",
+   "q": "When was Team Lufthansa founded?",
+   "must": [
+    "1996"
+   ],
+   "article": "Team Lufthansa"
+  },
+  {
+   "id": "q1797402159103-746",
+   "kind": "generated",
+   "q": "Who cohosts the Dissent magazine podcast Belabored with Sarah Jaffe?",
+   "must": [
+    "Michelle\\ Chen"
+   ],
+   "article": "Sarah Jaffe (journalist)"
+  },
+  {
+   "id": "q1797402177952-747",
+   "kind": "generated",
+   "q": "What is the episode number of 'Ménage à Troi' within Star Trek: The Next Generation?",
+   "must": [
+    "the\\ 24th\\ episode"
+   ],
+   "article": "Ménage à Troi"
+  },
+  {
+   "id": "q1797402182352-748",
+   "kind": "generated",
+   "q": "When was Salla Simukka born?",
+   "must": [
+    "16\\ June\\ 1981"
+   ],
+   "article": "Salla Simukka"
+  },
+  {
+   "id": "q1797402192222-749",
+   "kind": "generated",
+   "q": "Where was Will Smith born?",
+   "must": [
+    "Philadelphia"
+   ],
+   "article": "Will Smith"
+  },
+  {
+   "id": "q1797402202792-750",
+   "kind": "generated",
+   "q": "When did Isabel Maria's regency end?",
+   "must": [
+    "1828"
+   ],
+   "article": "Infanta Isabel Maria of Braganza"
+  },
+  {
+   "id": "q1797402208496-751",
+   "kind": "generated",
+   "q": "When was the Crown Prince's Hussar Regiment disbanded?",
+   "must": [
+    "in\\ 1927"
+   ],
+   "article": "Crown Prince's Hussar Regiment"
+  },
+  {
+   "id": "q1797402213529-752",
+   "kind": "generated",
+   "q": "When was Bob Noorda born?",
+   "must": [
+    "15\\ July\\ 1927"
+   ],
+   "article": "Bob Noorda"
+  },
+  {
+   "id": "q1797402218696-753",
+   "kind": "generated",
+   "q": "In which year did Katia Belabbas place third in the RS:X African Championship?",
+   "must": [
+    "2019"
+   ],
+   "article": "Katia Belabbas"
+  },
+  {
+   "id": "q1797402227216-754",
+   "kind": "generated",
+   "q": "What is the distance of Altitude, Mississippi from downtown Booneville?",
+   "must": [
+    "about\\ 7\\.1\\ miles"
+   ],
+   "article": "Altitude, Mississippi"
+  },
+  {
+   "id": "q1797402232469-755",
+   "kind": "generated",
+   "q": "On what date was it announced that Facebook Watch gave No Script with Marshawn Lynch a series order?",
+   "must": [
+    "September\\ 12,\\ 2017"
+   ],
+   "article": "No Script with Marshawn Lynch"
+  },
+  {
+   "id": "q1797402240040-756",
+   "kind": "generated",
+   "q": "When was Russia expelled from the G8?",
+   "must": [
+    "2014"
+   ],
+   "article": "G7"
+  },
+  {
+   "id": "q1797402253273-757",
+   "kind": "generated",
+   "q": "What is Weitao Yang's full name in Chinese characters?",
+   "must": [
+    "杨伟涛"
+   ],
+   "article": "Weitao Yang"
+  },
+  {
+   "id": "q1797402261455-758",
+   "kind": "generated",
+   "q": "Where was Oreoluwa Lesi born and raised?",
+   "must": [
+    "Nigeria"
+   ],
+   "article": "Oreoluwa Lesi"
+  },
+  {
+   "id": "q1797402265334-759",
+   "kind": "generated",
+   "q": "What is the longest certified race distance for an ultramarathon?",
+   "must": [
+    "3100\\ miles"
+   ],
+   "article": "Ultramarathon"
+  },
+  {
+   "id": "q1797402269764-760",
+   "kind": "generated",
+   "q": "What is the wingspan of the Haufe Buzzer 2?",
+   "must": [
+    "34\\ ft\\ \\(10\\.4\\ m\\)"
+   ],
+   "article": "Haufe Buzzer 2"
+  },
+  {
+   "id": "q1797402273546-761",
+   "kind": "generated",
+   "q": "In which region is the double-striped pug found?",
+   "must": [
+    "throughout\\ the\\ Palearctic\\ region"
+   ],
+   "article": "Double-striped pug"
+  },
+  {
+   "id": "q1797402277380-762",
+   "kind": "generated",
+   "q": "What year was Dave Douglas's debut album Parallel Worlds released?",
+   "must": [
+    "1993"
+   ],
+   "article": "Parallel Worlds (album)"
+  },
+  {
+   "id": "q1797402286038-763",
+   "kind": "generated",
+   "q": "When did Lord Walter Gordon-Lennox die?",
+   "must": [
+    "21\\ October\\ 1922"
+   ],
+   "article": "Lord Walter Gordon-Lennox"
+  },
+  {
+   "id": "q1797402290228-764",
+   "kind": "generated",
+   "q": "When did Andy Kirk leave Brechin City?",
+   "must": [
+    "November\\ 2023"
+   ],
+   "article": "Andy Kirk (footballer)"
+  },
+  {
+   "id": "q1797402303428-766",
+   "kind": "generated",
+   "q": "Who directed and wrote Kitbull?",
+   "must": [
+    "Rosana\\ Sullivan"
+   ],
+   "article": "Kitbull"
+  },
+  {
+   "id": "q1797402308189-767",
+   "kind": "generated",
+   "q": "What anthology did William Poundstone contribute to?",
+   "must": [
+    "A\\ to\\ Izzard"
+   ],
+   "article": "William Poundstone"
+  },
+  {
+   "id": "q1797402316024-768",
+   "kind": "generated",
+   "q": "In which Winter Olympics did Ophélie David finish fourth after falling in the final?",
+   "must": [
+    "Sochi"
+   ],
+   "article": "Ophélie David"
+  },
+  {
+   "id": "q1797402331156-770",
+   "kind": "generated",
+   "q": "In which year did Imanol Corral make his senior debut with CD Basconia?",
+   "must": [
+    "2013"
+   ],
+   "article": "Imanol Corral"
+  },
+  {
+   "id": "q1797402339747-771",
+   "kind": "generated",
+   "q": "When was Die ungarische Hochzeit premiered?",
+   "must": [
+    "4\\ February\\ 1939"
+   ],
+   "article": "Die ungarische Hochzeit"
+  },
+  {
+   "id": "q1797402344215-772",
+   "kind": "generated",
+   "q": "Who captured the NBA MVP Award for the 1974–75 Buffalo Braves season?",
+   "must": [
+    "Bob\\ McAdoo"
+   ],
+   "article": "1974–75 Buffalo Braves season"
+  },
+  {
+   "id": "q1797402347903-773",
+   "kind": "generated",
+   "q": "In MasterChef South Africa season 2, what advantage did a chef receive for competing against a celebrity chef?",
+   "must": [
+    "advantage\\ of\\ competing"
+   ],
+   "article": "MasterChef South Africa season 2"
+  },
+  {
+   "id": "q1797402352168-774",
+   "kind": "generated",
+   "q": "When did Peter Bannister serve as patron of the Botanical Society of Otago?",
+   "must": [
+    "from\\ 2004\\ until\\ his\\ death"
+   ],
+   "article": "Peter Bannister"
+  },
+  {
+   "id": "q1797402356938-775",
+   "kind": "generated",
+   "q": "When was Michele J. Sison born?",
+   "must": [
+    "May\\ 27,\\ 1959"
+   ],
+   "article": "Michele J. Sison"
+  },
+  {
+   "id": "q1797402360592-776",
+   "kind": "generated",
+   "q": "When was Manuel Estêvão Sanches born?",
+   "must": [
+    "21\\ April\\ 1979"
+   ],
+   "article": "Manuel Estêvão Sanches"
+  },
+  {
+   "id": "q1797402375506-777",
+   "kind": "generated",
+   "q": "Which high commissioner of the island during the last years of Ottoman occupation was Georgioupoli named after?",
+   "must": [
+    "Prince\\ George\\ of\\ Greece"
+   ],
+   "article": "Georgioupoli"
+  },
+  {
+   "id": "q1797402380634-778",
+   "kind": "generated",
+   "q": "How many teeth are there in each jaw of Zhenyuanopterus?",
+   "must": [
+    "86"
+   ],
+   "article": "Zhenyuanopterus"
+  },
+  {
+   "id": "q1797402384187-779",
+   "kind": "generated",
+   "q": "Where was the English psychedelic rock band Wolf People formed?",
+   "must": [
+    "in\\ Bedford"
+   ],
+   "article": "Wolf People"
+  },
+  {
+   "id": "q1797402387918-780",
+   "kind": "generated",
+   "q": "Who directed Poverty and Nobility?",
+   "must": [
+    "Mario\\ Mattoli"
+   ],
+   "article": "Poverty and Nobility"
+  },
+  {
+   "id": "q1797402398733-781",
+   "kind": "generated",
+   "q": "In which province of Papua New Guinea is the Auwe-Daonda language spoken?",
+   "must": [
+    "Sandaun\\ Province"
+   ],
+   "article": "Auwe-Daonda language"
+  },
+  {
+   "id": "q1797402408897-782",
+   "kind": "generated",
+   "q": "When was Skippack Bridge built?",
+   "must": [
+    "The\\ bridge\\ was\\ built\\ in\\ 1792"
+   ],
+   "article": "Skippack Bridge"
+  },
+  {
+   "id": "q1797402420027-783",
+   "kind": "generated",
+   "q": "When was Geraldo Alves released by Steaua?",
+   "must": [
+    "In\\ June\\ 2012"
+   ],
+   "article": "Geraldo Alves (footballer, born 1980)"
+  },
+  {
+   "id": "q1797402446196-784",
+   "kind": "generated",
+   "q": "How many rooms does La Mamounia have?",
+   "must": [
+    "135\\ rooms"
+   ],
+   "article": "La Mamounia"
+  },
+  {
+   "id": "q1797402480940-785",
+   "kind": "generated",
+   "q": "What was The LeFevres known as?",
+   "must": [
+    "The\\ Singing\\ LeFevres"
+   ],
+   "article": "The LeFevres"
+  },
+  {
+   "id": "q1797402487982-786",
+   "kind": "generated",
+   "q": "What percentage of Sunrise Beach Village's total area is water?",
+   "must": [
+    "27\\.95%"
+   ],
+   "article": "Sunrise Beach Village, Texas"
+  },
+  {
+   "id": "q1797402493117-787",
+   "kind": "generated",
+   "q": "What was the average household size in Washington Parish, Louisiana in 2000?",
+   "must": [
+    "2\\.56"
+   ],
+   "article": "Washington Parish, Louisiana"
+  },
+  {
+   "id": "q1797402501335-788",
+   "kind": "generated",
+   "q": "Where is XHUSH-FM located?",
+   "must": [
+    "Hermosillo,\\ Sonora"
+   ],
+   "article": "XHUSH-FM"
+  },
+  {
+   "id": "q1797402507066-789",
+   "kind": "generated",
+   "q": "When did the 2006 Limerick Senior Hurling Championship run?",
+   "must": [
+    "from\\ 25\\ May\\ to\\ 15\\ October\\ 2006"
+   ],
+   "article": "2006 Limerick Senior Hurling Championship"
+  },
+  {
+   "id": "q1797402513784-790",
+   "kind": "generated",
+   "q": "In what year was Peter I of Aragon and Pamplona born according to the Crónica de San Juan de la Peña?",
+   "must": [
+    "1068\\ or\\ 1069"
+   ],
+   "article": "Peter I of Aragon and Pamplona"
+  },
+  {
+   "id": "q1797402541105-791",
+   "kind": "generated",
+   "q": "When was the Stockholm Institute of Education incorporated into Stockholm University?",
+   "must": [
+    "January\\ 1,\\ 2008"
+   ],
+   "article": "Stockholm Institute of Education"
+  },
+  {
+   "id": "q1797402547075-792",
+   "kind": "generated",
+   "q": "On what date did Triplemanía XXII take place?",
+   "must": [
+    "August\\ 17,\\ 2014"
+   ],
+   "article": "Triplemanía XXII"
+  },
+  {
+   "id": "q1797402552549-793",
+   "kind": "generated",
+   "q": "What is the approximate population of Artois?",
+   "must": [
+    "about\\ one\\ million"
+   ],
+   "article": "Artois"
+  },
+  {
+   "id": "q1797402563261-794",
+   "kind": "generated",
+   "q": "How many teams participated in the 1985–86 Ranji Trophy for the first time?",
+   "must": [
+    "Three"
+   ],
+   "article": "1985–86 Ranji Trophy"
+  },
+  {
+   "id": "q1797402568133-795",
+   "kind": "generated",
+   "q": "When did the Kings Theatre open?",
+   "must": [
+    "September\\ 7,\\ 1929"
+   ],
+   "article": "Kings Theatre (Brooklyn)"
+  },
+  {
+   "id": "q1797402574607-796",
+   "kind": "generated",
+   "q": "What is another name for the unit known as Stirman's Arkansas Cavalry Regiment?",
+   "must": [
+    "1st\\ Regiment\\ Arkansas\\ Sharpshooters"
+   ],
+   "article": "1st Arkansas Cavalry Battalion"
+  },
+  {
+   "id": "q1797402584785-797",
+   "kind": "generated",
+   "q": "What is an alternative spelling for the surname Kahlon?",
+   "must": [
+    "Cahlon"
+   ],
+   "article": "Kahlon"
+  },
+  {
+   "id": "q1797402589618-798",
+   "kind": "generated",
+   "q": "On what date was the first Delhi Legislative Assembly election held?",
+   "must": [
+    "27\\ March\\ 1952"
+   ],
+   "article": "1952 Delhi Legislative Assembly election"
+  },
+  {
+   "id": "q1797402596007-799",
+   "kind": "generated",
+   "q": "In what year was a Bogotá sunangel hybrid discovered?",
+   "must": [
+    "2011"
+   ],
+   "article": "Bogotá sunangel"
+  },
+  {
+   "id": "q1797402602097-800",
+   "kind": "generated",
+   "q": "Who directed the 2024 Indian Kannada-language action thriller film Max?",
+   "must": [
+    "Vijay\\ Karthikeyaa"
+   ],
+   "article": "Max (2024 film)"
+  }
+ ]
+}

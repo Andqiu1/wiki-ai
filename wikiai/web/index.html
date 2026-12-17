@@ -171,6 +171,26 @@
   .pathrow button, .sactions button { white-space: nowrap; }
   .sfooter { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
   .setup .err { margin: 6px 0 0; }
+  #training { position: fixed; inset: 0; background: var(--panel); overflow: auto; z-index: 50; }
+  .trform { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .trform label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+  .trform input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 5px 8px; width: 120px; }
+  .trh { font-size: 13px; margin: 12px 0 4px; color: var(--muted); font-weight: 600; }
+  .trh:first-child { margin-top: 0; }
+  .trform select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 5px 8px; }
+  .trform label.trcheck { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--text); }
+  .trform label.trcheck input { width: auto; }
+  .trchart { width: 100%; height: 170px; display: block; margin: 8px 0 2px; }
+  .trchart text { font-size: 11px; fill: var(--muted); }
+  .trlegend { font-size: 12px; color: var(--muted); display: flex; gap: 14px; }
+  .trlegend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .trtable { border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .trtable th, .trtable td { border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; text-align: left; }
+  .trtable th { color: var(--muted); font-weight: 600; }
+  #tr-log { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11.5px;
+    max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -202,6 +222,7 @@
       <span id="status"><span class="dot"></span><span id="statustext">Checking...</span></span>
       <button id="histbtn" title="Saved conversations">History</button>
       <button id="clear" title="Start a new conversation">New chat</button>
+      <button id="opentrain" class="dotbadge" title="Train DeepSeek-R1 8B on Qwen 3.5 9B's checked answers" hidden>Training</button>
       <button id="opensetup" class="dotbadge" title="Downloads and settings">Setup</button>
     </div>
     <div id="hist" hidden>
@@ -283,6 +304,75 @@
       <span class="muted" id="setupnote"></span>
       <button id="opennow" class="primary" disabled>Open Wiki AI</button>
     </div>
+  </div>
+</div>
+
+<div id="training" hidden>
+  <div class="setup">
+    <h1>Training <span class="muted" style="font-size:14px;font-weight:400">DeepSeek-R1 8B on Qwen 3.5 9B's checked answers</span></h1>
+    <p class="lead" id="tr-lead">Checking...</p>
+
+    <div class="sstep">
+      <div class="shead"><span class="badge" id="tb-run">&#9654;</span><h2>Run</h2></div>
+      <div class="sbody">
+        <p class="muted small">Qwen writes questions from random articles; DeepSeek (or Qwen, for what DeepSeek gets wrong)
+          answers them in the app, answers that pass the app's checks train DeepSeek, and the best checkpoint becomes
+          <b>deepseek-r1-trained:8b</b> next to Ask. Keep the Mac plugged in with the lid open. The run goes on if Wiki AI
+          is closed, and starting it again skips what's done.</p>
+        <p class="err" id="tr-err" hidden></p>
+        <div class="sactions" id="tr-actions"></div>
+      </div>
+    </div>
+
+    <div class="sstep">
+      <div class="shead"><span class="badge">&#9881;</span><h2>Settings</h2></div>
+      <div class="sbody" id="tr-settings">
+        <h3 class="trh">Questions</h3>
+        <div class="trform">
+          <label>Questions per round <input type="number" data-k="questions" min="10" max="5000" step="50"></label>
+          <label>Naming their subject <input type="number" data-style="named" min="0" max="100" step="1"></label>
+          <label>Describing it instead <input type="number" data-style="indirect" min="0" max="100" step="1"></label>
+          <label>Follow-ups ("he", "it") <input type="number" data-style="follow-up" min="0" max="100" step="1"></label>
+        </div>
+        <p class="muted small">The three kinds are shares: 2, 1, 1 means half name their subject.</p>
+        <h3 class="trh">Answers</h3>
+        <div class="trform">
+          <label>Collect answers until <input type="time" data-k="data_until"></label>
+          <label class="trcheck"><input type="checkbox" data-k="student"> DeepSeek answers first; Qwen only for what it gets wrong</label>
+        </div>
+        <h3 class="trh">Training</h3>
+        <div class="trform">
+          <label>Layers <select data-k="layers"><option value="-1">All 36</option><option value="16">Last 16</option><option value="8">Last 8</option></select></label>
+          <label>Passes over the examples <input type="number" data-k="epochs" min="0.1" max="5" step="0.1"></label>
+          <label>Examples per update <input type="number" data-k="grad_accum" min="1" max="32" step="1"></label>
+          <label>Learning rate <select data-k="lr_mode"><option value="auto">Tested automatically</option><option value="fixed">Fixed</option></select></label>
+          <label>Fixed learning rate <input type="text" data-k="lr_value" placeholder="2e-5"></label>
+          <label>Stop training by (optional) <input type="time" data-k="end"></label>
+        </div>
+        <h3 class="trh">Choosing the model</h3>
+        <div class="trform">
+          <label class="trcheck"><input type="checkbox" data-k="pick"> Pick the checkpoint whose answers score best (else the lowest validation loss)</label>
+          <label>Questions each checkpoint is scored on <input type="number" data-k="pick_count" min="3" max="53" step="1"></label>
+        </div>
+        <p class="err" id="tr-serr" hidden></p>
+        <div class="sactions"><button id="tr-save">Save settings</button><span class="muted small" id="tr-saved"></span></div>
+      </div>
+    </div>
+
+    <div class="sstep"><div class="shead"><span class="badge" id="tb-questions">1</span><h2>Questions</h2></div>
+      <div class="sbody"><p id="tt-questions" class="muted"></p><div class="bar2"><div id="tp-questions"></div></div></div></div>
+    <div class="sstep"><div class="shead"><span class="badge" id="tb-answers">2</span><h2>Answers</h2></div>
+      <div class="sbody"><p id="tt-answers" class="muted"></p><div class="bar2"><div id="tp-answers"></div></div></div></div>
+    <div class="sstep"><div class="shead"><span class="badge" id="tb-training">3</span><h2>Training DeepSeek</h2></div>
+      <div class="sbody"><p id="tt-training" class="muted"></p><div class="bar2"><div id="tp-training"></div></div>
+        <div id="tr-chart"></div><p id="tr-best" class="small"></p><p id="tr-sweep" class="small muted"></p></div></div>
+    <div class="sstep"><div class="shead"><span class="badge" id="tb-export">4</span><h2>Into Ollama</h2></div>
+      <div class="sbody"><p id="tt-export" class="muted"></p><div id="tr-pick"></div></div></div>
+    <div class="sstep"><div class="shead"><span class="badge" id="tb-scoring">5</span><h2>Scores on the app's 43 test questions</h2></div>
+      <div class="sbody"><p id="tt-scoring" class="muted"></p><div id="tr-scores"></div></div></div>
+
+    <details><summary class="muted">Log</summary><pre id="tr-log"></pre></details>
+    <div class="sfooter"><span class="muted small">Log: devtools/lora/work/run1.log</span><button id="tr-close" class="primary">Back to Wiki AI</button></div>
   </div>
 </div>
 
@@ -649,7 +739,7 @@ async function refreshStatus() {
   const list = [...new Set([s.model.base, ...s.model.installed])];
   if (sel.dataset.key !== list.join('|')) {
     const keep = sel.value || s.model.base; sel.innerHTML = '';
-    for (const m of list) { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); }
+    for (const m of list) { const o = document.createElement('option'); o.value = m; o.textContent = modelLabel(m); sel.appendChild(o); }
     sel.value = list.includes(keep) ? keep : s.model.base; sel.dataset.key = list.join('|');
   }
   // A model picked in Setup becomes the one questions go to (picking another here, next to Ask, still works).
@@ -1036,6 +1126,166 @@ async function openChat(id) {
   $('#hist').hidden = true;
   chat.scrollTop = chat.scrollHeight;
 }
+
+// Models made on the Training screen: deepseek-r1-trained:8b[-rN][-last]. Every other model is as downloaded.
+function modelLabel(m) {
+  const t = /^deepseek-r1-trained:[^-]+(?:-r(\d+))?(-last)?$/.exec(m);
+  if (!m.startsWith('deepseek-r1-trained')) return m + '  (original)';
+  if (!t) return m + '  (trained)';
+  return m + `  (trained${t[1] ? ', round ' + t[1] : ''}, ${t[2] ? 'most recent' : 'best'})`;
+}
+
+/* ---------------- training (devtools/lora, from a source copy on a Mac) ---------------- */
+const TR_STAGES = ['questions', 'answers', 'training', 'export', 'scoring'];
+const TR_NAMES = { questions: 'writing questions', answers: "collecting Qwen's answers", training: 'training DeepSeek',
+  export: 'putting the model into Ollama', scoring: 'scoring', done: 'finished' };
+let trainTimer = null, trainBusy = false, stopArmed = false;
+
+let settingsDirty = false;
+function fillSettings(st) {
+  if (settingsDirty || !st) return;
+  const root = $('#tr-settings');
+  for (const el of root.querySelectorAll('[data-k]')) {
+    const k = el.dataset.k;
+    if (k === 'lr_mode') el.value = st.learning_rate === 'auto' ? 'auto' : 'fixed';
+    else if (k === 'lr_value') el.value = st.learning_rate === 'auto' ? '' : String(st.learning_rate);
+    else if (el.type === 'checkbox') el.checked = !!st[k];
+    else el.value = String(st[k] ?? '');
+  }
+  for (const el of root.querySelectorAll('[data-style]')) el.value = String((st.styles || {})[el.dataset.style] ?? 0);
+}
+function readSettings() {
+  const root = $('#tr-settings'), out = { styles: {} };
+  for (const el of root.querySelectorAll('[data-k]')) {
+    const k = el.dataset.k;
+    if (k === 'lr_mode' || k === 'lr_value') continue;
+    out[k] = el.type === 'checkbox' ? el.checked : ['data_until', 'end'].includes(k) ? el.value : Number(el.value);
+  }
+  for (const el of root.querySelectorAll('[data-style]')) out.styles[el.dataset.style] = Number(el.value);
+  const mode = root.querySelector('[data-k="lr_mode"]').value, v = root.querySelector('[data-k="lr_value"]').value.trim();
+  out.learning_rate = mode === 'auto' ? 'auto' : Number(v);
+  return out;
+}
+$('#tr-settings').addEventListener('input', () => { settingsDirty = true; $('#tr-saved').textContent = 'Not saved yet'; });
+$('#tr-save').onclick = async () => {
+  const r = await post('/api/training/settings', readSettings()), j = await r.json(), err = $('#tr-serr');
+  err.hidden = !j.error; err.textContent = j.error || '';
+  if (!j.error) { settingsDirty = false; $('#tr-saved').textContent = 'Saved. A run uses them from its next stage.'; fillSettings(j.settings); }
+};
+
+function showTraining(show) {
+  $('#training').hidden = !show;
+  clearInterval(trainTimer);
+  if (show) { refreshTraining(); trainTimer = setInterval(refreshTraining, 3000); }
+}
+$('#opentrain').onclick = () => showTraining(true);
+$('#tr-close').onclick = () => showTraining(false);
+
+const pct = (a, b) => (b ? Math.min(100, a / b * 100) : 0).toFixed(1) + '%';
+
+function lossChart(loss, val, best, steps) {
+  const pts = loss.concat(val);
+  if (pts.length < 2) return '';
+  const W = 700, H = 170, L = 38, R = 10, T = 10, B = 22;
+  const maxX = Math.max(steps || 0, ...pts.map(p => p[0])) || 1;
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
+  const x = s => L + (W - L - R) * s / maxX, y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+  const line = (d, color, w) => d.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="${w}" points="${d.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>` : '';
+  let out = `<svg class="trchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  for (const v of [lo, (lo + hi) / 2, hi]) out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="2" y="${y(v) + 4}">${v.toFixed(2)}</text>`;
+  out += `<text x="${L}" y="${H - 6}">0</text><text x="${W - R - 40}" y="${H - 6}">step ${maxX}</text>`;
+  out += line(loss, 'var(--muted)', 1.5) + line(val, 'var(--accent)', 2.5);
+  for (const p of val) out += `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--accent)"/>`;
+  if (best) out += `<circle cx="${x(best[0])}" cy="${y(best[1])}" r="6" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`;
+  return out + '</svg><div class="trlegend"><span><i style="background:var(--muted)"></i>training loss</span>' +
+    '<span><i style="background:var(--accent)"></i>validation loss (examples it never trains on)</span>' +
+    '<span><i style="background:var(--ok)"></i>best</span></div>';
+}
+
+async function refreshTraining() {
+  if (trainBusy) return;
+  trainBusy = true;
+  let t;
+  try { t = await (await fetch('/api/training')).json(); } catch (e) { return; } finally { trainBusy = false; }
+  $('#opentrain').classList.toggle('on', !!t.running);
+  if (!t.available) return;
+  const at = TR_STAGES.indexOf(t.stage), finished = t.stage === 'done';
+  $('#tr-lead').textContent = t.running ? `Round ${t.round || 1}, running since ${t.started}: ${TR_NAMES[t.stage] || 'starting'}.` :
+    finished ? `Finished (started ${t.started}).` :
+    t.stopped ? `Stopped while ${TR_NAMES[t.stage] || 'starting'}. Start it again to go on from there.` : 'Not started yet.';
+  setBadge('#tb-run', t.running ? 'warn' : finished ? 'ok' : '', t.running ? '…' : finished ? '✓' : '▶');
+  for (const [i, k] of TR_STAGES.entries()) {
+    const done = finished || (at >= 0 && i < at), now = i === at && !finished;
+    setBadge('#tb-' + k, done ? 'ok' : now ? (t.running ? 'warn' : 'bad') : '', done ? '✓' : now && !t.running ? '!' : String(i + 1));
+  }
+  fillSettings(t.settings);
+
+  const q = t.questions, a = t.answers, tr = t.training;
+  $('#tt-questions').textContent = q.target ? `${q.done} of ${q.target} written.` : `${q.done} written.`;
+  $('#tp-questions').style.width = pct(q.done, q.target || q.done);
+  $('#tt-answers').textContent = (a.of ? `${a.done} of ${a.of} questions answered this run. ` : '') +
+    `${a.kept} kept (${a.own || 0} answered by DeepSeek itself, ${a.kept - (a.own || 0)} by Qwen), ${a.dropped} dropped ` +
+    `(failed a check), ${a.examples} training examples.` + (a.until ? ` Stops at ${a.until}.` : '');
+  $('#tp-answers').style.width = pct(a.done, a.of);
+  const lastLoss = tr.loss.length ? tr.loss[tr.loss.length - 1][1] : null;
+  const vals = tr.val, bestNow = vals.length ? vals.reduce((m, p) => p[1] < m[1] ? p : m) : null;
+  $('#tt-training').textContent = tr.steps ? `Step ${tr.step} of ${tr.steps} on ${tr.examples} examples` +
+    (lastLoss != null ? `, training loss ${lastLoss.toFixed(3)}` : '') + '.' : 'Waits for the answers.';
+  $('#tp-training').style.width = pct(tr.step, tr.steps);
+  const best = tr.best ? [tr.best.step, tr.best.val_loss] : bestNow;
+  $('#tr-chart').innerHTML = lossChart(tr.loss, vals, best, tr.steps);
+  $('#tr-best').textContent = tr.best ? `Kept: step ${tr.best.step}, validation loss ${tr.best.val_loss.toFixed(3)}` +
+    (tr.best.val_loss_before_training != null ? ` (${tr.best.val_loss_before_training.toFixed(3)} before training).` : '.') :
+    bestNow ? `Lowest validation loss so far: ${bestNow[1].toFixed(3)} at step ${bestNow[0]}; that checkpoint is the one kept unless a later one beats it.` : '';
+  const sw = t.sweep;
+  $('#tr-sweep').textContent = sw && sw.results ? 'Learning-rate test (' + sw.steps + ' examples each): ' +
+    Object.entries(sw.results).map(([r, v]) => `${r} \u2192 ${Number(v.end).toFixed(3)}`).join(', ') +
+    `; using ${sw.best}.` : '';
+  const pk = t.pick;
+  $('#tr-pick').innerHTML = pk && pk.candidates.length ? '<table class="trtable"><tr><th>Checkpoint</th><th>Validation loss</th>' +
+    '<th>Passed</th><th>Citations not found</th><th>Numbers not found</th><th>Median time</th></tr>' + pk.candidates.map(c =>
+      `<tr><td>step ${c.step}${c.step === pk.best ? ' <b>(picked: best)</b>' : ''}${c.step === pk.last ? ' (most recent)' : ''}</td>` +
+      `<td>${c.val_loss == null ? '' : Number(c.val_loss).toFixed(3)}</td><td>${c.passed} of ${c.questions}</td>` +
+      `<td>${c.unbacked_cites} of ${c.cites}</td><td>${c.answers_with_unsupported_numbers}</td><td>${Math.round(c.median_secs)} s</td></tr>`).join('') +
+    '</table>' : '';
+  $('#tt-export').textContent = t.exported ? `Created ${t.model}. Pick it next to Ask to try it.` :
+    t.stage === 'export' ? (t.settings && t.settings.pick ? 'Putting the candidate checkpoints into Ollama and scoring each...' :
+      'Merging the best checkpoint, converting it and importing it into Ollama...') : 'Waits for training.';
+  const sc = t.scores;
+  $('#tt-scoring').textContent = sc.length ? '' : t.stage === 'scoring' ? 'Scoring (about an hour a model)...' : 'Waits for the model.';
+  $('#tr-scores').innerHTML = sc.length ? '<table class="trtable"><tr><th>Model</th><th>Passed</th><th>Median time</th>' +
+    '<th>Answers with numbers not found</th><th>Citations not found</th></tr>' + sc.map(r =>
+      `<tr><td>${esc(modelLabel(String(r.model ?? "")))}</td><td>${r.passed} of ${r.questions}</td><td>${Math.round(r.median_secs)} s</td>` +
+      `<td>${r.answers_with_unsupported_numbers}</td><td>${r.unbacked_cites} of ${r.cites}</td></tr>`).join('') + '</table>' : '';
+
+  const logEl = $('#tr-log'), atEnd = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20;
+  logEl.textContent = t.log.join('\n');
+  if (atEnd) logEl.scrollTop = logEl.scrollHeight;
+
+  const acts = $('#tr-actions'); acts.innerHTML = '';
+  if (t.running) {
+    acts.append(btn(stopArmed ? 'Click again to stop' : 'Stop', async () => {
+      if (!stopArmed) { stopArmed = true; refreshTraining(); setTimeout(() => { stopArmed = false; }, 4000); return; }
+      stopArmed = false; await post('/api/training/stop'); refreshTraining();
+    }));
+  } else {
+    acts.append(btn(t.stopped ? 'Start again' : 'Start', async () => {
+      const r = await post('/api/training/start', readSettings());
+      const j = await r.json(), err = $('#tr-err');
+      err.hidden = !j.error; err.textContent = j.error || '';
+      if (!j.error) { settingsDirty = false; $('#tr-saved').textContent = ''; }
+      setTimeout(refreshTraining, 800);
+    }, true));
+  }
+}
+(async () => {
+  try {
+    const t = await (await fetch('/api/training')).json();
+    $('#opentrain').hidden = !t.available;
+    $('#opentrain').classList.toggle('on', !!t.running);
+  } catch (e) { /* no training in this copy */ }
+})();
 
 /* ---------------- start ---------------- */
 let mainStarted = false;

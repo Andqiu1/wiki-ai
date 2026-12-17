@@ -22,6 +22,12 @@ searching and reading by itself, not only answering from the app's lookups.
     .venv/bin/python devtools/lora/make_distill.py
     .venv/bin/python devtools/lora/make_distill.py --teacher qwen3.5:9b --limit 50
 
+With --student (run_all.sh passes the original DeepSeek-R1), the student answers first, in the app's prompted mode
+as it would for a user, and its own replies are kept when its answer passes the same checks; the teacher answers only
+the questions the student gets wrong. Training a model on its own corrected answers keeps its style of thinking and
+makes it forget less of what it knew (self-distillation); the teacher's answers teach what it couldn't do. Each
+example's meta says which model wrote it ("source": "self" or "distill").
+
 Slow: about a minute a question with qwen3.5:9b on an M-series Mac (1,000 questions: most of a day). Appends to the
 output and skips questions already done, so it can be stopped and started again. Keep the Mac plugged in and awake.
 """
@@ -47,8 +53,10 @@ def main():
     ap.add_argument("--questions", default=str(WORK / "questions.jsonl"))
     ap.add_argument("--out", default=str(WORK / "distill.jsonl"))
     ap.add_argument("--teacher", default="qwen3.5:9b")
+    ap.add_argument("--student", help="a model to try first (self-distillation): its passing answers are kept")
     ap.add_argument("--zim-dir")
     ap.add_argument("--limit", type=int, help="stop after this many questions")
+    ap.add_argument("--minutes", type=float, help="stop starting new questions after this many minutes")
     ap.add_argument("--teacher-mode", default="native", choices=("native", "prompted"),
                     help="how the teacher makes tool calls (Ollama can't run Qwen 3.5 in prompted mode)")
     ap.add_argument("--search-first-off", type=float, default=0.3,
@@ -61,17 +69,33 @@ def main():
     kept = dropped = examples = 0
     t0 = time.time()
     for n, item in enumerate(items, 1):
+        if args.minutes and time.time() - t0 > args.minutes * 60:
+            print(f"time limit reached after {n - 1} questions", flush=True)
+            break
         t = time.time()
         first = search_first_for(item["id"], args.search_first_off)
-        final, errors, calls, s = run_question(wiki, args.teacher, item["question"], search_first=first,
-                                               mode=args.teacher_mode)
-        if errors:  # Ollama now and then fails to parse a Qwen reply ("EOF"): one more try
+        source, model, problems, good, s, final = "distill", args.teacher, ["not run"], [], None, None
+        if args.student:
+            final, errors, calls, s = run_question(wiki, args.student, item["question"], search_first=first,
+                                                   mode="prompted", history=item.get("history", []))
+            problems = errors or answer_problems(final, item["answer"])
+            good = [rec for rec in calls if useful(rec)]
+            if not problems and good:
+                source, model = "self", args.student
+            else:
+                student_problems = problems or ["no usable replies"]
+        if source != "self":
             final, errors, calls, s = run_question(wiki, args.teacher, item["question"], search_first=first,
-                                               mode=args.teacher_mode)
-        problems = errors or answer_problems(final, item["answer"])
-        good = [rec for rec in calls if useful(rec)]
-        if not problems and not good:
-            problems = ["no usable replies"]
+                                                   mode=args.teacher_mode, history=item.get("history", []))
+            if errors:  # Ollama now and then fails to parse a Qwen reply ("EOF"): one more try
+                final, errors, calls, s = run_question(wiki, args.teacher, item["question"], search_first=first,
+                                                       mode=args.teacher_mode, history=item.get("history", []))
+            problems = errors or answer_problems(final, item["answer"])
+            good = [rec for rec in calls if useful(rec)]
+            if not problems and not good:
+                problems = ["no usable replies"]
+            if args.student:
+                problems = problems and [f"{args.student}: {'; '.join(student_problems)}"] + problems
         secs = time.time() - t
         if problems:
             dropped += 1
@@ -81,10 +105,10 @@ def main():
             continue
         kept += 1
         examples += len(good)
-        append_jsonl(args.out, [example(rec, {"id": item["id"], "source": "distill", "step": i, "steps": len(good),
-                                              "title": item["title"], "teacher": args.teacher})
+        append_jsonl(args.out, [example(rec, {"id": item["id"], "source": source, "step": i, "steps": len(good),
+                                              "title": item["title"], "teacher": model})
                                 for i, rec in enumerate(good)])
-        print(f"{n}/{len(items)} kept in {secs:.0f} s, {len(good)} example{'s' if len(good) > 1 else ''}, "
+        print(f"{n}/{len(items)} kept ({'own answer' if source == 'self' else model}) in {secs:.0f} s, {len(good)} example{'s' if len(good) > 1 else ''}, "
               f"{s.tool_calls} call{'s' if s.tool_calls != 1 else ''} of its own [{item['title']}]", flush=True)
     print(f"\n{kept} questions kept ({examples} examples), {dropped} dropped, in {time.time() - t0:.0f} s",
           file=sys.stderr)

@@ -70,6 +70,15 @@ POOL_PAIR_HITS = 4      # full-text results taken for each pair of the query's m
 MEANINGS = 8            # the meanings of an ambiguous name ("Amazon") that are considered
 HOP_FROM = 6            # the best candidates whose passages' links are followed
 HOP_LINKS = 5
+# Reranking by meaning: the best EMBED_TOP candidates' passages and the question are turned into vectors by a small
+# embedding model in Ollama, and each candidate gets EMBED_WEIGHT x how close its passage is to the question. It
+# catches what shares no words with the question. Off when EMBED_MODEL is empty or the model isn't installed (the
+# search is then as before). nomic-embed-text (274 MB) beat qwen3-embedding:0.6b; weight 100 and the top 10 only both
+# lost answers that weight 50 over the top 20 kept.
+EMBED_MODEL = "nomic-embed-text"
+EMBED_WEIGHT = 50.0
+EMBED_TOP = 20
+EMBED_CHARS = 1000
 
 
 def words_of(text):
@@ -175,6 +184,32 @@ def make_terms(wiki, words, scale=1.0, skip=()):
 WHY_TERM = Term(re.compile(r"\b(?:because|due to|caused by|as a result|result of|reason)\b"), re.compile(r"(?!)"), 3.0)
 
 
+# The kind of answer a question wants, and what a passage that gives it contains: "When did ...?" is answered by a
+# passage with a date in it, "How many ...?" by one with a number. Off when ANSWER_KIND_WEIGHT is 0. Weight 4 (2 did
+# about as well) with the rerank below: see devtools/results/2026-12-16_retrieval-check_rerank.txt.
+ANSWER_KIND_WEIGHT = 4.0
+MONTHS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+DATE_RE = re.compile(r"\b(?:1[0-9]{3}|20[0-9]{2})s?\b|\b" + MONTHS + r"\b|\bcentury\b|\b\d+ (?:bc|ad|bce|ce)\b")
+NUMBER_RE = re.compile(r"\b\d[\d,.]*\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|hundred|thousand"
+                       r"|million|billion|dozen)\b")
+WHEN_RE = re.compile(r"^\s*(?:when\b|(?:in |during )?(?:what|which) (?:year|decade|century|date|month)\b|"
+                     r"how long ago\b)", re.I)
+HOW_MANY_RE = re.compile(r"^\s*(?:how (?:many|much|tall|high|long|far|deep|big|large|old|fast|heavy|wide)\b|"
+                         r"(?:what|which) (?:is|was|are|were) (?:the )?(?:population|height|length|area|size|depth|"
+                         r"distance|speed|weight|age|number|elevation|capacity|width|temperature)\b)", re.I)
+
+
+def answer_kind_term(question):
+    """A term for the kind of answer the question wants, or None."""
+    if ANSWER_KIND_WEIGHT <= 0:
+        return None
+    if WHEN_RE.search(question):
+        return Term(DATE_RE, re.compile(r"(?!)"), ANSWER_KIND_WEIGHT)
+    if HOW_MANY_RE.search(question):
+        return Term(NUMBER_RE, re.compile(r"(?!)"), ANSWER_KIND_WEIGHT)
+    return None
+
+
 def score_text(lowered, terms):
     return sum(t.weight for t in terms if t.found(lowered))
 
@@ -224,6 +259,7 @@ class Candidate:
     match: float = 0.0     # the share of the query its best passage (with its title) covers, 0 to 1
     passage: str = ""
     links: tuple = field(default=(), repr=False)
+    closeness: float = 0.0  # cosine of its passage and the question (when reranking by meaning)
 
     def as_result(self):
         return {"title": self.title, "path": self.path, "snippet": self.snippet, "via": self.via,
@@ -246,6 +282,9 @@ class Scorer:
                                          if t.weight > QUESTION_WORD_SHARE]
         if question.lstrip().lower().startswith("why"):
             self.terms.append(WHY_TERM)
+        kind = answer_kind_term(question)
+        if kind:
+            self.terms.append(kind)
         self.entity_bonus = {}   # path -> head start for the article of a name the question is about
         self.entity_names = []   # (name, head start): for titles that contain the name ("History of the Internet")
         self.linked = {}         # path -> how many of the other best passages link to it
@@ -381,6 +420,32 @@ def candidates(wiki, query, question, scorer):
     return pool
 
 
+def _embed_texts(question, cands):
+    """The texts to embed, in the form each model was trained on."""
+    docs = [f"{c.title}: {c.passage[:EMBED_CHARS]}" for c in cands]
+    if EMBED_MODEL.startswith("nomic-embed"):
+        return [f"search_query: {question}"] + [f"search_document: {d}" for d in docs]
+    if EMBED_MODEL.startswith("qwen3-embedding"):
+        return [f"Instruct: Given a question, retrieve Wikipedia passages that answer it\nQuery: {question}"] + docs
+    return [question] + docs
+
+
+def rerank(cands, question):
+    """Adds EMBED_WEIGHT x the closeness (cosine) of each candidate's passage to the question. Nothing changes if
+    the embedding model can't be reached."""
+    from wikiai import ollama
+    cands = [c for c in cands if c.passage and c.score > 0]
+    if len(cands) < 2:
+        return
+    vectors = ollama.embed(EMBED_MODEL, _embed_texts(question, cands))
+    if not vectors:
+        return
+    q = vectors[0]
+    for cand, v in zip(cands, vectors[1:]):
+        cand.closeness = sum(a * b for a, b in zip(q, v))
+        cand.score += EMBED_WEIGHT * cand.closeness
+
+
 class Results(list):
     """Search results, best first: [{"title", "path", "snippet", "via", "score", "match"}]."""
     whole = False  # an article matched the query as a whole (its title, or every word in its text)
@@ -411,6 +476,8 @@ def lookup(wiki, query, n=8, question="", entities=()):
     for path in scorer.linked:
         if path in pool:
             scorer.score(pool[path])
+    if EMBED_MODEL:
+        rerank(sorted(pool.values(), key=lambda c: -c.score)[:EMBED_TOP], question or query)
     ranked = sorted(pool.values(), key=lambda c: -c.score)[:n]
     strongest = max((t.weight for t in scorer.terms), default=0.0)
     for cand in ranked:

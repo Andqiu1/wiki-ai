@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit
 
 from flask import Flask, Response, jsonify, redirect, request, send_file, stream_with_context
 
-from wikiai import __version__, chats, install, kiwix, ollama
+from wikiai import __version__, chats, install, kiwix, ollama, training
 from wikiai.agent import Session
 from wikiai.home import build_home
 from wikiai.paths import EDITION, LOOKUP_LIMITS, PACKAGE_DIR, load_settings, lookup_limit, save_settings
@@ -209,7 +209,8 @@ def setup_status():
     ost = ollama.status()
     models = ollama.list_models() if ost["running"] else None
     known = models is not None  # Ollama answered: an empty list then really means no models
-    bases = [m for m in models or [] if "-wiki:" not in m]
+    # not the tool-enabled copies, and not embedding models (they can't answer; search may use one to rerank)
+    bases = [m for m in models or [] if "-wiki:" not in m and "embed" not in m.split(":")[0]]
     if known:
         adopt_existing_model(bases)
         settings = load_settings()
@@ -300,6 +301,38 @@ def setup_limits():
         return jsonify(error="nothing to change"), 400
     settings = save_settings(**changes)
     return jsonify(ok=True, **{key: lookup_limit(settings, key) for key in LOOKUP_LIMITS})
+
+
+@app.get("/api/training")
+def training_status():
+    """The LoRA training run (devtools/lora/run_all.sh), when this copy of the app has the training tools."""
+    if not training.available():
+        return jsonify(available=False)
+    return jsonify(training.status())
+
+
+@app.post("/api/training/start")
+def training_start():
+    data = body()
+    error = training.start(**data) if isinstance(data, dict) else "Bad request."
+    return (jsonify(error=error), 400) if error else jsonify(ok=True)
+
+
+@app.post("/api/training/settings")
+def training_settings():
+    """Save the run's settings; run_all.sh reads them at the start of each stage."""
+    if not training.available():
+        return jsonify(error="Training isn't available in this copy of Wiki AI."), 400
+    data = body()
+    error = training.save_settings(data) if isinstance(data, dict) and data else "Nothing to save."
+    return (jsonify(error=error), 400) if error else jsonify(ok=True, settings=training.load_settings())
+
+
+@app.post("/api/training/stop")
+def training_stop():
+    if not training.available():
+        return jsonify(error="Training isn't available in this copy of Wiki AI."), 400
+    return jsonify(ok=True, stopped=training.stop())
 
 
 @app.post("/api/setup/wiki/check")

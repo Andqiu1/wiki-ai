@@ -24,6 +24,7 @@ don't have it, and before 2026-11-29 a line of links only also counted as unback
 | 2026-11-29_retrieval-check_phrase-bonus-rejected | a phrase bonus, taken out | none | 26/42 and 38/42: worse |
 | 2026-11-29_pytest | 2.8.1 | none | 256 passed |
 | 2026-11-29_e2e_check | 2.8.1 | mock Ollama | ALL OK |
+| 2026-12-16_retrieval-check_rerank (MacBook Air M5, maxi 2026-08) | answer kind + rerank by meaning (nomic-embed-text), kept | none | top 3: 31/42, 42/53, 25/34 before; 32/42, 46/53, 30/34 after; 776 generated questions: right article read 660 before, 683 after; no answer lost |
 
 Earlier scoring (2.6.0 and 2.7.0 on 23 questions, 2026-11-20) is summarized in CLAUDE.md under "Scoring"; its
 files weren't kept.
